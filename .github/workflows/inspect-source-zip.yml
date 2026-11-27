@@ -4,7 +4,6 @@ on:
   push:
     paths:
       - "**/*.zip"
-      - ".github/workflows/inspect-source-zip.yml"
   workflow_dispatch:
 
 permissions:
