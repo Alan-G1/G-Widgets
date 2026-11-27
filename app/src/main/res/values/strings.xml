@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Market Rates</string>
+    <string name="widget_name">Market Rates</string>
+    <string name="widget_description">USD/RUB and Bybit Spot prices: GRAM, MNT, BTC</string>
+</resources>

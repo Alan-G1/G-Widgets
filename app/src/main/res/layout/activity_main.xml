@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Market Rates"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:textColor="#20283A" />
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="Добавьте виджет на главный экран Pixel: удерживайте пустое место → Виджеты → Market Rates.\n\nКриптовалюты берутся с Bybit Spot, USD/RUB — официальный курс ЦБ РФ. Автообновление запрашивается примерно раз в 15 минут; большую кнопку в виджете можно нажать для ручного обновления."
+        android:textSize="16sp"
+        android:lineSpacingExtra="4dp"
+        android:textColor="#4E586C" />
+    <Button
+        android:id="@+id/refresh_now"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="Обновить котировки сейчас" />
+</LinearLayout>

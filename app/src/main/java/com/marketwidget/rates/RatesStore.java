@@ -1,0 +1,25 @@
+package com.marketwidget.rates;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+final class RatesStore {
+    private static final String PREFS = "market_rates_cache";
+    static final String USD_RUB = "usd_rub";
+    static final String USD_DATE = "usd_date";
+    static final String GRAM_USDT = "gram_usdt";
+    static final String MNT_USDT = "mnt_usdt";
+    static final String BTC_USDT = "btc_usdt";
+    static final String UPDATED_AT = "updated_at";
+    static final String STATUS = "status";
+
+    private RatesStore() {}
+
+    static SharedPreferences prefs(Context context) {
+        return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    static void setStatus(Context context, String status) {
+        prefs(context).edit().putString(STATUS, status).apply();
+    }
+}
