@@ -33,7 +33,7 @@
 ## Технические параметры
 
 - Package: `com.marketwidget.rates`
-- minSdk: 26 (Android 8.0)
+- minSdk: 31 (Android 12+; required for system Monet palette colors)
 - targetSdk: 35
 - compileSdk: 36
 - Java 17

@@ -8,7 +8,7 @@ android {
 
     defaultConfig {
         applicationId = "com.marketwidget.rates"
-        minSdk = 26
+        minSdk = 31
         targetSdk = 35
         versionCode = 1
         versionName = "1.0.0"
@@ -21,6 +21,6 @@ android {
 }
 
 dependencies {
-    implementation("com.google.android.material:material:1.14.0")
     implementation("androidx.work:work-runtime:2.10.1")
 }
+

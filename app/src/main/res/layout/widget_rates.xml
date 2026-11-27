@@ -5,8 +5,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="15dp"
-    android:background="?attr/colorPrimaryContainer"
-    android:theme="@style/MarketRatesWidgetTheme">
+    android:background="@color/widget_bg">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -23,7 +22,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="MARKET RATES"
-                android:textColor="?attr/colorOnPrimaryContainer"
+                android:textColor="@color/widget_text_primary"
                 android:textSize="13sp"
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.08" />
@@ -33,8 +32,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="Bybit Spot · ЦБ РФ"
-                android:textColor="?attr/colorOnPrimaryContainer"
-                android:textSize="10sp" android:alpha="0.78"
+                android:textColor="@color/widget_text_secondary"
+                android:textSize="10sp"
                 />
         </LinearLayout>
         <ImageView
@@ -44,7 +43,7 @@
             android:padding="6dp"
             android:background="@drawable/refresh_circle"
             android:src="@drawable/ic_refresh"
-            android:tint="?attr/colorOnSecondaryContainer"
+            android:tint="@color/widget_button_icon"
             android:contentDescription="Обновить котировки"
             android:clickable="true"
             android:focusable="true" />
@@ -54,7 +53,7 @@
         android:id="@+id/divider_header"
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="?attr/colorOutlineVariant"
+        android:background="@color/widget_divider"
         android:importantForAccessibility="no" />
 
     <LinearLayout
@@ -73,7 +72,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="USD / RUB"
-                android:textColor="?attr/colorOnPrimaryContainer"
+                android:textColor="@color/widget_text_primary"
                 android:textSize="14sp"
                 android:fontFamily="sans-serif-medium" />
             <TextView
@@ -82,8 +81,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
                 android:text="Курс ЦБ РФ"
-                android:textColor="?attr/colorOnPrimaryContainer"
-                android:textSize="10sp" android:alpha="0.78"
+                android:textColor="@color/widget_text_secondary"
+                android:textSize="10sp"
                 />
         </LinearLayout>
         <TextView
@@ -91,13 +90,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="— ₽"
-            android:textColor="?attr/colorOnPrimaryContainer"
+            android:textColor="@color/widget_text_primary"
             android:textSize="18sp"
             android:fontFamily="sans-serif-medium"
             android:gravity="end" />
     </LinearLayout>
 
-    <TextView android:id="@+id/divider_1" android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/colorOutline" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/divider_1" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -115,7 +114,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="GRAM / USDT"
-                android:textColor="?attr/colorOnPrimaryContainer"
+                android:textColor="@color/widget_text_primary"
                 android:textSize="14sp"
                 android:fontFamily="sans-serif-medium" />
             <TextView
@@ -124,8 +123,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
                 android:text="Bybit Spot"
-                android:textColor="?attr/colorOnPrimaryContainer"
-                android:textSize="10sp" android:alpha="0.78"
+                android:textColor="@color/widget_text_secondary"
+                android:textSize="10sp"
                 />
         </LinearLayout>
         <TextView
@@ -133,13 +132,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="—"
-            android:textColor="?attr/colorOnPrimaryContainer"
+            android:textColor="@color/widget_text_primary"
             android:textSize="18sp"
             android:fontFamily="sans-serif-medium"
             android:gravity="end" />
     </LinearLayout>
 
-    <TextView android:id="@+id/divider_2" android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/colorOutline" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/divider_2" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -157,7 +156,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="MNT / USDT"
-                android:textColor="?attr/colorOnPrimaryContainer"
+                android:textColor="@color/widget_text_primary"
                 android:textSize="14sp"
                 android:fontFamily="sans-serif-medium" />
             <TextView
@@ -166,8 +165,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
                 android:text="Bybit Spot"
-                android:textColor="?attr/colorOnPrimaryContainer"
-                android:textSize="10sp" android:alpha="0.78"
+                android:textColor="@color/widget_text_secondary"
+                android:textSize="10sp"
                 />
         </LinearLayout>
         <TextView
@@ -175,13 +174,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="—"
-            android:textColor="?attr/colorOnPrimaryContainer"
+            android:textColor="@color/widget_text_primary"
             android:textSize="18sp"
             android:fontFamily="sans-serif-medium"
             android:gravity="end" />
     </LinearLayout>
 
-    <TextView android:id="@+id/divider_3" android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/colorOutline" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/divider_3" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -199,7 +198,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="BTC / USDT"
-                android:textColor="?attr/colorOnPrimaryContainer"
+                android:textColor="@color/widget_text_primary"
                 android:textSize="14sp"
                 android:fontFamily="sans-serif-medium" />
             <TextView
@@ -208,8 +207,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
                 android:text="Bybit Spot"
-                android:textColor="?attr/colorOnPrimaryContainer"
-                android:textSize="10sp" android:alpha="0.78"
+                android:textColor="@color/widget_text_secondary"
+                android:textSize="10sp"
                 />
         </LinearLayout>
         <TextView
@@ -217,7 +216,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="—"
-            android:textColor="?attr/colorOnPrimaryContainer"
+            android:textColor="@color/widget_text_primary"
             android:textSize="18sp"
             android:fontFamily="sans-serif-medium"
             android:gravity="end" />
@@ -230,8 +229,9 @@
         android:gravity="start"
         android:paddingTop="3dp"
         android:text="Ожидание котировок"
-        android:textColor="?attr/colorOnPrimaryContainer"
+        android:textColor="@color/widget_text_secondary"
         android:textSize="10sp"
-        android:maxLines="1" android:alpha="0.78"
+        android:maxLines="1" android:ellipsize="end"
                 />
 </LinearLayout>
+

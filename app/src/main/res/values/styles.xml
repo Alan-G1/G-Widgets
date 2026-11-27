@@ -10,7 +10,5 @@
         <item name="android:windowActionModeOverlay">true</item>
     </style>
 
-    <style name="MarketRatesWidgetTheme" parent="Theme.Material3.DynamicColors.DayNight">
-        <item name="android:colorBackground">#F2F1F7</item>
-    </style>
 </resources>
+
