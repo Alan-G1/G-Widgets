@@ -9,33 +9,19 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="58dp"
+        android:layout_height="48dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
-        <LinearLayout
+        <TextView
+            android:id="@+id/header_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="vertical">
-            <TextView
-                android:id="@+id/header_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="ALAN G • RATES"
-                android:textColor="@color/widget_text_primary"
-                android:textSize="13sp"
-                android:fontFamily="sans-serif-medium"
-                android:letterSpacing="0.08" />
-            <TextView
-                android:id="@+id/header_subtitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="Bybit Spot · ЦБ РФ"
-                android:textColor="@color/widget_text_secondary"
-                android:textSize="10sp"
-                />
-        </LinearLayout>
+            android:text="ALAN G • RATES"
+            android:textColor="@color/widget_text_primary"
+            android:textSize="13sp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.08" />
         <ImageView
             android:id="@+id/refresh_button"
             android:layout_width="36dp"
@@ -75,15 +61,13 @@
                 android:textColor="@color/widget_text_primary"
                 android:textSize="14sp"
                 android:fontFamily="sans-serif-medium" />
-            <TextView
-                android:id="@+id/usd_source"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+            <ImageView
+                android:id="@+id/usd_chart"
+                android:layout_width="100dp"
+                android:layout_height="20dp"
                 android:layout_marginTop="1dp"
-                android:text="Курс ЦБ РФ"
-                android:textColor="@color/widget_text_secondary"
-                android:textSize="10sp"
-                />
+                android:contentDescription="Динамика USD/RUB за 7 дней"
+                android:scaleType="fitXY" />
         </LinearLayout>
         <TextView
             android:id="@+id/usd_value"
@@ -96,7 +80,12 @@
             android:gravity="end" />
     </LinearLayout>
 
-    <TextView android:id="@+id/divider_1" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
+    <TextView
+        android:id="@+id/divider_1"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/widget_divider"
+        android:importantForAccessibility="no" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -117,15 +106,13 @@
                 android:textColor="@color/widget_text_primary"
                 android:textSize="14sp"
                 android:fontFamily="sans-serif-medium" />
-            <TextView
-                android:id="@+id/gram_source"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+            <ImageView
+                android:id="@+id/gram_chart"
+                android:layout_width="100dp"
+                android:layout_height="20dp"
                 android:layout_marginTop="1dp"
-                android:text="Bybit Spot"
-                android:textColor="@color/widget_text_secondary"
-                android:textSize="10sp"
-                />
+                android:contentDescription="Динамика GRAM/USDT за последние 24 часа"
+                android:scaleType="fitXY" />
         </LinearLayout>
         <TextView
             android:id="@+id/gram_value"
@@ -138,7 +125,12 @@
             android:gravity="end" />
     </LinearLayout>
 
-    <TextView android:id="@+id/divider_2" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
+    <TextView
+        android:id="@+id/divider_2"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/widget_divider"
+        android:importantForAccessibility="no" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -159,15 +151,13 @@
                 android:textColor="@color/widget_text_primary"
                 android:textSize="14sp"
                 android:fontFamily="sans-serif-medium" />
-            <TextView
-                android:id="@+id/mnt_source"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+            <ImageView
+                android:id="@+id/mnt_chart"
+                android:layout_width="100dp"
+                android:layout_height="20dp"
                 android:layout_marginTop="1dp"
-                android:text="Bybit Spot"
-                android:textColor="@color/widget_text_secondary"
-                android:textSize="10sp"
-                />
+                android:contentDescription="Динамика MNT/USDT за последние 24 часа"
+                android:scaleType="fitXY" />
         </LinearLayout>
         <TextView
             android:id="@+id/mnt_value"
@@ -180,7 +170,12 @@
             android:gravity="end" />
     </LinearLayout>
 
-    <TextView android:id="@+id/divider_3" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
+    <TextView
+        android:id="@+id/divider_3"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/widget_divider"
+        android:importantForAccessibility="no" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -201,15 +196,13 @@
                 android:textColor="@color/widget_text_primary"
                 android:textSize="14sp"
                 android:fontFamily="sans-serif-medium" />
-            <TextView
-                android:id="@+id/btc_source"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+            <ImageView
+                android:id="@+id/btc_chart"
+                android:layout_width="100dp"
+                android:layout_height="20dp"
                 android:layout_marginTop="1dp"
-                android:text="Bybit Spot"
-                android:textColor="@color/widget_text_secondary"
-                android:textSize="10sp"
-                />
+                android:contentDescription="Динамика BTC/USDT за последние 24 часа"
+                android:scaleType="fitXY" />
         </LinearLayout>
         <TextView
             android:id="@+id/btc_value"
@@ -231,7 +224,6 @@
         android:text="Ожидание котировок"
         android:textColor="@color/widget_text_secondary"
         android:textSize="10sp"
-        android:maxLines="1" android:ellipsize="end"
-                />
+        android:maxLines="1"
+        android:ellipsize="end" />
 </LinearLayout>
-
