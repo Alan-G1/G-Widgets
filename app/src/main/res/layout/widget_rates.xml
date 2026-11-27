@@ -21,7 +21,7 @@
                 android:id="@+id/header_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="MARKET RATES"
+                android:text="ALAN G • RATES"
                 android:textColor="@color/widget_text_primary"
                 android:textSize="13sp"
                 android:fontFamily="sans-serif-medium"

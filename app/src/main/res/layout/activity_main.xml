@@ -9,7 +9,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Market Rates"
+        android:text="ALAN G • RATES"
         android:textSize="28sp"
         android:textStyle="bold"
         android:textColor="#20283A" />
@@ -17,7 +17,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:text="Добавьте виджет на главный экран Pixel: удерживайте пустое место → Виджеты → Market Rates.\n\nКриптовалюты берутся с Bybit Spot, USD/RUB — официальный курс ЦБ РФ. Автообновление запрашивается примерно раз в 15 минут; большую кнопку в виджете можно нажать для ручного обновления."
+        android:text="Добавьте виджет ALAN G • RATES на главный экран Pixel: удерживайте пустое место → Виджеты → ALAN G • RATES.\n\nКриптовалюты берутся с Bybit Spot, USD/RUB — официальный курс ЦБ РФ. Автообновление запрашивается примерно раз в 15 минут; кнопку в виджете можно нажать для ручного обновления."
         android:textSize="16sp"
         android:lineSpacingExtra="4dp"
         android:textColor="#4E586C" />
