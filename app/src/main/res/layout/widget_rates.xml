@@ -44,7 +44,7 @@
             android:padding="6dp"
             android:background="@drawable/refresh_circle"
             android:src="@drawable/ic_refresh"
-            android:tint="?attr/colorOnPrimaryContainer"
+            android:tint="?attr/colorOnSecondaryContainer"
             android:contentDescription="Обновить котировки"
             android:clickable="true"
             android:focusable="true" />
