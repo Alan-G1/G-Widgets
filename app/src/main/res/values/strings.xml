@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Market Rates</string>
-    <string name="widget_name">Market Rates</string>
-    <string name="widget_description">USD/RUB and Bybit Spot prices: GRAM, MNT, BTC</string>
+    <string name="app_name">ALAN G • RATES</string>
+    <string name="widget_name">ALAN G • RATES</string>
+    <string name="widget_description">Курсы валют и криптовалют: USD/RUB, GRAM/USDT, MNT/USDT и BTC/USDT</string>
 </resources>
