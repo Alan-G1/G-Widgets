@@ -100,9 +100,7 @@ final class WidgetRenderer {
             }
         }
 
-        // The card and refresh-button backgrounds use API-level-specific drawable
-        // resources. Avoid setBackgroundTintList here: it is not a remotable
-        // View method and can make AppWidget RemoteViews fail to apply.
+        // Tint the vector icon separately from the circular button background.
         views.setInt(R.id.refresh_button, "setColorFilter", buttonIcon);
 
         int[] primaryIds = {R.id.header_title, R.id.usd_label, R.id.gram_label, R.id.mnt_label, R.id.btc_label,
