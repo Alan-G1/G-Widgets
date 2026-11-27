@@ -37,12 +37,17 @@ public class RatesRefreshWorker extends Worker {
     @Override
     public Result doWork() {
         Context context = getApplicationContext();
+        String stage = "";
         try {
             // Получаем всё до записи в кэш: старый полный набор не потеряется при частичной ошибке.
+            stage = "ЦБ РФ";
             String usdXml = getText(CBR_URL);
             CbrRate cbr = parseUsdRate(usdXml);
+            stage = "Bybit GRAM";
             String gram = getBybitSpotPrice("GRAMUSDT");
+            stage = "Bybit MNT";
             String mnt = getBybitSpotPrice("MNTUSDT");
+            stage = "Bybit BTC";
             String btc = getBybitSpotPrice("BTCUSDT");
 
             long now = System.currentTimeMillis();
@@ -60,7 +65,11 @@ public class RatesRefreshWorker extends Worker {
             WidgetRenderer.updateAll(context);
             return Result.success();
         } catch (Exception exception) {
-            RatesStore.setStatus(context, "Нет связи · показан последний кэш");
+            String detail = exception.getMessage();
+            String error = exception.getClass().getSimpleName()
+                    + (detail == null || detail.isEmpty() ? "" : ": " + detail);
+            if (error.length() > 70) error = error.substring(0, 70);
+            RatesStore.setStatus(context, "Ошибка " + stage + " · " + error);
             WidgetRenderer.updateAll(context);
             return Result.retry();
         }
@@ -163,3 +172,4 @@ public class RatesRefreshWorker extends Worker {
         }
     }
 }
+
