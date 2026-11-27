@@ -1,0 +1,44 @@
+name: Inspect uploaded screenshot
+
+on:
+  push:
+    paths:
+      - "Screenshot_20261127-142909.png"
+      - ".github/workflows/inspect-screenshot.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Create a compact private preview
+        run: |
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from PIL import Image
+          from io import BytesIO
+          import base64
+
+          source = "Screenshot_20261127-142909.png"
+          image = Image.open(source).convert("RGB")
+          original_size = image.size
+
+          image.thumbnail((480, 1100), Image.Resampling.LANCZOS)
+          output = BytesIO()
+          image.save(output, format="JPEG", quality=48, optimize=True)
+
+          encoded = base64.b64encode(output.getvalue()).decode("ascii")
+          print("SCREENSHOT_SIZE:", original_size)
+          print("PREVIEW_SIZE:", image.size)
+          print("SCREENSHOT_PREVIEW_BEGIN")
+          print(encoded)
+          print("SCREENSHOT_PREVIEW_END")
+          PY
