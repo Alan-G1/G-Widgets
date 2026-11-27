@@ -10,6 +10,8 @@ import android.graphics.Color;
 import android.os.Build;
 import android.widget.RemoteViews;
 
+import androidx.core.widget.RemoteViewsCompat;
+
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -94,7 +96,7 @@ final class WidgetRenderer {
             int buttonBackgroundRes = context.getResources().getIdentifier(
                     dark ? "system_accent1_800" : "system_accent1_100", "color", "android");
             if (buttonBackgroundRes != 0) {
-                views.setColorStateList(R.id.refresh_button, "setBackgroundTintList", buttonBackgroundRes);
+                RemoteViewsCompat.setViewBackgroundTintList(views, R.id.refresh_button, buttonBackgroundRes);
             }
         }
 
