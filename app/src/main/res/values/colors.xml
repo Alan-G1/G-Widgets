@@ -7,4 +7,5 @@
     <color name="widget_divider">@android:color/system_accent2_200</color>
     <color name="widget_button_bg">@android:color/system_accent3_700</color>
     <color name="widget_button_icon">@android:color/system_accent3_100</color>
+    <color name="widget_chart">@android:color/system_accent1_700</color>
 </resources>

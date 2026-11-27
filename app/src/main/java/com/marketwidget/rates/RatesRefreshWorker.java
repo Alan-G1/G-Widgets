@@ -57,6 +57,7 @@ public class RatesRefreshWorker extends Worker {
             CbrRate cbr = getCbrRate();
             editor.putString(RatesStore.USD_RUB, cbr.value.toPlainString());
             editor.putString(RatesStore.USD_DATE, cbr.date);
+            RatesHistory.addUsdSample(context, cbr.value.doubleValue(), cbr.date);
             updatedSources++;
             usedCbrMirror = cbr.fromMirror;
         } catch (Exception e) {
@@ -75,6 +76,7 @@ public class RatesRefreshWorker extends Worker {
             try {
                 String price = getBybitSpotPrice(pair[0]);
                 editor.putString(pair[1], price);
+                RatesHistory.addCryptoSample(context, pair[1], price);
                 updatedSources++;
             } catch (Exception e) {
                 failures.add(pair[2] + " " + shortError(e));
