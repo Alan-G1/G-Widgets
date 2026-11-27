@@ -88,6 +88,16 @@ final class WidgetRenderer {
         int buttonIcon = systemColor(context, dark ? "system_accent1_100" : "system_accent1_900",
                 dark ? Color.WHITE : Color.rgb(53, 69, 104));
 
+        // Tint the refresh button's oval background with the wallpaper-derived
+        // Material You accent container color on Android 12 and newer.
+        if (Build.VERSION.SDK_INT >= 31) {
+            int buttonBackgroundRes = context.getResources().getIdentifier(
+                    dark ? "system_accent1_800" : "system_accent1_100", "color", "android");
+            if (buttonBackgroundRes != 0) {
+                views.setColorStateList(R.id.refresh_button, "setBackgroundTintList", buttonBackgroundRes);
+            }
+        }
+
         // The card and refresh-button backgrounds use API-level-specific drawable
         // resources. Avoid setBackgroundTintList here: it is not a remotable
         // View method and can make AppWidget RemoteViews fail to apply.
