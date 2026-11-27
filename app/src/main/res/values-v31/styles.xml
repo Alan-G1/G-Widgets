@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+: do not override dynamic theme color attributes. -->
+    <style name="MarketRatesWidgetTheme" parent="Theme.Material3.DynamicColors.DayNight" />
+</resources>
