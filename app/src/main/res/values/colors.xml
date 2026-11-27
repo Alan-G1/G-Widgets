@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Light theme: same pairing as Pixel themed icons (accent1 tone 90 background) -->
-    <color name="widget_bg">@android:color/system_accent1_100</color>
+    <!-- Light theme: muted secondary accent background, neutral text, tertiary accent button. -->
+    <color name="widget_bg">@android:color/system_accent2_100</color>
     <color name="widget_text_primary">@android:color/system_neutral1_900</color>
     <color name="widget_text_secondary">@android:color/system_neutral2_700</color>
-    <color name="widget_divider">@android:color/system_accent1_200</color>
-    <color name="widget_button_bg">@android:color/system_accent1_700</color>
-    <color name="widget_button_icon">@android:color/system_accent1_100</color>
+    <color name="widget_divider">@android:color/system_accent2_200</color>
+    <color name="widget_button_bg">@android:color/system_accent3_700</color>
+    <color name="widget_button_icon">@android:color/system_accent3_100</color>
 </resources>
-
