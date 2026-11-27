@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dark theme: accent1 tone 20 background, exactly like themed icons and the Google widgets -->
-    <color name="widget_bg">@android:color/system_accent1_800</color>
+    <!-- Dark theme: secondary accent tone 20 matches the lower-chroma Pixel icon surface. -->
+    <color name="widget_bg">@android:color/system_accent2_800</color>
     <color name="widget_text_primary">@android:color/system_neutral1_50</color>
     <color name="widget_text_secondary">@android:color/system_neutral2_200</color>
-    <color name="widget_divider">@android:color/system_accent1_700</color>
-    <color name="widget_button_bg">@android:color/system_accent1_200</color>
-    <color name="widget_button_icon">@android:color/system_accent1_800</color>
+    <color name="widget_divider">@android:color/system_accent2_700</color>
+    <color name="widget_button_bg">@android:color/system_accent3_100</color>
+    <color name="widget_button_icon">@android:color/system_accent3_900</color>
 </resources>
-
