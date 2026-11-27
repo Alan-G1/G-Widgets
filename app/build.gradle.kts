@@ -21,5 +21,6 @@ android {
 }
 
 dependencies {
+    implementation("androidx.core:core-remoteviews:1.1.0")
     implementation("androidx.work:work-runtime:2.10.1")
 }
