@@ -1,0 +1,72 @@
+name: Diagnose weekly chart sources
+
+on:
+  push:
+    branches:
+      - feature/weekly-source-charts
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query Bybit historical candles
+        shell: bash
+        run: |
+          set -euo pipefail
+          END=$(date +%s%3N)
+          START=$((END - 7 * 24 * 60 * 60 * 1000))
+          for SYMBOL in BTCUSDT GRAMUSDT MNTUSDT; do
+            echo "=== $SYMBOL ==="
+            curl --silent --show-error --max-time 20 --get \
+              "https://api.bybit.com/v5/market/kline" \
+              --data-urlencode "category=spot" \
+              --data-urlencode "symbol=$SYMBOL" \
+              --data-urlencode "interval=60" \
+              --data-urlencode "start=$START" \
+              --data-urlencode "end=$END" \
+              --data-urlencode "limit=200" \
+              -o /tmp/bybit.json -w "HTTP %{http_code}\n"
+            python3 - <<'PY'
+          import json
+          with open("/tmp/bybit.json", encoding="utf-8") as f:
+              data = json.load(f)
+          result = data.get("result") or {}
+          candles = result.get("list") or []
+          print("retCode:", data.get("retCode"), "retMsg:", data.get("retMsg"))
+          print("category:", result.get("category"), "symbol:", result.get("symbol"))
+          print("candles:", len(candles))
+          if candles:
+              print("first:", candles[0])
+              print("last:", candles[-1])
+          else:
+              print("body:", json.dumps(data, ensure_ascii=False)[:1000])
+          PY
+          done
+
+      - name: Query Bank of Russia dynamic USD rate
+        shell: bash
+        run: |
+          set -euo pipefail
+          DATE2=$(date -u +%d/%m/%Y)
+          DATE1=$(date -u -d '6 days ago' +%d/%m/%Y)
+          echo "date_req1=$DATE1 date_req2=$DATE2 VAL_NM_RQ=R01235"
+          curl --silent --show-error --max-time 20 --get \
+            "https://www.cbr.ru/scripts/XML_dynamic.asp" \
+            --data-urlencode "date_req1=$DATE1" \
+            --data-urlencode "date_req2=$DATE2" \
+            --data-urlencode "VAL_NM_RQ=R01235" \
+            -o /tmp/cbr.xml -w "HTTP %{http_code}\n"
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          raw = Path("/tmp/cbr.xml").read_text(encoding="utf-8", errors="replace")
+          print("body_start:", raw[:800])
+          try:
+              root = ET.fromstring(raw)
+              rows = list(root)
+              print("root:", root.tag, "records:", len(rows))
+              for row in rows[:2] + rows[-2:]:
+                  print("record:", row.attrib, {c.tag: c.text for c in row})
+          except Exception as e:
+              print("XML_PARSE_ERROR:", repr(e))
+          PY
