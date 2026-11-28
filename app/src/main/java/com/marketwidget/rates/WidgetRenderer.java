@@ -36,45 +36,37 @@ final class WidgetRenderer {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_rates);
         android.content.SharedPreferences prefs = RatesStore.prefs(context);
 
-        String usd = prefs.getString(RatesStore.USD_RUB, null);
-        String gram = prefs.getString(RatesStore.GRAM_USDT, null);
-        String mnt = prefs.getString(RatesStore.MNT_USDT, null);
-        String btc = prefs.getString(RatesStore.BTC_USDT, null);
+        int[] rowIds = {R.id.row_usd, R.id.row_eur, R.id.row_cny, R.id.row_gram,
+                R.id.row_mnt, R.id.row_btc, R.id.row_eth};
+        int[] valueIds = {R.id.usd_value, R.id.eur_value, R.id.cny_value, R.id.gram_value,
+                R.id.mnt_value, R.id.btc_value, R.id.eth_value};
+        int[] chartIds = {R.id.usd_chart, R.id.eur_chart, R.id.cny_chart, R.id.gram_chart,
+                R.id.mnt_chart, R.id.btc_chart, R.id.eth_chart};
+        int[] dividerIds = {R.id.divider_1, R.id.divider_2, R.id.divider_3,
+                R.id.divider_4, R.id.divider_5, R.id.divider_6};
+        String[] keys = {RatesStore.USD_RUB, RatesStore.EUR_RUB, RatesStore.CNY_RUB,
+                RatesStore.GRAM_USDT, RatesStore.MNT_USDT, RatesStore.BTC_USDT, RatesStore.ETH_USDT};
+        String[] showKeys = {RatesStore.SHOW_USD, RatesStore.SHOW_EUR, RatesStore.SHOW_CNY,
+                RatesStore.SHOW_GRAM, RatesStore.SHOW_MNT, RatesStore.SHOW_BTC, RatesStore.SHOW_ETH};
+        int[] precision = {2, 2, 2, 8, 8, 2, 2};
+        boolean[] visible = new boolean[7];
 
-        boolean showUsd = prefs.getBoolean(RatesStore.SHOW_USD, true);
-        boolean showGram = prefs.getBoolean(RatesStore.SHOW_GRAM, true);
-        boolean showMnt = prefs.getBoolean(RatesStore.SHOW_MNT, true);
-        boolean showBtc = prefs.getBoolean(RatesStore.SHOW_BTC, true);
-
-        views.setViewVisibility(R.id.row_usd, showUsd ? View.VISIBLE : View.GONE);
-        views.setViewVisibility(R.id.row_gram, showGram ? View.VISIBLE : View.GONE);
-        views.setViewVisibility(R.id.row_mnt, showMnt ? View.VISIBLE : View.GONE);
-        views.setViewVisibility(R.id.row_btc, showBtc ? View.VISIBLE : View.GONE);
-
-        views.setViewVisibility(R.id.divider_1,
-                showUsd && (showGram || showMnt || showBtc) ? View.VISIBLE : View.GONE);
-        views.setViewVisibility(R.id.divider_2,
-                showGram && (showMnt || showBtc) ? View.VISIBLE : View.GONE);
-        views.setViewVisibility(R.id.divider_3,
-                showMnt && showBtc ? View.VISIBLE : View.GONE);
-
-        views.setTextViewText(R.id.usd_value, format(usd, 2, " ₽"));
-        views.setTextViewText(R.id.gram_value, format(gram, 8, ""));
-        views.setTextViewText(R.id.mnt_value, format(mnt, 8, ""));
-        views.setTextViewText(R.id.btc_value, format(btc, 2, ""));
-
-        views.setImageViewBitmap(R.id.usd_chart,
-                createSparkline(context,
-                        RatesHistory.getValues(context, RatesStore.USD_RUB)));
-        views.setImageViewBitmap(R.id.gram_chart,
-                createSparkline(context,
-                        RatesHistory.getValues(context, RatesStore.GRAM_USDT)));
-        views.setImageViewBitmap(R.id.mnt_chart,
-                createSparkline(context,
-                        RatesHistory.getValues(context, RatesStore.MNT_USDT)));
-        views.setImageViewBitmap(R.id.btc_chart,
-                createSparkline(context,
-                        RatesHistory.getValues(context, RatesStore.BTC_USDT)));
+        for (int i = 0; i < keys.length; i++) {
+            visible[i] = prefs.getBoolean(showKeys[i], true);
+            views.setViewVisibility(rowIds[i], visible[i] ? View.VISIBLE : View.GONE);
+            views.setTextViewText(valueIds[i],
+                    format(prefs.getString(keys[i], null), precision[i], i < 3 ? " ₽" : ""));
+            views.setImageViewBitmap(chartIds[i],
+                    createSparkline(context, RatesHistory.getValues(context, keys[i])));
+        }
+        for (int i = 0; i < dividerIds.length; i++) {
+            boolean before = false;
+            boolean after = false;
+            for (int j = 0; j <= i; j++) before |= visible[j];
+            for (int j = i + 1; j < visible.length; j++) after |= visible[j];
+            views.setViewVisibility(dividerIds[i],
+                    before && after ? View.VISIBLE : View.GONE);
+        }
 
         views.setTextViewText(R.id.widget_status,
                 prefs.getString(RatesStore.STATUS, "Ожидание котировок"));
@@ -85,7 +77,6 @@ final class WidgetRenderer {
                 context, 1107, refreshIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         views.setOnClickPendingIntent(R.id.refresh_button, pendingIntent);
-
         return views;
     }
 
