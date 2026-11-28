@@ -93,10 +93,6 @@ public class RatesRefreshWorker extends Worker {
             }
         }
 
-        // Historical chart data is fetched independently. Any chart error leaves the
-        // previous chart cache intact and never changes the current quote result/status.
-        refreshHistoricalCharts(context, cbrHistoryEndDate);
-
         String time = new SimpleDateFormat("HH:mm", Locale.getDefault())
                 .format(new Date(System.currentTimeMillis()));
 
@@ -113,7 +109,14 @@ public class RatesRefreshWorker extends Worker {
                     "Нет связи · " + joinFailures(failures));
         }
 
+        // Commit and display quote values before any historical requests. A slow chart
+        // endpoint must never delay fresh prices from the current quote endpoints.
         editor.apply();
+        WidgetRenderer.updateAll(context);
+
+        // Historical chart data is fetched independently. Any chart error leaves the
+        // previous chart cache intact and never changes the current quote result/status.
+        refreshHistoricalCharts(context, cbrHistoryEndDate);
         WidgetRenderer.updateAll(context);
 
         // Retry only when every current quote source failed.
