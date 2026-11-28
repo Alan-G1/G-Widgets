@@ -12,6 +12,7 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.LinearGradient;
 import android.graphics.Shader;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import java.math.BigDecimal;
@@ -39,6 +40,23 @@ final class WidgetRenderer {
         String gram = prefs.getString(RatesStore.GRAM_USDT, null);
         String mnt = prefs.getString(RatesStore.MNT_USDT, null);
         String btc = prefs.getString(RatesStore.BTC_USDT, null);
+
+        boolean showUsd = prefs.getBoolean(RatesStore.SHOW_USD, true);
+        boolean showGram = prefs.getBoolean(RatesStore.SHOW_GRAM, true);
+        boolean showMnt = prefs.getBoolean(RatesStore.SHOW_MNT, true);
+        boolean showBtc = prefs.getBoolean(RatesStore.SHOW_BTC, true);
+
+        views.setViewVisibility(R.id.row_usd, showUsd ? View.VISIBLE : View.GONE);
+        views.setViewVisibility(R.id.row_gram, showGram ? View.VISIBLE : View.GONE);
+        views.setViewVisibility(R.id.row_mnt, showMnt ? View.VISIBLE : View.GONE);
+        views.setViewVisibility(R.id.row_btc, showBtc ? View.VISIBLE : View.GONE);
+
+        views.setViewVisibility(R.id.divider_1,
+                showUsd && (showGram || showMnt || showBtc) ? View.VISIBLE : View.GONE);
+        views.setViewVisibility(R.id.divider_2,
+                showGram && (showMnt || showBtc) ? View.VISIBLE : View.GONE);
+        views.setViewVisibility(R.id.divider_3,
+                showMnt && showBtc ? View.VISIBLE : View.GONE);
 
         views.setTextViewText(R.id.usd_value, format(usd, 2, " ₽"));
         views.setTextViewText(R.id.gram_value, format(gram, 8, ""));
@@ -94,7 +112,6 @@ final class WidgetRenderer {
         float centerY = height / 2f;
 
         if (values.size() == 1) {
-            // One real observation is shown as a dot, not as a fabricated trend.
             linePaint.setStyle(Paint.Style.FILL);
             new Canvas(bitmap).drawCircle(width / 2f, centerY,
                     Math.max(1.5f, density * 1.8f), linePaint);
@@ -121,7 +138,6 @@ final class WidgetRenderer {
             else linePath.lineTo(x, y);
         }
 
-        // Soft Monet-colored area fade, similar to the shaded area in Google Finance.
         Path fillPath = new Path(linePath);
         float baseline = height - insetY;
         fillPath.lineTo(insetX + plotWidth, baseline);
