@@ -3,6 +3,7 @@ package com.marketwidget.rates;
 import android.content.Context;
 
 import androidx.work.Constraints;
+import androidx.work.Data;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.ExistingWorkPolicy;
 import androidx.work.NetworkType;
@@ -34,7 +35,11 @@ final class RefreshScheduler {
     }
 
     static void refreshNow(Context context) {
+        Data input = new Data.Builder()
+                .putBoolean(RatesRefreshWorker.INPUT_FORCE_CHARTS, true)
+                .build();
         OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(RatesRefreshWorker.class)
+                .setInputData(input)
                 .setConstraints(networkConstraints())
                 .setBackoffCriteria(androidx.work.BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
                 .build();

@@ -12,6 +12,7 @@ final class RatesHistory {
     private static final String PREF_PREFIX = "chart_history_";
     private static final String ATTEMPT_PREFIX = "weekly_source_charts_attempted_";
     private static final String SUCCESS_PREFIX = "weekly_source_charts_success_";
+    private static final String STATUS_PREFIX = "weekly_source_charts_status_";
     private static final long FAILED_RETRY_MS = 15L * 60L * 1000L;
     private static final int MAX_POINTS = 200;
 
@@ -26,8 +27,6 @@ final class RatesHistory {
 
         if (lastAttempt == 0L) return true;
 
-        // Successfully refreshed histories use the normal per-source interval.
-        // Failed first attempts (or failed refreshes after a good cache) retry sooner.
         boolean lastAttemptSucceeded = lastSuccess >= lastAttempt && lastSuccess != 0L;
         long interval = lastAttemptSucceeded
                 ? minimumIntervalMs
@@ -41,6 +40,22 @@ final class RatesHistory {
         RatesStore.prefs(context).edit()
                 .putLong(ATTEMPT_PREFIX + ratesKey, System.currentTimeMillis())
                 .apply();
+    }
+
+    static synchronized void setLastStatus(
+            Context context, String ratesKey, String status) {
+        RatesStore.prefs(context).edit()
+                .putString(STATUS_PREFIX + ratesKey, status)
+                .apply();
+    }
+
+    static synchronized String getLastStatus(Context context, String ratesKey) {
+        String status = RatesStore.prefs(context)
+                .getString(STATUS_PREFIX + ratesKey, "");
+        if (status != null && !status.isEmpty()) return status;
+
+        int cachedCount = getValues(context, ratesKey).size();
+        return cachedCount > 0 ? Integer.toString(cachedCount) : "н/д";
     }
 
     static synchronized void replaceValues(
@@ -68,6 +83,7 @@ final class RatesHistory {
             RatesStore.prefs(context).edit()
                     .putString(PREF_PREFIX + ratesKey, samples.toString())
                     .putLong(SUCCESS_PREFIX + ratesKey, now)
+                    .putString(STATUS_PREFIX + ratesKey, Integer.toString(samples.length()))
                     .apply();
         } catch (org.json.JSONException e) {
             throw new IllegalStateException("Could not save chart history", e);

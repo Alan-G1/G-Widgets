@@ -1,5 +1,15 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
+}
+
+val stableDebugSigning = Properties().apply {
+    val propertiesFile = file("debug-signing.properties")
+    require(propertiesFile.isFile) {
+        "Missing app/debug-signing.properties for stable APK signing"
+    }
+    propertiesFile.inputStream().use { load(it) }
 }
 
 android {
@@ -10,8 +20,23 @@ android {
         applicationId = "com.marketwidget.rates"
         minSdk = 31
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.1.1"
+        versionCode = 4
+        versionName = "1.1.2"
+    }
+
+    signingConfigs {
+        create("stableDebug") {
+            storeFile = file(stableDebugSigning.getProperty("storeFile"))
+            storePassword = stableDebugSigning.getProperty("storePassword")
+            keyAlias = stableDebugSigning.getProperty("keyAlias")
+            keyPassword = stableDebugSigning.getProperty("keyPassword")
+        }
+    }
+
+    buildTypes {
+        getByName("debug") {
+            signingConfig = signingConfigs.getByName("stableDebug")
+        }
     }
 
     compileOptions {

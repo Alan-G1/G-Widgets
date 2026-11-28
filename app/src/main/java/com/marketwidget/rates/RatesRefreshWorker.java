@@ -34,6 +34,8 @@ import java.util.TimeZone;
 import java.util.TreeMap;
 
 public class RatesRefreshWorker extends Worker {
+    static final String INPUT_FORCE_CHARTS = "force_chart_history_refresh";
+
     private static final String BYBIT_BASE =
             "https://api.bybit.com/v5/market/tickers?category=spot&symbol=";
     private static final String BYBIT_KLINE_BASE =
@@ -118,7 +120,10 @@ public class RatesRefreshWorker extends Worker {
         // previous chart cache intact and never changes the current quote result/status.
         // Quote values and their status are already saved and rendered above.
         // Historical chart failures are shown in the footer for this diagnostic build.
-        String chartStatus = refreshHistoricalCharts(context, cbrHistoryEndDate);
+        boolean forceChartRefresh = getInputData()
+                .getBoolean(INPUT_FORCE_CHARTS, false);
+        String chartStatus = refreshHistoricalCharts(
+                context, cbrHistoryEndDate, forceChartRefresh);
         // In this diagnostic build the footer is reserved for the source counters,
         // so the exact reason for an empty chart remains visible on the narrow widget.
         RatesStore.prefs(context).edit()
@@ -130,21 +135,27 @@ public class RatesRefreshWorker extends Worker {
         return updatedSources == 0 ? Result.retry() : Result.success();
     }
 
-    private static String refreshHistoricalCharts(Context context, String cbrEndDate) {
-        String usdStatus = loadUsdHistory(context, cbrEndDate);
-        String gramStatus = loadCryptoHistory(context, "GRAMUSDT", RatesStore.GRAM_USDT);
-        String mntStatus = loadCryptoHistory(context, "MNTUSDT", RatesStore.MNT_USDT);
-        String btcStatus = loadCryptoHistory(context, "BTCUSDT", RatesStore.BTC_USDT);
-        return "Гр ЦБ" + usdStatus
+    private static String refreshHistoricalCharts(
+            Context context, String cbrEndDate, boolean forceRefresh) {
+        String usdStatus = loadUsdHistory(context, cbrEndDate, forceRefresh);
+        String gramStatus = loadCryptoHistory(
+                context, "GRAMUSDT", RatesStore.GRAM_USDT, forceRefresh);
+        String mntStatus = loadCryptoHistory(
+                context, "MNTUSDT", RatesStore.MNT_USDT, forceRefresh);
+        String btcStatus = loadCryptoHistory(
+                context, "BTCUSDT", RatesStore.BTC_USDT, forceRefresh);
+        return "ЦБ" + usdStatus
                 + " G" + gramStatus
                 + " M" + mntStatus
                 + " B" + btcStatus;
     }
 
-    private static String loadUsdHistory(Context context, String cbrEndDate) {
+    private static String loadUsdHistory(
+            Context context, String cbrEndDate, boolean forceRefresh) {
         String key = RatesStore.USD_RUB;
-        if (!RatesHistory.shouldRefresh(context, key, USD_HISTORY_REFRESH_MS)) {
-            return Integer.toString(RatesHistory.getValues(context, key).size());
+        if (!forceRefresh && !RatesHistory.shouldRefresh(
+                context, key, USD_HISTORY_REFRESH_MS)) {
+            return RatesHistory.getLastStatus(context, key);
         }
 
         RatesHistory.markRefreshAttempt(context, key);
@@ -153,15 +164,17 @@ public class RatesRefreshWorker extends Worker {
             RatesHistory.replaceValues(context, key, values);
             return Integer.toString(values.size());
         } catch (Exception e) {
-            return "!" + shortError(e);
+            String status = "!" + shortError(e);
+            RatesHistory.setLastStatus(context, key, status);
+            return status;
         }
     }
 
     private static String loadCryptoHistory(
-            Context context, String symbol, String ratesKey) {
-        if (!RatesHistory.shouldRefresh(
+            Context context, String symbol, String ratesKey, boolean forceRefresh) {
+        if (!forceRefresh && !RatesHistory.shouldRefresh(
                 context, ratesKey, CRYPTO_HISTORY_REFRESH_MS)) {
-            return Integer.toString(RatesHistory.getValues(context, ratesKey).size());
+            return RatesHistory.getLastStatus(context, ratesKey);
         }
 
         RatesHistory.markRefreshAttempt(context, ratesKey);
@@ -170,7 +183,9 @@ public class RatesRefreshWorker extends Worker {
             RatesHistory.replaceValues(context, ratesKey, values);
             return Integer.toString(values.size());
         } catch (Exception e) {
-            return "!" + shortError(e);
+            String status = "!" + shortError(e);
+            RatesHistory.setLastStatus(context, ratesKey, status);
+            return status;
         }
     }
 
