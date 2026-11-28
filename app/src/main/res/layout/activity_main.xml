@@ -1,98 +1,353 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:clipToPadding="false"
     android:fillViewport="true"
-    android:background="@color/widget_bg">
+    android:background="@color/widget_bg"
+    android:paddingStart="22dp"
+    android:paddingTop="24dp"
+    android:paddingEnd="22dp"
+    android:paddingBottom="24dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:paddingBottom="18dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:background="@drawable/bg_eyebrow"
+            android:paddingStart="13dp"
+            android:paddingTop="7dp"
+            android:paddingEnd="13dp"
+            android:paddingBottom="7dp"
+            android:text="PERSONAL FINANCE WIDGET"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.08" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
             android:text="ALAN G • RATES"
-            android:textSize="26sp"
-            android:textStyle="bold"
-            android:textColor="@color/widget_text_primary" />
+            android:textColor="@color/widget_text_primary"
+            android:textSize="32sp"
+            android:fontFamily="sans"
+            android:letterSpacing="-0.025"
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Настройте виджет под себя. Выберите, какие курсы и графики показывать на главном экране."
-            android:textSize="15sp"
-            android:lineSpacingExtra="3dp"
-            android:textColor="@color/widget_text_secondary" />
+            android:layout_marginTop="9dp"
+            android:layout_marginEnd="12dp"
+            android:text="Твои рынки. Твои правила."
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="17sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="30dp"
+            android:background="@drawable/bg_settings_hero"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="НАСТРОЙКА ВИДЖЕТА"
+                android:textColor="@color/widget_hero_on"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.08" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Выбери, что важно именно тебе"
+                android:textColor="@color/widget_hero_on"
+                android:textSize="21sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/selection_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_count_pill"
+                android:paddingStart="12dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="6dp"
+                android:text="4 из 4 выбрано"
+                android:textColor="@color/widget_hero_on"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="ОТОБРАЖЕНИЕ В ВИДЖЕТЕ"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.06"
-            android:textColor="@color/widget_text_primary" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="30dp"
             android:layout_marginBottom="12dp"
-            android:text="Можно выбрать от одного до четырёх инструментов."
-            android:textSize="13sp"
-            android:textColor="@color/widget_text_secondary" />
+            android:text="ИНСТРУМЕНТЫ"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.10" />
 
-        <CheckBox
-            android:id="@+id/show_usd"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="52dp"
-            android:buttonTint="@android:color/system_accent1_600"
-            android:text="USD / RUB"
-            android:textSize="16sp"
-            android:textColor="@color/widget_text_primary" />
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_instrument_card"
+            android:gravity="center_vertical"
+            android:minHeight="82dp"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="12dp">
 
-        <CheckBox
-            android:id="@+id/show_gram"
+            <TextView
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_icon_usd"
+                android:gravity="center"
+                android:text="$"
+                android:textColor="@color/widget_icon_on"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="USD / RUB"
+                    android:textColor="@color/widget_text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Доллар США · ЦБ РФ"
+                    android:textColor="@color/widget_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <Switch
+                android:id="@+id/show_usd"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="Показывать USD / RUB"
+                android:showText="false"
+                android:thumbTint="@color/widget_switch_thumb"
+                android:trackTint="@color/widget_switch_track" />
+        </LinearLayout>
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="52dp"
-            android:buttonTint="@android:color/system_accent1_600"
-            android:text="GRAM / USDT"
-            android:textSize="16sp"
-            android:textColor="@color/widget_text_primary" />
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_instrument_card"
+            android:gravity="center_vertical"
+            android:minHeight="82dp"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="12dp">
 
-        <CheckBox
-            android:id="@+id/show_mnt"
+            <TextView
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_icon_gram"
+                android:gravity="center"
+                android:text="G"
+                android:textColor="@color/widget_icon_on"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="GRAM / USDT"
+                    android:textColor="@color/widget_text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Gram · Bybit Spot"
+                    android:textColor="@color/widget_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <Switch
+                android:id="@+id/show_gram"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="Показывать GRAM / USDT"
+                android:showText="false"
+                android:thumbTint="@color/widget_switch_thumb"
+                android:trackTint="@color/widget_switch_track" />
+        </LinearLayout>
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="52dp"
-            android:buttonTint="@android:color/system_accent1_600"
-            android:text="MNT / USDT"
-            android:textSize="16sp"
-            android:textColor="@color/widget_text_primary" />
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_instrument_card"
+            android:gravity="center_vertical"
+            android:minHeight="82dp"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="12dp">
 
-        <CheckBox
-            android:id="@+id/show_btc"
+            <TextView
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_icon_mnt"
+                android:gravity="center"
+                android:text="M"
+                android:textColor="@color/widget_icon_on"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="MNT / USDT"
+                    android:textColor="@color/widget_text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Mantle · Bybit Spot"
+                    android:textColor="@color/widget_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <Switch
+                android:id="@+id/show_mnt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="Показывать MNT / USDT"
+                android:showText="false"
+                android:thumbTint="@color/widget_switch_thumb"
+                android:trackTint="@color/widget_switch_track" />
+        </LinearLayout>
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="52dp"
-            android:buttonTint="@android:color/system_accent1_600"
-            android:text="BTC / USDT"
-            android:textSize="16sp"
-            android:textColor="@color/widget_text_primary" />
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_instrument_card"
+            android:gravity="center_vertical"
+            android:minHeight="82dp"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="12dp">
+
+            <TextView
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_icon_btc"
+                android:gravity="center"
+                android:text="₿"
+                android:textColor="@color/widget_icon_on"
+                android:textSize="23sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="BTC / USDT"
+                    android:textColor="@color/widget_text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Bitcoin · Bybit Spot"
+                    android:textColor="@color/widget_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <Switch
+                android:id="@+id/show_btc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="Показывать BTC / USDT"
+                android:showText="false"
+                android:thumbTint="@color/widget_switch_thumb"
+                android:trackTint="@color/widget_switch_track" />
+        </LinearLayout>
 
         <Button
             android:id="@+id/refresh_now"
             android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="22dp"
+            android:background="@drawable/bg_refresh_button"
+            android:backgroundTint="@null"
+            android:elevation="0dp"
+            android:stateListAnimator="@null"
+            android:text="Обновить котировки"
+            android:textAllCaps="false"
+            android:textColor="@color/widget_button_text"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Обновить котировки сейчас" />
+            android:layout_marginTop="18dp"
+            android:gravity="center"
+            android:text="Настройки сохраняются автоматически"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="12sp" />
 
     </LinearLayout>
 </ScrollView>
