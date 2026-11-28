@@ -49,6 +49,7 @@ public class RatesRefreshWorker extends Worker {
 
     private static final long CRYPTO_HISTORY_REFRESH_MS = 60L * 60L * 1000L;
     private static final long USD_HISTORY_REFRESH_MS = 6L * 60L * 60L * 1000L;
+    private static final int USD_HISTORY_DAYS = 30;
     private static final long WEEK_MS = 7L * 24L * 60L * 60L * 1000L;
 
     public RatesRefreshWorker(@NonNull Context context, @NonNull WorkerParameters params) {
@@ -304,7 +305,9 @@ public class RatesRefreshWorker extends Worker {
         Calendar end = Calendar.getInstance(moscow, Locale.US);
         end.setTime(endDate == null ? new Date() : endDate);
         Calendar start = (Calendar) end.clone();
-        start.add(Calendar.DAY_OF_YEAR, -6);
+        // The CBR publishes the official USD rate on business days only.
+        // A 30-calendar-day window therefore yields roughly 20–23 real observations.
+        start.add(Calendar.DAY_OF_YEAR, -(USD_HISTORY_DAYS - 1));
 
         SimpleDateFormat requestFormat = new SimpleDateFormat("dd/MM/yyyy", Locale.US);
         requestFormat.setTimeZone(moscow);
