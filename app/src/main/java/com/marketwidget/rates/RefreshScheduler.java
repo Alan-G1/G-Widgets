@@ -15,7 +15,8 @@ import java.util.concurrent.TimeUnit;
 
 final class RefreshScheduler {
     private static final String PERIODIC_NAME = "market-rates-periodic-refresh";
-    private static final String MANUAL_NAME = "market-rates-manual-refresh";
+    private static final String LEGACY_MANUAL_NAME = "market-rates-manual-refresh";
+    private static final String MANUAL_NAME = "market-rates-manual-refresh-v2";
 
     private RefreshScheduler() {}
 
@@ -42,8 +43,9 @@ final class RefreshScheduler {
                 .setInputData(input)
                 .setBackoffCriteria(androidx.work.BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
                 .build();
-        WorkManager.getInstance(context).enqueueUniqueWork(
-                MANUAL_NAME, ExistingWorkPolicy.KEEP, request);
+        WorkManager manager = WorkManager.getInstance(context);
+        manager.cancelUniqueWork(LEGACY_MANUAL_NAME);
+        manager.enqueueUniqueWork(MANUAL_NAME, ExistingWorkPolicy.KEEP, request);
     }
 
     static void cancelPeriodic(Context context) {
