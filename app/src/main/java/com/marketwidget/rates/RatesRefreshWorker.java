@@ -116,19 +116,11 @@ public class RatesRefreshWorker extends Worker {
         editor.apply();
         WidgetRenderer.updateAll(context);
 
-        // Historical chart data is fetched independently. Any chart error leaves the
-        // previous chart cache intact and never changes the current quote result/status.
-        // Quote values and their status are already saved and rendered above.
-        // Historical chart failures are shown in the footer for this diagnostic build.
+        // Historical charts refresh independently. Their source diagnostics stay
+        // internal; the widget footer remains dedicated to the last quote update time.
         boolean forceChartRefresh = getInputData()
                 .getBoolean(INPUT_FORCE_CHARTS, false);
-        String chartStatus = refreshHistoricalCharts(
-                context, cbrHistoryEndDate, forceChartRefresh);
-        // In this diagnostic build the footer is reserved for the source counters,
-        // so the exact reason for an empty chart remains visible on the narrow widget.
-        RatesStore.prefs(context).edit()
-                .putString(RatesStore.STATUS, chartStatus)
-                .apply();
+        refreshHistoricalCharts(context, cbrHistoryEndDate, forceChartRefresh);
         WidgetRenderer.updateAll(context);
 
         // Retry only when every current quote source failed.

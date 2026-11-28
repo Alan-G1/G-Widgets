@@ -7,8 +7,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
 import android.widget.RemoteViews;
 
 import java.math.BigDecimal;
@@ -75,12 +78,14 @@ final class WidgetRenderer {
         Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         if (values == null || values.isEmpty()) return bitmap;
 
-        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setColor(context.getColor(R.color.widget_chart));
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(Math.max(1f, 1.6f * density));
-        paint.setStrokeCap(Paint.Cap.ROUND);
-        paint.setStrokeJoin(Paint.Join.ROUND);
+        int chartColor = context.getColor(R.color.widget_chart);
+
+        Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        linePaint.setColor(chartColor);
+        linePaint.setStyle(Paint.Style.STROKE);
+        linePaint.setStrokeWidth(Math.max(1f, 1.6f * density));
+        linePaint.setStrokeCap(Paint.Cap.ROUND);
+        linePaint.setStrokeJoin(Paint.Join.ROUND);
 
         float insetX = 2f * density;
         float insetY = 3f * density;
@@ -90,9 +95,9 @@ final class WidgetRenderer {
 
         if (values.size() == 1) {
             // One real observation is shown as a dot, not as a fabricated trend.
-            paint.setStyle(Paint.Style.FILL);
+            linePaint.setStyle(Paint.Style.FILL);
             new Canvas(bitmap).drawCircle(width / 2f, centerY,
-                    Math.max(1.5f, density * 1.8f), paint);
+                    Math.max(1.5f, density * 1.8f), linePaint);
             return bitmap;
         }
 
@@ -104,7 +109,7 @@ final class WidgetRenderer {
         }
 
         Canvas canvas = new Canvas(bitmap);
-        Path path = new Path();
+        Path linePath = new Path();
         double range = max - min;
         for (int i = 0; i < values.size(); i++) {
             float x = insetX + plotWidth * i / (values.size() - 1f);
@@ -112,10 +117,31 @@ final class WidgetRenderer {
                     ? 0.5f
                     : (float) ((values.get(i) - min) / range);
             float y = insetY + (1f - normalized) * plotHeight;
-            if (i == 0) path.moveTo(x, y);
-            else path.lineTo(x, y);
+            if (i == 0) linePath.moveTo(x, y);
+            else linePath.lineTo(x, y);
         }
-        canvas.drawPath(path, paint);
+
+        // Soft Monet-colored area fade, similar to the shaded area in Google Finance.
+        Path fillPath = new Path(linePath);
+        float baseline = height - insetY;
+        fillPath.lineTo(insetX + plotWidth, baseline);
+        fillPath.lineTo(insetX, baseline);
+        fillPath.close();
+
+        int red = Color.red(chartColor);
+        int green = Color.green(chartColor);
+        int blue = Color.blue(chartColor);
+        int topAlpha = Math.round(Color.alpha(chartColor) * 0.30f);
+        int gradientTop = Color.argb(topAlpha, red, green, blue);
+        int gradientBottom = Color.argb(0, red, green, blue);
+
+        Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        fillPaint.setStyle(Paint.Style.FILL);
+        fillPaint.setShader(new LinearGradient(
+                0f, insetY, 0f, baseline,
+                gradientTop, gradientBottom, Shader.TileMode.CLAMP));
+        canvas.drawPath(fillPath, fillPaint);
+        canvas.drawPath(linePath, linePaint);
         return bitmap;
     }
 
