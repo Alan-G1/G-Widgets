@@ -2,8 +2,11 @@ package com.marketwidget.rates;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.view.View;
+import android.view.WindowInsets;
 import android.widget.Button;
-import android.widget.CheckBox;
+import android.widget.CompoundButton;
+import android.widget.TextView;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
@@ -19,23 +22,39 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        int[] checkboxIds = {
+        View root = findViewById(R.id.main_root);
+        final int baseLeft = root.getPaddingLeft();
+        final int baseTop = root.getPaddingTop();
+        final int baseRight = root.getPaddingRight();
+        final int baseBottom = root.getPaddingBottom();
+        root.setOnApplyWindowInsetsListener((view, insets) -> {
+            android.graphics.Insets bars = insets.getInsets(
+                    WindowInsets.Type.statusBars()
+                            | WindowInsets.Type.navigationBars()
+                            | WindowInsets.Type.displayCutout());
+            view.setPadding(baseLeft, baseTop + bars.top,
+                    baseRight, baseBottom + bars.bottom);
+            return insets;
+        });
+
+        int[] switchIds = {
                 R.id.show_usd,
                 R.id.show_gram,
                 R.id.show_mnt,
                 R.id.show_btc
         };
 
-        CheckBox[] checkBoxes = new CheckBox[checkboxIds.length];
-        for (int i = 0; i < checkboxIds.length; i++) {
-            checkBoxes[i] = findViewById(checkboxIds[i]);
-            checkBoxes[i].setChecked(RatesStore.prefs(this).getBoolean(PREF_KEYS[i], true));
+        CompoundButton[] switches = new CompoundButton[switchIds.length];
+        for (int i = 0; i < switchIds.length; i++) {
+            switches[i] = findViewById(switchIds[i]);
+            switches[i].setChecked(RatesStore.prefs(this).getBoolean(PREF_KEYS[i], true));
         }
+        updateSelectionCount(switches);
 
-        for (int i = 0; i < checkBoxes.length; i++) {
+        for (int i = 0; i < switches.length; i++) {
             final int index = i;
-            checkBoxes[i].setOnCheckedChangeListener((button, checked) -> {
-                if (!hasAnySelection(checkBoxes)) {
+            switches[i].setOnCheckedChangeListener((button, checked) -> {
+                if (!hasAnySelection(switches)) {
                     button.setChecked(true);
                     Toast.makeText(this, "Выберите хотя бы один инструмент", Toast.LENGTH_SHORT).show();
                     return;
@@ -44,6 +63,7 @@ public class MainActivity extends Activity {
                 RatesStore.prefs(this).edit()
                         .putBoolean(PREF_KEYS[index], checked)
                         .apply();
+                updateSelectionCount(switches);
                 WidgetRenderer.updateAll(this);
             });
         }
@@ -53,15 +73,25 @@ public class MainActivity extends Activity {
             RatesStore.setStatus(this, "Обновляем котировки…");
             WidgetRenderer.updateAll(this);
             RefreshScheduler.refreshNow(this);
+            Toast.makeText(this, "Обновление котировок запущено", Toast.LENGTH_SHORT).show();
         });
 
         RefreshScheduler.schedulePeriodic(this);
         RefreshScheduler.refreshNow(this);
     }
 
-    private static boolean hasAnySelection(CheckBox[] checkBoxes) {
-        for (CheckBox checkBox : checkBoxes) {
-            if (checkBox.isChecked()) return true;
+    private void updateSelectionCount(CompoundButton[] switches) {
+        int selected = 0;
+        for (CompoundButton item : switches) {
+            if (item.isChecked()) selected++;
+        }
+        TextView count = findViewById(R.id.selection_count);
+        count.setText(selected + " из 4 выбрано");
+    }
+
+    private static boolean hasAnySelection(CompoundButton[] switches) {
+        for (CompoundButton item : switches) {
+            if (item.isChecked()) return true;
         }
         return false;
     }
