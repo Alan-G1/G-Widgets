@@ -165,38 +165,55 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <Switch
-                android:id="@+id/show_usd"
-                android:layout_width="wrap_content"
+<LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:contentDescription="Показывать USD / RUB"
-                android:showText="false"
-                android:thumbTint="@color/widget_switch_thumb"
-                android:trackTint="@color/widget_switch_track" />
-        </LinearLayout>
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_instrument_card"
-            android:gravity="center_vertical"
-            android:minHeight="82dp"
-            android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="12dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="EUR / RUB"
+                    android:textColor="@color/widget_text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
 
-            <TextView
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:background="@drawable/bg_icon_gram"
-                android:gravity="center"
-                android:text="G"
-                android:textColor="@color/widget_icon_on"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Евро · ЦБ РФ"
+                    android:textColor="@color/widget_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
-            <LinearLayout
+<LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="CNY / RUB"
+                    android:textColor="@color/widget_text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Китайский юань · ЦБ РФ"
+                    android:textColor="@color/widget_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+<LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="14dp"
@@ -220,38 +237,7 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <Switch
-                android:id="@+id/show_gram"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:contentDescription="Показывать GRAM / USDT"
-                android:showText="false"
-                android:thumbTint="@color/widget_switch_thumb"
-                android:trackTint="@color/widget_switch_track" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_instrument_card"
-            android:gravity="center_vertical"
-            android:minHeight="82dp"
-            android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="12dp">
-
-            <TextView
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:background="@drawable/bg_icon_mnt"
-                android:gravity="center"
-                android:text="M"
-                android:textColor="@color/widget_icon_on"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
+<LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="14dp"
@@ -275,38 +261,7 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <Switch
-                android:id="@+id/show_mnt"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:contentDescription="Показывать MNT / USDT"
-                android:showText="false"
-                android:thumbTint="@color/widget_switch_thumb"
-                android:trackTint="@color/widget_switch_track" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_instrument_card"
-            android:gravity="center_vertical"
-            android:minHeight="82dp"
-            android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="12dp">
-
-            <TextView
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:background="@drawable/bg_icon_btc"
-                android:gravity="center"
-                android:text="₿"
-                android:textColor="@color/widget_icon_on"
-                android:textSize="23sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
+<LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="14dp"
@@ -330,15 +285,29 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <Switch
-                android:id="@+id/show_btc"
-                android:layout_width="wrap_content"
+<LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:contentDescription="Показывать BTC / USDT"
-                android:showText="false"
-                android:thumbTint="@color/widget_switch_thumb"
-                android:trackTint="@color/widget_switch_track" />
-        </LinearLayout>
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ETH / USDT"
+                    android:textColor="@color/widget_text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Ethereum · Bybit Spot"
+                    android:textColor="@color/widget_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
         <Button
             android:id="@+id/refresh_now"
