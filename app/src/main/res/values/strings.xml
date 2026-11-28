@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">ALAN G • RATES</string>
     <string name="widget_name">ALAN G • RATES</string>
-    <string name="widget_description">Курсы валют и криптовалют: USD/RUB, GRAM/USDT, MNT/USDT и BTC/USDT</string>
+    <string name="widget_description">Курсы валют и криптовалют: USD/RUB, EUR/RUB, CNY/RUB, GRAM/USDT, MNT/USDT, BTC/USDT и ETH/USDT</string>
 </resources>
