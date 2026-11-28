@@ -119,10 +119,10 @@ public class RatesRefreshWorker extends Worker {
         // Quote values and their status are already saved and rendered above.
         // Historical chart failures are shown in the footer for this diagnostic build.
         String chartStatus = refreshHistoricalCharts(context, cbrHistoryEndDate);
-        String quoteStatus = RatesStore.prefs(context)
-                .getString(RatesStore.STATUS, "Ожидание котировок");
+        // In this diagnostic build the footer is reserved for the source counters,
+        // so the exact reason for an empty chart remains visible on the narrow widget.
         RatesStore.prefs(context).edit()
-                .putString(RatesStore.STATUS, quoteStatus + " · " + chartStatus)
+                .putString(RatesStore.STATUS, chartStatus)
                 .apply();
         WidgetRenderer.updateAll(context);
 
@@ -504,16 +504,23 @@ public class RatesRefreshWorker extends Worker {
         if (message != null) {
             int httpAt = message.indexOf("HTTP ");
             if (httpAt >= 0) {
-                int end = message.indexOf(':', httpAt);
-                return end > httpAt
-                        ? message.substring(httpAt, end)
-                        : message.substring(httpAt);
+                int start = httpAt + 5;
+                int end = start;
+                while (end < message.length() && Character.isDigit(message.charAt(end))) end++;
+                if (end > start) return message.substring(start, end);
             }
+            int bybitCode = message.indexOf("Bybit kline ");
+            if (bybitCode >= 0) {
+                int start = bybitCode + "Bybit kline ".length();
+                int end = start;
+                while (end < message.length() && Character.isDigit(message.charAt(end))) end++;
+                if (end > start) return message.substring(start, end);
+            }
+            if (message.contains("No Bybit candles")
+                    || message.contains("No USD records")) return "EMPTY";
+            if (message.startsWith("основной: ")) return "CBR";
         }
-        if (message != null && message.startsWith("основной: ")) {
-            return message;
-        }
-        return error.getClass().getSimpleName();
+        return "ERR";
     }
 
     private static String joinFailures(List<String> failures) {
