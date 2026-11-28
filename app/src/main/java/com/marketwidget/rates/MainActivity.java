@@ -12,9 +12,12 @@ import android.widget.Toast;
 public class MainActivity extends Activity {
     private static final String[] PREF_KEYS = {
             RatesStore.SHOW_USD,
+            RatesStore.SHOW_EUR,
+            RatesStore.SHOW_CNY,
             RatesStore.SHOW_GRAM,
             RatesStore.SHOW_MNT,
-            RatesStore.SHOW_BTC
+            RatesStore.SHOW_BTC,
+            RatesStore.SHOW_ETH
     };
 
     @Override
@@ -39,9 +42,12 @@ public class MainActivity extends Activity {
 
         int[] switchIds = {
                 R.id.show_usd,
+                R.id.show_eur,
+                R.id.show_cny,
                 R.id.show_gram,
                 R.id.show_mnt,
-                R.id.show_btc
+                R.id.show_btc,
+                R.id.show_eth
         };
 
         CompoundButton[] switches = new CompoundButton[switchIds.length];
@@ -86,7 +92,7 @@ public class MainActivity extends Activity {
             if (item.isChecked()) selected++;
         }
         TextView count = findViewById(R.id.selection_count);
-        count.setText(selected + " из 4 выбрано");
+        count.setText(selected + " из 7 выбрано");
     }
 
     private static boolean hasAnySelection(CompoundButton[] switches) {
