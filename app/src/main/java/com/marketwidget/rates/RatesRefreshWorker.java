@@ -62,7 +62,6 @@ public class RatesRefreshWorker extends Worker {
         SharedPreferences.Editor editor = RatesStore.prefs(context).edit();
         List<String> failures = new ArrayList<>();
         int updatedSources = 0;
-        boolean usedCbrMirror = false;
         String cbrHistoryEndDate = "";
 
         // The current official rate remains on the existing endpoint and fallback path.
@@ -72,7 +71,6 @@ public class RatesRefreshWorker extends Worker {
             editor.putString(RatesStore.USD_DATE, cbr.date);
             cbrHistoryEndDate = cbr.date;
             updatedSources++;
-            usedCbrMirror = cbr.fromMirror;
         } catch (Exception e) {
             failures.add("ЦБ " + shortError(e));
         }
@@ -100,12 +98,7 @@ public class RatesRefreshWorker extends Worker {
 
         if (updatedSources > 0) {
             editor.putLong(RatesStore.UPDATED_AT, System.currentTimeMillis());
-            StringBuilder status = new StringBuilder("Обновлено ").append(time);
-            if (usedCbrMirror) status.append(" · резерв ЦБ");
-            if (!failures.isEmpty()) {
-                status.append(" · нет: ").append(joinFailures(failures));
-            }
-            editor.putString(RatesStore.STATUS, status.toString());
+            editor.putString(RatesStore.STATUS, "Обновлено " + time);
         } else {
             editor.putString(RatesStore.STATUS,
                     "Нет связи · " + joinFailures(failures));
