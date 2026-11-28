@@ -10,6 +10,10 @@ final class RatesStore {
     static final String GRAM_USDT = "gram_usdt";
     static final String MNT_USDT = "mnt_usdt";
     static final String BTC_USDT = "btc_usdt";
+    static final String SHOW_USD = "show_usd";
+    static final String SHOW_GRAM = "show_gram";
+    static final String SHOW_MNT = "show_mnt";
+    static final String SHOW_BTC = "show_btc";
     static final String UPDATED_AT = "updated_at";
     static final String STATUS = "status";
 
