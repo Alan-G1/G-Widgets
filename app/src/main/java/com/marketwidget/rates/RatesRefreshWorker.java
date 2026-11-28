@@ -116,45 +116,61 @@ public class RatesRefreshWorker extends Worker {
 
         // Historical chart data is fetched independently. Any chart error leaves the
         // previous chart cache intact and never changes the current quote result/status.
-        refreshHistoricalCharts(context, cbrHistoryEndDate);
+        // Quote values and their status are already saved and rendered above.
+        // Historical chart failures are shown in the footer for this diagnostic build.
+        String chartStatus = refreshHistoricalCharts(context, cbrHistoryEndDate);
+        String quoteStatus = RatesStore.prefs(context)
+                .getString(RatesStore.STATUS, "Ожидание котировок");
+        RatesStore.prefs(context).edit()
+                .putString(RatesStore.STATUS, quoteStatus + " · " + chartStatus)
+                .apply();
         WidgetRenderer.updateAll(context);
 
         // Retry only when every current quote source failed.
         return updatedSources == 0 ? Result.retry() : Result.success();
     }
 
-    private static void refreshHistoricalCharts(Context context, String cbrEndDate) {
-        if (RatesHistory.shouldRefresh(
-                context, RatesStore.USD_RUB, USD_HISTORY_REFRESH_MS)) {
-            RatesHistory.markRefreshAttempt(context, RatesStore.USD_RUB);
-            try {
-                List<Double> values = getCbrUsdHistory(cbrEndDate);
-                RatesHistory.replaceValues(context, RatesStore.USD_RUB, values);
-            } catch (Exception ignored) {
-                // Keep the last successfully loaded USD chart.
-            }
+    private static String refreshHistoricalCharts(Context context, String cbrEndDate) {
+        String usdStatus = loadUsdHistory(context, cbrEndDate);
+        String gramStatus = loadCryptoHistory(context, "GRAMUSDT", RatesStore.GRAM_USDT);
+        String mntStatus = loadCryptoHistory(context, "MNTUSDT", RatesStore.MNT_USDT);
+        String btcStatus = loadCryptoHistory(context, "BTCUSDT", RatesStore.BTC_USDT);
+        return "Гр ЦБ" + usdStatus
+                + " G" + gramStatus
+                + " M" + mntStatus
+                + " B" + btcStatus;
+    }
+
+    private static String loadUsdHistory(Context context, String cbrEndDate) {
+        String key = RatesStore.USD_RUB;
+        if (!RatesHistory.shouldRefresh(context, key, USD_HISTORY_REFRESH_MS)) {
+            return Integer.toString(RatesHistory.getValues(context, key).size());
         }
 
-        String[][] symbols = {
-                {"GRAMUSDT", RatesStore.GRAM_USDT},
-                {"MNTUSDT", RatesStore.MNT_USDT},
-                {"BTCUSDT", RatesStore.BTC_USDT}
-        };
+        RatesHistory.markRefreshAttempt(context, key);
+        try {
+            List<Double> values = getCbrUsdHistory(cbrEndDate);
+            RatesHistory.replaceValues(context, key, values);
+            return Integer.toString(values.size());
+        } catch (Exception e) {
+            return "!" + shortError(e);
+        }
+    }
 
-        for (String[] symbol : symbols) {
-            String ratesKey = symbol[1];
-            if (!RatesHistory.shouldRefresh(
-                    context, ratesKey, CRYPTO_HISTORY_REFRESH_MS)) {
-                continue;
-            }
+    private static String loadCryptoHistory(
+            Context context, String symbol, String ratesKey) {
+        if (!RatesHistory.shouldRefresh(
+                context, ratesKey, CRYPTO_HISTORY_REFRESH_MS)) {
+            return Integer.toString(RatesHistory.getValues(context, ratesKey).size());
+        }
 
-            RatesHistory.markRefreshAttempt(context, ratesKey);
-            try {
-                List<Double> values = getBybitSpotHistory(symbol[0]);
-                RatesHistory.replaceValues(context, ratesKey, values);
-            } catch (Exception ignored) {
-                // Keep the last successfully loaded chart for this symbol.
-            }
+        RatesHistory.markRefreshAttempt(context, ratesKey);
+        try {
+            List<Double> values = getBybitSpotHistory(symbol);
+            RatesHistory.replaceValues(context, ratesKey, values);
+            return Integer.toString(values.size());
+        } catch (Exception e) {
+            return "!" + shortError(e);
         }
     }
 
@@ -201,23 +217,47 @@ public class RatesRefreshWorker extends Worker {
     private static List<Double> getBybitSpotHistory(String symbol) throws Exception {
         long end = System.currentTimeMillis();
         long start = end - WEEK_MS;
-        String address = BYBIT_KLINE_BASE
-                + "?category=spot"
-                + "&symbol=" + symbol
-                + "&interval=60"
-                + "&start=" + start
-                + "&end=" + end
-                + "&limit=200";
+        Exception primaryFailure = null;
 
-        JSONObject response = new JSONObject(getText(address, 6000, 8000));
+        String[] hosts = {
+                "https://api.bybit.com",
+                "https://api.bytick.com"
+        };
+
+        for (String host : hosts) {
+            String address = host + "/v5/market/kline"
+                    + "?category=spot"
+                    + "&symbol=" + symbol
+                    + "&interval=60"
+                    + "&start=" + start
+                    + "&end=" + end
+                    + "&limit=200";
+            try {
+                String json = getText(address, 6000, 8000);
+                return parseBybitSpotHistory(json, symbol, start, end);
+            } catch (Exception e) {
+                if (primaryFailure == null) primaryFailure = e;
+            }
+        }
+
+        String detail = primaryFailure == null || primaryFailure.getMessage() == null
+                ? "request failed"
+                : primaryFailure.getMessage();
+        throw new IllegalStateException("Bybit " + detail, primaryFailure);
+    }
+
+    private static List<Double> parseBybitSpotHistory(
+            String json, String symbol, long start, long end) throws Exception {
+        JSONObject response = new JSONObject(json);
         int retCode = response.optInt("retCode", -1);
         if (retCode != 0) {
             throw new IllegalStateException(
-                    "Bybit kline error: " + response.optString("retMsg"));
+                    "Bybit kline " + retCode + ": " + response.optString("retMsg"));
         }
 
         JSONArray candles = response.getJSONObject("result").getJSONArray("list");
         TreeMap<Long, Double> ordered = new TreeMap<>();
+
         for (int i = 0; i < candles.length(); i++) {
             JSONArray candle = candles.optJSONArray(i);
             if (candle == null || candle.length() < 5) continue;
@@ -236,7 +276,7 @@ public class RatesRefreshWorker extends Worker {
                     ordered.put(timestamp, close.doubleValue());
                 }
             } catch (Exception ignored) {
-                // Skip an invalid candle without discarding the remaining history.
+                // Ignore invalid candle and keep valid entries.
             }
         }
 
@@ -461,9 +501,14 @@ public class RatesRefreshWorker extends Worker {
         }
 
         String message = error.getMessage();
-        if (message != null && message.startsWith("HTTP ")) {
-            int end = message.indexOf(':');
-            return end > 0 ? message.substring(0, end) : message;
+        if (message != null) {
+            int httpAt = message.indexOf("HTTP ");
+            if (httpAt >= 0) {
+                int end = message.indexOf(':', httpAt);
+                return end > httpAt
+                        ? message.substring(httpAt, end)
+                        : message.substring(httpAt);
+            }
         }
         if (message != null && message.startsWith("основной: ")) {
             return message;
