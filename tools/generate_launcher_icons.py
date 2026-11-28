@@ -56,7 +56,9 @@ def main() -> None:
     fg_art = contain(artwork, safe_px)
     foreground = centered(adaptive_px, fg_art)
 
-    drawable = RES / "drawable-nodpi"
+    # 432 px represents 108 dp only in xxxhdpi. Using drawable-nodpi would
+    # make Android treat the 432 px bitmap as 432 dp and crop the artwork.
+    drawable = RES / "drawable-xxxhdpi"
     drawable.mkdir(parents=True, exist_ok=True)
     foreground.save(drawable / "ic_launcher_foreground.png", optimize=True)
 
