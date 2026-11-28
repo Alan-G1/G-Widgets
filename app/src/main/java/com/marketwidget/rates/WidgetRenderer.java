@@ -96,10 +96,8 @@ final class WidgetRenderer {
         Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         if (values == null || values.isEmpty()) return bitmap;
 
-        int chartColor = context.getColor(R.color.widget_chart);
-
         Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        linePaint.setColor(chartColor);
+        linePaint.setColor(Color.WHITE);
         linePaint.setStyle(Paint.Style.STROKE);
         linePaint.setStrokeWidth(Math.max(1f, 1.6f * density));
         linePaint.setStrokeCap(Paint.Cap.ROUND);
@@ -144,12 +142,8 @@ final class WidgetRenderer {
         fillPath.lineTo(insetX, baseline);
         fillPath.close();
 
-        int red = Color.red(chartColor);
-        int green = Color.green(chartColor);
-        int blue = Color.blue(chartColor);
-        int topAlpha = Math.round(Color.alpha(chartColor) * 0.50f);
-        int gradientTop = Color.argb(topAlpha, red, green, blue);
-        int gradientBottom = Color.argb(0, red, green, blue);
+        int gradientTop = Color.argb(128, 255, 255, 255);
+        int gradientBottom = Color.argb(0, 255, 255, 255);
 
         Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         fillPaint.setStyle(Paint.Style.FILL);
