@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="270dp"
+    android:layout_height="320dp"
     android:orientation="vertical"
     android:padding="15dp"
     android:background="@color/widget_bg">
@@ -29,36 +29,109 @@
     </LinearLayout>
     <View android:layout_width="match_parent" android:layout_height="1dp"
         android:background="@color/widget_divider" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
         <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:text="USD / RUB" android:textColor="@color/widget_text_primary" android:textSize="14sp" />
+            android:layout_weight="1" android:text="USD / RUB"
+            android:textColor="@color/widget_text_primary" android:textSize="14sp"
+            android:fontFamily="sans-serif-medium" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="89,42 ₽" android:textColor="@color/widget_text_primary" android:textSize="18sp" />
+            android:text="89,42 ₽" android:textColor="@color/widget_text_primary"
+            android:textSize="18sp" android:fontFamily="sans-serif-medium" />
     </LinearLayout>
     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
         <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:text="GRAM / USDT" android:textColor="@color/widget_text_primary" android:textSize="14sp" />
+            android:layout_weight="1" android:text="EUR / RUB"
+            android:textColor="@color/widget_text_primary" android:textSize="14sp"
+            android:fontFamily="sans-serif-medium" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="0,0124" android:textColor="@color/widget_text_primary" android:textSize="18sp" />
+            android:text="96,14 ₽" android:textColor="@color/widget_text_primary"
+            android:textSize="18sp" android:fontFamily="sans-serif-medium" />
     </LinearLayout>
     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
         <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:text="MNT / USDT" android:textColor="@color/widget_text_primary" android:textSize="14sp" />
+            android:layout_weight="1" android:text="CNY / RUB"
+            android:textColor="@color/widget_text_primary" android:textSize="14sp"
+            android:fontFamily="sans-serif-medium" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="0,684" android:textColor="@color/widget_text_primary" android:textSize="18sp" />
+            android:text="12,31 ₽" android:textColor="@color/widget_text_primary"
+            android:textSize="18sp" android:fontFamily="sans-serif-medium" />
     </LinearLayout>
     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
         <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:text="BTC / USDT" android:textColor="@color/widget_text_primary" android:textSize="14sp" />
+            android:layout_weight="1" android:text="GRAM / USDT"
+            android:textColor="@color/widget_text_primary" android:textSize="14sp"
+            android:fontFamily="sans-serif-medium" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="96 250" android:textColor="@color/widget_text_primary" android:textSize="18sp" />
+            android:text="0,0124" android:textColor="@color/widget_text_primary"
+            android:textSize="18sp" android:fontFamily="sans-serif-medium" />
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:text="MNT / USDT"
+            android:textColor="@color/widget_text_primary" android:textSize="14sp"
+            android:fontFamily="sans-serif-medium" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="0,684" android:textColor="@color/widget_text_primary"
+            android:textSize="18sp" android:fontFamily="sans-serif-medium" />
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:text="BTC / USDT"
+            android:textColor="@color/widget_text_primary" android:textSize="14sp"
+            android:fontFamily="sans-serif-medium" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="96 250" android:textColor="@color/widget_text_primary"
+            android:textSize="18sp" android:fontFamily="sans-serif-medium" />
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:text="ETH / USDT"
+            android:textColor="@color/widget_text_primary" android:textSize="14sp"
+            android:fontFamily="sans-serif-medium" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="3 420" android:textColor="@color/widget_text_primary"
+            android:textSize="18sp" android:fontFamily="sans-serif-medium" />
     </LinearLayout>
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
         android:paddingTop="3dp" android:text="Обновлено 17:45"
