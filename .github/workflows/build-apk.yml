@@ -18,7 +18,7 @@ jobs:
       - name: Install icon generator dependency
         run: sudo apt-get update && sudo apt-get install -y python3-pil
 
-      - name: Generate launcher icons from original logo
+      - name: Generate launcher icons from supplied PNG assets
         run: python3 tools/generate_launcher_icons.py
 
       - uses: gradle/actions/setup-gradle@v4
