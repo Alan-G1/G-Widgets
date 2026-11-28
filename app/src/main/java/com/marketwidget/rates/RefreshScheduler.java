@@ -40,11 +40,10 @@ final class RefreshScheduler {
                 .build();
         OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(RatesRefreshWorker.class)
                 .setInputData(input)
-                .setConstraints(networkConstraints())
                 .setBackoffCriteria(androidx.work.BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
                 .build();
         WorkManager.getInstance(context).enqueueUniqueWork(
-                MANUAL_NAME, ExistingWorkPolicy.REPLACE, request);
+                MANUAL_NAME, ExistingWorkPolicy.KEEP, request);
     }
 
     static void cancelPeriodic(Context context) {
