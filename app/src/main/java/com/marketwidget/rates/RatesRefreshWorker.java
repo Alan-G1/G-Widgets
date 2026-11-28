@@ -2,6 +2,9 @@ package com.marketwidget.rates;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.util.Xml;
 
 import androidx.annotation.NonNull;
@@ -34,6 +37,7 @@ import java.util.TimeZone;
 import java.util.TreeMap;
 
 public class RatesRefreshWorker extends Worker {
+    private static final Object WORK_LOCK = new Object();
     static final String INPUT_FORCE_CHARTS = "force_chart_history_refresh";
 
     private static final String BYBIT_BASE =
@@ -59,7 +63,19 @@ public class RatesRefreshWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
+        synchronized (WORK_LOCK) {
+            if (isStopped()) return Result.failure();
+            return doWorkLocked();
+        }
+    }
+
+    private Result doWorkLocked() {
         Context context = getApplicationContext();
+        if (!hasInternetConnection(context)) {
+            RatesStore.setStatus(context, "Нет подключения к сети");
+            WidgetRenderer.updateAll(context);
+            return Result.retry();
+        }
         SharedPreferences.Editor editor = RatesStore.prefs(context).edit();
         List<String> failures = new ArrayList<>();
         int updatedSources = 0;
@@ -85,6 +101,7 @@ public class RatesRefreshWorker extends Worker {
         };
 
         for (String[] pair : pairs) {
+            if (isStopped()) return Result.failure();
             try {
                 String price = getBybitSpotPrice(pair[0]);
                 editor.putString(pair[1], price);
@@ -110,6 +127,8 @@ public class RatesRefreshWorker extends Worker {
         editor.apply();
         WidgetRenderer.updateAll(context);
 
+        if (isStopped()) return Result.failure();
+
         // Historical charts refresh independently. Their source diagnostics stay
         // internal; the widget footer remains dedicated to the last quote update time.
         boolean forceChartRefresh = getInputData()
@@ -119,6 +138,17 @@ public class RatesRefreshWorker extends Worker {
 
         // Retry only when every current quote source failed.
         return updatedSources == 0 ? Result.retry() : Result.success();
+    }
+
+    private static boolean hasInternetConnection(Context context) {
+        ConnectivityManager manager = (ConnectivityManager)
+                context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (manager == null) return false;
+        Network active = manager.getActiveNetwork();
+        if (active == null) return false;
+        NetworkCapabilities capabilities = manager.getNetworkCapabilities(active);
+        return capabilities != null
+                && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
     }
 
     private static String refreshHistoricalCharts(
