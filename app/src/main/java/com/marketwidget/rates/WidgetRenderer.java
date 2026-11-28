@@ -131,7 +131,7 @@ final class WidgetRenderer {
         int red = Color.red(chartColor);
         int green = Color.green(chartColor);
         int blue = Color.blue(chartColor);
-        int topAlpha = Math.round(Color.alpha(chartColor) * 0.30f);
+        int topAlpha = Math.round(Color.alpha(chartColor) * 0.50f);
         int gradientTop = Color.argb(topAlpha, red, green, blue);
         int gradientBottom = Color.argb(0, red, green, blue);
 
