@@ -148,7 +148,8 @@ public class RatesRefreshWorker extends Worker {
         if (active == null) return false;
         NetworkCapabilities capabilities = manager.getNetworkCapabilities(active);
         return capabilities != null
-                && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+                && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
     }
 
     private static String refreshHistoricalCharts(
