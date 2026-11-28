@@ -12,16 +12,32 @@
         android:layout_height="48dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
-        <TextView
-            android:id="@+id/header_title"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="ALAN G • RATES"
-            android:textColor="@color/widget_text_primary"
-            android:textSize="13sp"
-            android:fontFamily="sans-serif-medium"
-            android:letterSpacing="0.08" />
+            android:gravity="center_vertical"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/header_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ALAN G • RATES"
+                android:textColor="@color/widget_text_primary"
+                android:textSize="13sp"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.08" />
+            <TextView
+                android:id="@+id/header_sources"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:text="ЦБ РФ • Bybit Spot"
+                android:textColor="@color/widget_text_secondary"
+                android:textSize="9sp"
+                android:fontFamily="sans-serif"
+                android:letterSpacing="0.035" />
+        </LinearLayout>
         <ImageView
             android:id="@+id/refresh_button"
             android:layout_width="36dp"
@@ -111,7 +127,7 @@
                 android:layout_width="100dp"
                 android:layout_height="20dp"
                 android:layout_marginTop="1dp"
-                android:contentDescription="Динамика GRAM/USDT за последние 24 часа"
+                android:contentDescription="Динамика GRAM/USDT за 7 дней"
                 android:scaleType="fitXY" />
         </LinearLayout>
         <TextView
@@ -156,7 +172,7 @@
                 android:layout_width="100dp"
                 android:layout_height="20dp"
                 android:layout_marginTop="1dp"
-                android:contentDescription="Динамика MNT/USDT за последние 24 часа"
+                android:contentDescription="Динамика MNT/USDT за 7 дней"
                 android:scaleType="fitXY" />
         </LinearLayout>
         <TextView
@@ -201,7 +217,7 @@
                 android:layout_width="100dp"
                 android:layout_height="20dp"
                 android:layout_marginTop="1dp"
-                android:contentDescription="Динамика BTC/USDT за последние 24 часа"
+                android:contentDescription="Динамика BTC/USDT за 7 дней"
                 android:scaleType="fitXY" />
         </LinearLayout>
         <TextView
