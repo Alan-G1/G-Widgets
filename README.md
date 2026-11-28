@@ -1,5 +1,7 @@
 # ALAN G • RATES (Android)
 
+**Текущая тестовая версия:** 1.1.1 (weekly-source-charts).
+
 **ALAN G • RATES** — Android-виджет с курсами валют и криптовалют.
 
 - USD/RUB — официальный курс Банка России; при недоступности основного XML-адреса используется резервное зеркало.
@@ -41,8 +43,8 @@
 ## Технические параметры
 
 - Package: `com.marketwidget.rates` (оставлен неизменным для обновления уже установленного приложения)
-- versionCode: 2
-- versionName: 1.1.0
+- versionCode: 3
+- versionName: 1.1.1
 - minSdk: 31 (Android 12+; требуется для системной палитры Monet)
 - targetSdk: 35
 - compileSdk: 36
