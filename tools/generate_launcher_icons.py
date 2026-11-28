@@ -1,39 +1,42 @@
 #!/usr/bin/env python3
-"""Generate Android launcher icon resources from the untouched original logo.png.
+"""Generate Android launcher icon resources from the two supplied, untouched PNGs.
 
-The source artwork is never edited. Only transparent padding/canvas and scaled
-resource copies are produced for Android's launcher density and adaptive-icon APIs.
+logo.png supplies the regular adaptive/legacy icon.
+screenshots/logo2.png supplies the Android themed (monochrome) icon.
+Only transparent padding, canvas placement, and the monochrome tint mask are
+handled here; neither source artwork is redrawn or geometrically modified.
 """
 from pathlib import Path
-from PIL import Image, ImageChops
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "app" / "src" / "main" / "res"
-SOURCE = RES / "drawable-nodpi" / "logo.png"
-BG = (23, 25, 35, 255)  # existing app dark blue-grey
-WHITE = (255, 255, 255, 255)
+COLOR_SOURCE = RES / "drawable-nodpi" / "logo.png"
+MONO_SOURCE = ROOT / "screenshots" / "logo2.png"
+BG = (23, 25, 35, 255)
 
-def require_transparency(img: Image.Image) -> None:
-    if img.mode not in ("RGBA", "LA"):
-        raise SystemExit("logo.png must have an alpha channel; refusing to flatten or alter it.")
-    alpha = img.getchannel("A")
-    lo, hi = alpha.getextrema()
-    if lo == 255:
-        raise SystemExit("logo.png has no transparent pixels; refusing to treat a fake background as transparency.")
-    if hi == 0:
-        raise SystemExit("logo.png is fully transparent.")
 
-def trim_transparent(img: Image.Image) -> Image.Image:
-    alpha = img.getchannel("A")
+def load_transparent_artwork(path: Path) -> tuple[Image.Image, Image.Image]:
+    if not path.is_file():
+        raise SystemExit(f"Missing supplied icon source: {path}")
+    original = Image.open(path).convert("RGBA")
+    alpha = original.getchannel("A")
+    alpha_min, alpha_max = alpha.getextrema()
+    if alpha_min == 255:
+        raise SystemExit(f"{path} has no transparent pixels; refusing to flatten its background.")
+    if alpha_max == 0:
+        raise SystemExit(f"{path} is fully transparent.")
     bbox = alpha.getbbox()
-    if not bbox:
-        raise SystemExit("logo.png contains no visible pixels.")
-    return img.crop(bbox)
+    if bbox is None:
+        raise SystemExit(f"{path} contains no visible artwork.")
+    return original, original.crop(bbox)
+
 
 def contain(img: Image.Image, box: int) -> Image.Image:
-    copy = img.copy()
-    copy.thumbnail((box, box), Image.Resampling.LANCZOS)
-    return copy
+    result = img.copy()
+    result.thumbnail((box, box), Image.Resampling.LANCZOS)
+    return result
+
 
 def centered(canvas_size: int, artwork: Image.Image) -> Image.Image:
     canvas = Image.new("RGBA", (canvas_size, canvas_size), (0, 0, 0, 0))
@@ -42,49 +45,47 @@ def centered(canvas_size: int, artwork: Image.Image) -> Image.Image:
     canvas.alpha_composite(artwork, (x, y))
     return canvas
 
-def main() -> None:
-    if not SOURCE.is_file():
-        raise SystemExit(f"Missing original source: {SOURCE}")
-    original = Image.open(SOURCE).convert("RGBA")
-    require_transparency(original)
-    artwork = trim_transparent(original)
 
-    # Adaptive icons use a 108 dp canvas; the 66 dp centered safe zone is kept
-    # clear so Android's circle/squircle/rounded-square masks do not cut the logo.
+def main() -> None:
+    color_original, color_artwork = load_transparent_artwork(COLOR_SOURCE)
+    mono_original, mono_artwork = load_transparent_artwork(MONO_SOURCE)
+
+    # Android adaptive icon canvas: 108 dp. Keep all visible artwork inside
+    # the centered 66 dp safe zone so launcher masks cannot clip it.
     adaptive_px = 432  # 108 dp at xxxhdpi
     safe_px = 264      # 66 dp at xxxhdpi
-    fg_art = contain(artwork, safe_px)
-    foreground = centered(adaptive_px, fg_art)
+    color_foreground = centered(adaptive_px, contain(color_artwork, safe_px))
+    mono_canvas = centered(adaptive_px, contain(mono_artwork, safe_px))
 
-    # 432 px represents 108 dp only in xxxhdpi. Using drawable-nodpi would
-    # make Android treat the 432 px bitmap as 432 dp and crop the artwork.
-    drawable = RES / "drawable-xxxhdpi"
-    drawable.mkdir(parents=True, exist_ok=True)
-    foreground.save(drawable / "ic_launcher_foreground.png", optimize=True)
+    generated = RES / "drawable-xxxhdpi"
+    generated.mkdir(parents=True, exist_ok=True)
+    color_foreground.save(generated / "ic_launcher_foreground.png", optimize=True)
 
-    # Android themed icons tint this alpha silhouette. Preserve the exact logo
-    # silhouette and transparent cut-outs; only its RGB is made monochrome white.
-    alpha = foreground.getchannel("A")
-    monochrome = Image.new("RGBA", foreground.size, (255, 255, 255, 0))
-    monochrome.putalpha(alpha)
-    monochrome.save(drawable / "ic_launcher_monochrome.png", optimize=True)
+    # The system applies the user's chosen theme color to this alpha mask.
+    # Take the mask from the supplied logo2.png, not from logo.png.
+    mono_mask = mono_canvas.getchannel("A")
+    monochrome = Image.new("RGBA", mono_canvas.size, (255, 255, 255, 0))
+    monochrome.putalpha(mono_mask)
+    monochrome.save(generated / "ic_launcher_monochrome.png", optimize=True)
 
-    # Legacy density-specific fallback icons: original logo, proportional,
-    # centered on the same dark brand background.
+    # Legacy launcher fallback: logo.png centered on the existing brand color.
     for density, size in {
         "mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192
     }.items():
         folder = RES / f"mipmap-{density}"
         folder.mkdir(parents=True, exist_ok=True)
         margin = round(size * 0.14)
-        art = contain(artwork, size - 2 * margin)
+        art = contain(color_artwork, size - 2 * margin)
         icon = Image.new("RGBA", (size, size), BG)
         icon.alpha_composite(art, ((size - art.width) // 2, (size - art.height) // 2))
         icon.save(folder / "ic_launcher.png", optimize=True)
 
-    print("Launcher icons generated from original transparent logo.png.")
-    print(f"Source: {original.width}x{original.height}; visible artwork: {artwork.width}x{artwork.height}")
-    print("Adaptive canvas: 108dp; artwork constrained to centered 66dp safe zone.")
+    print("Launcher icons generated from the two supplied transparent PNGs.")
+    print(f"Color source: {color_original.width}x{color_original.height}; artwork: {color_artwork.width}x{color_artwork.height}")
+    print(f"Monochrome source: {mono_original.width}x{mono_original.height}; artwork: {mono_artwork.width}x{mono_artwork.height}")
+    print("Adaptive canvas: 108dp; both artworks constrained to centered 66dp safe zone.")
+    print("Themed icon alpha mask source: screenshots/logo2.png")
+
 
 if __name__ == "__main__":
     main()
