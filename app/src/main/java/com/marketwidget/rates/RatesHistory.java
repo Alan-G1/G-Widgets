@@ -1,7 +1,6 @@
 package com.marketwidget.rates;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -12,17 +11,30 @@ import java.util.List;
 final class RatesHistory {
     private static final String PREF_PREFIX = "chart_history_";
     private static final String ATTEMPT_PREFIX = "chart_history_attempted_";
+    private static final String SUCCESS_PREFIX = "chart_history_success_";
+    private static final long FAILED_RETRY_MS = 15L * 60L * 1000L;
     private static final int MAX_POINTS = 200;
 
     private RatesHistory() {}
 
     static synchronized boolean shouldRefresh(
             Context context, String ratesKey, long minimumIntervalMs) {
-        long lastAttempt = RatesStore.prefs(context)
-                .getLong(ATTEMPT_PREFIX + ratesKey, 0L);
+        android.content.SharedPreferences prefs = RatesStore.prefs(context);
+        long lastAttempt = prefs.getLong(ATTEMPT_PREFIX + ratesKey, 0L);
+        long lastSuccess = prefs.getLong(SUCCESS_PREFIX + ratesKey, 0L);
         long now = System.currentTimeMillis();
-        return lastAttempt == 0L || now < lastAttempt
-                || now - lastAttempt >= minimumIntervalMs;
+
+        if (lastAttempt == 0L) return true;
+
+        // Successfully refreshed histories use the normal per-source interval.
+        // Failed first attempts (or failed refreshes after a good cache) retry sooner.
+        boolean lastAttemptSucceeded = lastSuccess >= lastAttempt && lastSuccess != 0L;
+        long interval = lastAttemptSucceeded
+                ? minimumIntervalMs
+                : Math.min(minimumIntervalMs, FAILED_RETRY_MS);
+        long referenceTime = lastAttemptSucceeded ? lastSuccess : lastAttempt;
+
+        return now < referenceTime || now - referenceTime >= interval;
     }
 
     static synchronized void markRefreshAttempt(Context context, String ratesKey) {
@@ -52,8 +64,10 @@ final class RatesHistory {
                 throw new IllegalArgumentException("Historical source returned no valid prices");
             }
 
+            long now = System.currentTimeMillis();
             RatesStore.prefs(context).edit()
                     .putString(PREF_PREFIX + ratesKey, samples.toString())
+                    .putLong(SUCCESS_PREFIX + ratesKey, now)
                     .apply();
         } catch (org.json.JSONException e) {
             throw new IllegalStateException("Could not save chart history", e);
