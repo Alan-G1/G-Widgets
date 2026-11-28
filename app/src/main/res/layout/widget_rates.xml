@@ -84,7 +84,8 @@
                 android:layout_height="20dp"
                 android:layout_marginTop="1dp"
                 android:contentDescription="Динамика USD/RUB за 30 дней"
-                android:scaleType="fitXY" />
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
         </LinearLayout>
         <TextView
             android:id="@+id/usd_value"
@@ -130,7 +131,8 @@
                 android:layout_height="20dp"
                 android:layout_marginTop="1dp"
                 android:contentDescription="Динамика GRAM/USDT за 7 дней"
-                android:scaleType="fitXY" />
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
         </LinearLayout>
         <TextView
             android:id="@+id/gram_value"
@@ -176,7 +178,8 @@
                 android:layout_height="20dp"
                 android:layout_marginTop="1dp"
                 android:contentDescription="Динамика MNT/USDT за 7 дней"
-                android:scaleType="fitXY" />
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
         </LinearLayout>
         <TextView
             android:id="@+id/mnt_value"
@@ -222,7 +225,8 @@
                 android:layout_height="20dp"
                 android:layout_marginTop="1dp"
                 android:contentDescription="Динамика BTC/USDT за 7 дней"
-                android:scaleType="fitXY" />
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
         </LinearLayout>
         <TextView
             android:id="@+id/btc_value"
