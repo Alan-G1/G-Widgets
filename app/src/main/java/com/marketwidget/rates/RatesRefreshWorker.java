@@ -82,6 +82,7 @@ public class RatesRefreshWorker extends Worker {
         String cbrHistoryEndDate = "";
 
         // The current official rate remains on the existing endpoint and fallback path.
+        if (isStopped()) return Result.failure();
         try {
             CbrRate cbr = getCbrRate();
             editor.putString(RatesStore.USD_RUB, cbr.value.toPlainString());
