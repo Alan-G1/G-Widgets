@@ -1,0 +1,6 @@
+Web3 Icons artwork license
+
+The GRAM, MNT, BTC and ETH token artwork is sourced from the web3icons project:
+https://github.com/0xa3k5/web3icons
+
+The artwork is distributed under the MIT License. This notice is retained with the copied artwork. The project names, token names and logos are trademarks of their respective owners; the logos are used only to identify the corresponding instruments.
