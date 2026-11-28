@@ -10,8 +10,8 @@ import java.util.List;
 
 final class RatesHistory {
     private static final String PREF_PREFIX = "chart_history_";
-    private static final String ATTEMPT_PREFIX = "chart_history_attempted_";
-    private static final String SUCCESS_PREFIX = "chart_history_success_";
+    private static final String ATTEMPT_PREFIX = "weekly_source_charts_attempted_";
+    private static final String SUCCESS_PREFIX = "weekly_source_charts_success_";
     private static final long FAILED_RETRY_MS = 15L * 60L * 1000L;
     private static final int MAX_POINTS = 200;
 
