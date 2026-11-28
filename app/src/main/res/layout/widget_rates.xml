@@ -82,7 +82,7 @@
                 android:layout_width="100dp"
                 android:layout_height="20dp"
                 android:layout_marginTop="1dp"
-                android:contentDescription="Динамика USD/RUB за 7 дней"
+                android:contentDescription="Динамика USD/RUB за 30 дней"
                 android:scaleType="fitXY" />
         </LinearLayout>
         <TextView
