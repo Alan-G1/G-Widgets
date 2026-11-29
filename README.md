@@ -1,17 +1,132 @@
 # G•Widgets
 
-Version 2.0.0-alpha01 — development branch, not a stable release.
+**Твой экран. Твои виджеты.**
 
-Android 12+ widget collection with Material You colors, dark/light themes, native widget picker previews.
+Нативная коллекция виджетов для Android 12+ с динамическими цветами Material You (Monet), светлой и тёмной темами. Проект вырос из ALAN G • RATES.
 
-- **G•Rates:** USD/RUB, EUR/RUB, CNY/RUB and GRAM, MNT, BTC, ETH / USDT. Rates from Bank of Russia and Bybit; source charts and cache retained.
-- **G•Clock:** system time and date via Android TextClock, no background polling.
-- **G•Weather:** city selected manually during widget setup; temperature, feels-like, next three hourly forecast values and precipitation probability. Tap the city to change it, footer to refresh. Each weather widget has its own city and cached data. Open-Meteo (https://open-meteo.com/) data, CC BY 4.0; free endpoint for non-commercial use only.
+![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84)
+![Version](https://img.shields.io/badge/version-2.0.0--alpha01-orange)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.2.21-7F52FF)
+![Java](https://img.shields.io/badge/Java-17-437291)
 
-On the home screen, long-press empty space → Widgets → G•Widgets. Android 12+ uses scalable preview layouts; Android 15+ generated previews are published after opening the app. Preview values are samples.
+> **Статус:** 2.0.0-alpha01 — тестовая версия в разработке. [Сборка APK и начальные модульные тесты прошли успешно](https://github.com/alan140503-hub/G-Widgets/actions/runs/46266576678). Проверка на смартфоне и полный аудит безопасности ещё не завершены.
 
-Application ID remains com.marketwidget.rates, existing rates provider unchanged. Java 17 and Kotlin 2.2.21 coexist. compileSdk 36, targetSdk 35, minSdk 31. Build: python3 tools/generate_launcher_icons.py, then gradle assembleDebug with Gradle 8.11.1. Stable debug signing inherited from 1.3.0 for update compatibility; migration to secure CI secrets is pending and must be planned separately. Do not redistribute signing materials.
+## Коллекция
 
-This alpha is not a completed security audit remediation or full Kotlin migration.
+| Виджет | Возможности |
+| --- | --- |
+| **G•Rates** | 7 валютных и криптовалютных пар, исторические мини-графики, выбор инструментов |
+| **G•Clock** | Цифровые часы, дата, системный формат времени 12/24 часа |
+| **G•Weather** | Текущая и ощущаемая температура, погодные условия, прогноз на три ближайших часа и вероятность осадков |
 
-Rate quotes marked with * are cached or stale; a partial source update is explicitly labeled. CI runs initial weather-code unit tests. Signing migration, historical time-axis preservation, comprehensive rate parser tests, and device validation are still pending.
+Все три виджета поддерживают системные макеты предпросмотра в меню добавления на рабочий стол. На Android 15+ приложение дополнительно регистрирует сгенерированные превью при открытии. Значения в превью демонстрационные; внешний вид зависит от лаунчера.
+
+## Установка и использование
+
+1. Скачай тестовый APK из [GitHub Actions — успешная сборка](https://github.com/alan140503-hub/G-Widgets/actions/runs/46266576678) (артефакт **G-Widgets-debug-apk**, пока он доступен). Распакуй архив и установи APK на Android 12 или новее.
+2. Открой G•Widgets хотя бы один раз.
+3. Нажми и удерживай свободное место на рабочем столе → **Виджеты** → **G•Widgets**.
+4. Выбери G•Rates, G•Clock или G•Weather и перетащи на экран.
+5. Для G•Weather найди и выбери город. Нажатие на название города открывает настройки, на нижнюю строку — запрашивает обновление.
+
+Для G•Rates настройки инструментов доступны в главном экране приложения и пока общие для всех его экземпляров. Для G•Weather город и кеш хранятся отдельно для каждого экземпляра.
+
+Идентификатор приложения сохранён: `com.marketwidget.rates`. Установка поверх прежней версии возможна при совпадении подписи и подходящем versionCode. Совместимость с конкретной установленной сборкой необходимо проверить; не удаляй старое приложение без необходимости.
+
+## G•Rates
+
+- **USD/RUB, EUR/RUB, CNY/RUB:** официальный курс Банка России и исторические значения за 30 календарных дней.
+- **GRAM/USDT, MNT/USDT, BTC/USDT, ETH/USDT:** Bybit Spot и часовые исторические свечи за 7 суток.
+- Текущие котировки запрашиваются примерно каждые 15 минут; история криптовалют — примерно раз в час, валют — раз в 6 часов. Кнопка обновления запрашивает также историю.
+- При ошибке сохраняются последние успешно полученные значения. Символ `*` у котировки обозначает кешированные или устаревшие данные; частичное обновление отмечается в статусе.
+- Официальные курсы ЦБ не являются внутридневными биржевыми котировками. В выходные и праздники они могут оставаться прежними.
+
+## G•Clock
+
+Часы используют системный Android `TextClock`: показывают локальное время и дату без периодических сетевых запросов и фонового опроса. Формат 12/24 часа зависит от настроек устройства.
+
+## G•Weather
+
+Погода загружается через Open-Meteo. Город выбирается вручную: разрешение на геолокацию не требуется. Периодическое обновление запрашивается примерно раз в 30 минут. При сетевом сбое сохраняются прежние данные и отображается статус устаревания. Фактическое время фоновых обновлений всех виджетов зависит от Android, сети и энергосбережения.
+
+## Источники данных
+
+| Источник | Назначение |
+| --- | --- |
+| [Банк России](https://www.cbr.ru/) | Текущие официальные курсы и исторический XML-архив |
+| [Резервное XML-зеркало](https://www.cbr-xml-daily.ru/) | Резервный источник текущих курсов ЦБ |
+| [Bybit V5 API](https://bybit-exchange.github.io/docs/v5/intro) | Спотовые котировки и исторические свечи |
+| [Open-Meteo](https://open-meteo.com/) | Поиск городов, текущая погода и прогноз |
+
+Погодные данные Open-Meteo предоставляются по CC BY 4.0; бесплатный API предназначен для некоммерческого использования. Для запросов используются публичные API без ключей. Лицензия сторонних криптовалютных иконок находится в `app/src/main/res/raw/web3icons_license.txt`.
+
+## Технологии
+
+| Параметр | Значение |
+| --- | --- |
+| Версия | 2.0.0-alpha01 |
+| versionCode | 15 |
+| Application ID | `com.marketwidget.rates` |
+| minSdk / targetSdk / compileSdk | 31 / 35 / 36 |
+| Java / Kotlin | 17 / 2.2.21 |
+| Gradle / AGP | 8.11.1 / 8.10.1 |
+| WorkManager | 2.10.1 |
+| Виджеты | AppWidgetProvider, RemoteViews, TextClock |
+| Хранение | SharedPreferences |
+| Тесты | JUnit 4.13.2 |
+
+Переход на Kotlin постепенный: новые виджеты написаны на Kotlin, существующий финансовый виджет пока использует Java. Compose и Glance в эту alpha-версию ещё не включены.
+
+## Структура проекта
+
+```text
+G-Widgets/
+├── app/
+│   └── src/
+│       ├── main/
+│       │   ├── java/com/marketwidget/rates/    # G•Rates и экран настроек
+│       │   ├── kotlin/com/marketwidget/rates/  # часы, погода, превью
+│       │   ├── res/                          # макеты, темы, ресурсы
+│       │   └── AndroidManifest.xml
+│       └── test/kotlin/                      # модульные тесты
+├── tools/generate_launcher_icons.py
+└── .github/workflows/                        # сборка и выпуск APK
+```
+
+## Сборка
+
+Необходимы JDK 17, Android SDK 36, Gradle 8.11.1, Python 3 и Pillow. В текущей ветке используются унаследованные параметры debug-подписи для совместимости обновлений; не распространяй материалы подписи.
+
+```bash
+python3 tools/generate_launcher_icons.py
+gradle testDebugUnitTest assembleDebug --no-daemon
+```
+
+APK: `app/build/outputs/apk/debug/app-debug.apk`.
+
+GitHub Actions автоматически выполняет начальные модульные тесты и сборку при push. [Все сборки](https://github.com/alan140503-hub/G-Widgets/actions).
+
+## План разработки
+
+- [x] Переименование приложения в G•Widgets и репозитория в G-Widgets.
+- [x] Подключение Kotlin.
+- [x] Реализация G•Clock и G•Weather.
+- [x] Макеты предпросмотра всех трёх виджетов.
+- [x] Начальные исправления актуальности котировок и обработки сетевых ошибок.
+- [x] Начальные модульные тесты и успешная CI-сборка.
+- [ ] Проверка APK на реальном смартфоне, включая превью и размеры.
+- [ ] Защищённое хранение ключа подписи и безопасная миграция.
+- [ ] Полные тесты сетевых ошибок, парсеров и кеша; исправление временного масштаба графиков.
+- [ ] Постепенная миграция финансового виджета на Kotlin и улучшение архитектуры.
+- [ ] Аналоговые часы и индивидуальные настройки G•Rates.
+- [ ] Подготовка стабильного релиза 2.0.
+
+## Ветки и релизы
+
+- [feature/g-widgets-2.0](https://github.com/alan140503-hub/G-Widgets/tree/feature/g-widgets-2.0) — актуальная разработка G•Widgets.
+- [Pull Request #1](https://github.com/alan140503-hub/G-Widgets/pull/1) — черновик изменений, ещё не объединён.
+- `feature/material-expressive-ui` — исходная версия 1.3.0.
+- `main` — прежняя версия 1.0.0; новый код ещё не перенесён.
+- [v1.1.4](https://github.com/alan140503-hub/G-Widgets/releases/tag/v1.1.4) — ранее опубликованный релиз ALAN G • RATES.
+
+G•Widgets находится в активной разработке. Тестовую версию не следует считать стабильным выпуском.
