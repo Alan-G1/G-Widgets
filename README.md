@@ -5,13 +5,22 @@
 Нативная коллекция виджетов для Android 12+ с динамическими цветами Material You (Monet), светлой и тёмной темами. Проект вырос из ALAN G • RATES.
 
 ![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84)
-![Version](https://img.shields.io/badge/version-2.0.0--alpha04-orange)
+![Version](https://img.shields.io/badge/version-2.0.0--alpha05-orange)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.2.21-7F52FF)
 ![Java](https://img.shields.io/badge/Java-17-437291)
 
-> **Статус:** 2.0.0-alpha04 — тестовая версия в разработке. [Проверить сборку APK и тесты](https://github.com/alan140503-hub/G-Widgets/actions/workflows/build-apk.yml). Проверка на смартфоне и полный аудит безопасности ещё не завершены.
+> **Статус:** 2.0.0-alpha05 — тестовая версия в разработке. [Проверить сборку APK и тесты](https://github.com/alan140503-hub/G-Widgets/actions/workflows/build-apk.yml). Проверка на смартфоне и полный аудит безопасности ещё не завершены.
 
-## Что нового в alpha04
+## Что нового в alpha05
+
+- Нажатие на цифры времени открывает приложение часов, на дату — календарь на текущий день; дата использует начертание medium.
+- Нажатие на температуру или погодную иконку открывает Pixel Weather; при отсутствии приложения — веб-прогноз для выбранного города. Нажатие на город по-прежнему открывает настройки. Выбор города в самом Pixel Weather зависит от приложения Google.
+- Новая обычная и тематическая иконка из двух PNG владельца. Исходные пиксели сохранены без потерь в WebP и проверяются по SHA-256 при сборке; разделение фона и переднего плана выполняется технически.
+- Правило обязательного изучения Android Developers закреплено в [AGENTS.md](AGENTS.md).
+
+Документация: [RemoteViews](https://developer.android.com/reference/android/widget/RemoteViews), [Common intents](https://developer.android.com/guide/components/intents-common), [Calendar Provider](https://developer.android.com/identity/providers/calendar-provider), [Adaptive icons](https://developer.android.com/develop/ui/compose/system/icon_design_adaptive).
+
+## Что было сделано в alpha04
 
 - Кнопка обновления G•Rates уменьшена с 36 до 32 dp.
 - Компактные часы используют немного меньшие цифры; расстояние между временем и датой, температурой и городом уменьшено.
@@ -52,7 +61,7 @@
 2. Открой G•Widgets хотя бы один раз.
 3. Нажми и удерживай свободное место на рабочем столе → **Виджеты** → **G•Widgets**.
 4. Выбери G•Rates, G•Clock или G•Weather и перетащи на экран.
-5. Для G•Weather найди и выбери город. Нажатие на название города открывает настройки, на температуру или иконку — запрашивает обновление.
+5. Для G•Weather найди и выбери город. Нажатие на название города открывает настройки, на температуру или иконку — открывает Pixel Weather либо веб-прогноз.
 
 Для G•Rates настройки инструментов доступны в главном экране приложения и пока общие для всех его экземпляров. Для G•Weather город и кеш хранятся отдельно для каждого экземпляра.
 
@@ -89,8 +98,8 @@
 
 | Параметр | Значение |
 | --- | --- |
-| Версия | 2.0.0-alpha04 |
-| versionCode | 18 |
+| Версия | 2.0.0-alpha05 |
+| versionCode | 19 |
 | Application ID | `com.marketwidget.rates` |
 | minSdk / targetSdk / compileSdk | 31 / 35 / 36 |
 | Java / Kotlin | 17 / 2.2.21 |

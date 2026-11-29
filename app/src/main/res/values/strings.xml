@@ -27,4 +27,8 @@
     <string name="weather_attribution">Погодные данные: Open-Meteo (CC BY 4.0)</string>
     <string name="weather_back">Назад</string>
     <string name="weather_current_city">Сейчас: %1$s</string>
+    <string name="widget_action_clock">Открыть часы</string>
+    <string name="widget_action_calendar">Открыть календарь</string>
+    <string name="widget_action_weather">Открыть погоду</string>
+    <string name="widget_action_unavailable">Подходящее приложение не найдено</string>
 </resources>
