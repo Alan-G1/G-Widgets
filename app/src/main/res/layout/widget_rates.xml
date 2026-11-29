@@ -12,21 +12,37 @@
         android:layout_height="48dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
-        <TextView
-            android:id="@+id/header_title"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="ALAN G • RATES"
-            android:textColor="@color/widget_text_primary"
-            android:textSize="13sp"
-            android:fontFamily="sans-serif-medium"
-            android:letterSpacing="0.08" />
+            android:gravity="center_vertical"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/header_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="G•Rates"
+                android:textColor="@color/widget_text_primary"
+                android:textSize="13sp"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0" />
+            <TextView
+                android:id="@+id/header_sources"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:text="ЦБ РФ • Bybit Spot"
+                android:textColor="@color/widget_text_secondary"
+                android:textSize="9sp"
+                android:fontFamily="sans-serif"
+                android:letterSpacing="0.035" />
+        </LinearLayout>
         <ImageView
             android:id="@+id/refresh_button"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:padding="6dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:padding="5dp"
             android:background="@drawable/refresh_circle"
             android:src="@drawable/ic_refresh"
             android:tint="@color/widget_button_icon"
@@ -43,6 +59,7 @@
         android:importantForAccessibility="no" />
 
     <LinearLayout
+        android:id="@+id/row_usd"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -64,10 +81,11 @@
             <ImageView
                 android:id="@+id/usd_chart"
                 android:layout_width="100dp"
-                android:layout_height="20dp"
+                android:layout_height="12dp"
                 android:layout_marginTop="1dp"
-                android:contentDescription="Динамика USD/RUB за 7 дней"
-                android:scaleType="fitXY" />
+                android:contentDescription="Динамика USD / RUB"
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
         </LinearLayout>
         <TextView
             android:id="@+id/usd_value"
@@ -79,15 +97,89 @@
             android:fontFamily="sans-serif-medium"
             android:gravity="end" />
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/divider_1"
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/widget_divider"
-        android:importantForAccessibility="no" />
-
+    <TextView android:id="@+id/divider_1" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
     <LinearLayout
+        android:id="@+id/row_eur"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/eur_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="EUR / RUB"
+                android:textColor="@color/widget_text_primary"
+                android:textSize="14sp"
+                android:fontFamily="sans-serif-medium" />
+            <ImageView
+                android:id="@+id/eur_chart"
+                android:layout_width="100dp"
+                android:layout_height="16dp"
+                android:layout_marginTop="1dp"
+                android:contentDescription="Динамика EUR / RUB"
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/eur_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="— ₽"
+            android:textColor="@color/widget_text_primary"
+            android:textSize="18sp"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="end" />
+    </LinearLayout>
+    <TextView android:id="@+id/divider_2" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
+    <LinearLayout
+        android:id="@+id/row_cny"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/cny_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="CNY / RUB"
+                android:textColor="@color/widget_text_primary"
+                android:textSize="14sp"
+                android:fontFamily="sans-serif-medium" />
+            <ImageView
+                android:id="@+id/cny_chart"
+                android:layout_width="100dp"
+                android:layout_height="16dp"
+                android:layout_marginTop="1dp"
+                android:contentDescription="Динамика CNY / RUB"
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/cny_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="— ₽"
+            android:textColor="@color/widget_text_primary"
+            android:textSize="18sp"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="end" />
+    </LinearLayout>
+    <TextView android:id="@+id/divider_3" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
+    <LinearLayout
+        android:id="@+id/row_gram"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -109,10 +201,11 @@
             <ImageView
                 android:id="@+id/gram_chart"
                 android:layout_width="100dp"
-                android:layout_height="20dp"
+                android:layout_height="16dp"
                 android:layout_marginTop="1dp"
-                android:contentDescription="Динамика GRAM/USDT за последние 24 часа"
-                android:scaleType="fitXY" />
+                android:contentDescription="Динамика GRAM / USDT"
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
         </LinearLayout>
         <TextView
             android:id="@+id/gram_value"
@@ -124,15 +217,9 @@
             android:fontFamily="sans-serif-medium"
             android:gravity="end" />
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/divider_2"
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/widget_divider"
-        android:importantForAccessibility="no" />
-
+    <TextView android:id="@+id/divider_4" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
     <LinearLayout
+        android:id="@+id/row_mnt"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -154,10 +241,11 @@
             <ImageView
                 android:id="@+id/mnt_chart"
                 android:layout_width="100dp"
-                android:layout_height="20dp"
+                android:layout_height="16dp"
                 android:layout_marginTop="1dp"
-                android:contentDescription="Динамика MNT/USDT за последние 24 часа"
-                android:scaleType="fitXY" />
+                android:contentDescription="Динамика MNT / USDT"
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
         </LinearLayout>
         <TextView
             android:id="@+id/mnt_value"
@@ -169,15 +257,9 @@
             android:fontFamily="sans-serif-medium"
             android:gravity="end" />
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/divider_3"
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/widget_divider"
-        android:importantForAccessibility="no" />
-
+    <TextView android:id="@+id/divider_5" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
     <LinearLayout
+        android:id="@+id/row_btc"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -199,10 +281,11 @@
             <ImageView
                 android:id="@+id/btc_chart"
                 android:layout_width="100dp"
-                android:layout_height="20dp"
+                android:layout_height="16dp"
                 android:layout_marginTop="1dp"
-                android:contentDescription="Динамика BTC/USDT за последние 24 часа"
-                android:scaleType="fitXY" />
+                android:contentDescription="Динамика BTC / USDT"
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
         </LinearLayout>
         <TextView
             android:id="@+id/btc_value"
@@ -214,7 +297,46 @@
             android:fontFamily="sans-serif-medium"
             android:gravity="end" />
     </LinearLayout>
-
+    <TextView android:id="@+id/divider_6" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
+    <LinearLayout
+        android:id="@+id/row_eth"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/eth_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ETH / USDT"
+                android:textColor="@color/widget_text_primary"
+                android:textSize="14sp"
+                android:fontFamily="sans-serif-medium" />
+            <ImageView
+                android:id="@+id/eth_chart"
+                android:layout_width="100dp"
+                android:layout_height="16dp"
+                android:layout_marginTop="1dp"
+                android:contentDescription="Динамика ETH / USDT"
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/eth_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="—"
+            android:textColor="@color/widget_text_primary"
+            android:textSize="18sp"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="end" />
+    </LinearLayout>
     <TextView
         android:id="@+id/widget_status"
         android:layout_width="match_parent"

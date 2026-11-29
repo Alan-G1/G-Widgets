@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "ALAN G • RATES"
+rootProject.name = "G-Widgets"
 include(":app")

@@ -1,0 +1,134 @@
+package com.marketwidget.rates
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.util.SizeF
+import android.util.TypedValue
+import android.widget.RemoteViews
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
+
+internal object WeatherWidgets {
+    private const val PERIODIC = "g-weather-periodic"
+    const val ACTION_REFRESH = "com.marketwidget.rates.WEATHER_REFRESH"
+    val lock = Any()
+    fun ids(context: Context): IntArray = AppWidgetManager.getInstance(context)
+        .getAppWidgetIds(ComponentName(context, WeatherWidgetProvider::class.java))
+    fun prefs(context: Context, id: Int) = context.getSharedPreferences("g_weather_" + id, Context.MODE_PRIVATE)
+    fun city(context: Context, id: Int): WeatherCity? {
+        val p = prefs(context, id)
+        val label = p.getString("city", null) ?: return null
+        val lat = p.getString("lat", null)?.toDoubleOrNull() ?: return null
+        val lon = p.getString("lon", null)?.toDoubleOrNull() ?: return null
+        return WeatherCity(label, lat, lon, p.getString("city_name", null) ?: label.substringBefore(',').trim())
+    }
+    fun saveCity(context: Context, id: Int, city: WeatherCity) = synchronized(lock) {
+        prefs(context, id).edit().clear().putString("city", city.label).putString("city_name", city.name)
+            .putString("lat", city.latitude.toString()).putString("lon", city.longitude.toString())
+            .putString("revision", java.util.UUID.randomUUID().toString()).apply()
+    }
+    fun render(context: Context, id: Int, options: Bundle? = null) = synchronized(lock) {
+        val p = prefs(context, id)
+        val city = city(context, id)
+        val time = p.getLong("updated", 0L)
+        val stale = time > 0 && (p.getBoolean("failed", false) ||
+            System.currentTimeMillis() - time !in 0..(2 * 60 * 60 * 1000L))
+        val code = p.getInt("weather_code", WeatherApi.legacyCode(p.getString("condition", null)))
+        val kind = WeatherApi.iconKind(code, p.getBoolean("is_day", true))
+        val icon = when (kind) {
+            "sun" -> R.drawable.weather_sun
+            "moon" -> R.drawable.weather_moon
+            "partly" -> R.drawable.weather_partly
+            "partly_night" -> R.drawable.weather_partly_night
+            "cloud" -> R.drawable.weather_cloud
+            "fog" -> R.drawable.weather_fog
+            "drizzle" -> R.drawable.weather_drizzle
+            "rain" -> R.drawable.weather_rain
+            "snow" -> R.drawable.weather_snow
+            "sleet" -> R.drawable.weather_sleet
+            "thunder" -> R.drawable.weather_thunder
+            else -> R.drawable.weather_unknown
+        }
+        val temperature = p.getString("temp", "—°") ?: "—°"
+        val displayed = if (stale) temperature + "*" else temperature
+        val manager = AppWidgetManager.getInstance(context)
+        val views = AdaptiveWidgetViews.build(options ?: manager.getAppWidgetOptions(id), SizeF(140f, 100f)) { size ->
+            val metrics = WidgetSizing.weather(size.width, size.height, displayed, context.resources.configuration.fontScale)
+            val views = RemoteViews(context.packageName,
+                if (metrics.tall) R.layout.widget_weather_tall else R.layout.widget_weather)
+            views.setTextViewText(R.id.weather_city, city?.name ?: context.getString(R.string.weather_choose_city))
+            views.setTextViewTextSize(R.id.weather_city, TypedValue.COMPLEX_UNIT_SP, metrics.citySp)
+            views.setTextViewTextSize(R.id.weather_temp, TypedValue.COMPLEX_UNIT_SP, metrics.temperatureSp)
+            views.setViewLayoutWidth(R.id.weather_icon, metrics.iconDp, TypedValue.COMPLEX_UNIT_DIP)
+            views.setViewLayoutHeight(R.id.weather_icon, metrics.iconDp, TypedValue.COMPLEX_UNIT_DIP)
+            views.setTextViewText(R.id.weather_temp, displayed)
+        views.setImageViewResource(R.id.weather_icon, icon)
+        views.setContentDescription(R.id.weather_icon, WeatherApi.weatherDescription(code))
+        views.setContentDescription(R.id.weather_reading, WeatherApi.weatherDescription(code) + ", " +
+            temperature + (if (stale) ", устаревшие данные" else "") + ". " + context.getString(R.string.widget_action_weather))
+        val configure = Intent(context, WeatherConfigActivity::class.java)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        views.setOnClickPendingIntent(R.id.weather_city, PendingIntent.getActivity(context, id, configure,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+        val openWeather = WidgetActionActivity.pending(context, id, WidgetActionActivity.WEATHER)
+        views.setOnClickPendingIntent(R.id.weather_reading, openWeather)
+        views.setOnClickPendingIntent(R.id.weather_icon, openWeather)
+        views.setOnClickPendingIntent(R.id.weather_temp, openWeather)
+            views
+        }
+        manager.updateAppWidget(id, views)
+    }
+    private fun constraints() = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+    fun schedule(context: Context) {
+        if (ids(context).isEmpty()) return
+        val request = PeriodicWorkRequestBuilder<WeatherWorker>(30, TimeUnit.MINUTES)
+            .setConstraints(constraints()).build()
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.KEEP, request)
+    }
+    fun refresh(context: Context, replace: Boolean = false) {
+        if (ids(context).isEmpty()) return
+        val request = OneTimeWorkRequestBuilder<WeatherWorker>().build()
+        WorkManager.getInstance(context).enqueueUniqueWork("g-weather-manual", if (replace) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP, request)
+    }
+    fun cancel(context: Context) {
+        WorkManager.getInstance(context).cancelUniqueWork(PERIODIC)
+        WorkManager.getInstance(context).cancelUniqueWork("g-weather-manual")
+    }
+}
+
+class WeatherWidgetProvider : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        ids.forEach { WeatherWidgets.render(context, it) }
+        WeatherWidgets.schedule(context)
+        if (ids.any { WeatherWidgets.city(context, it) != null }) WeatherWidgets.refresh(context)
+    }
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, newOptions: Bundle?) {
+        super.onAppWidgetOptionsChanged(context, manager, id, newOptions)
+        // Render only the cache: dragging a resize handle must not call the weather API.
+        WeatherWidgets.render(context, id, newOptions ?: manager.getAppWidgetOptions(id))
+    }
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == WeatherWidgets.ACTION_REFRESH) WeatherWidgets.refresh(context)
+    }
+    override fun onDeleted(context: Context, ids: IntArray) {
+        synchronized(WeatherWidgets.lock) { ids.forEach { WeatherWidgets.prefs(context, it).edit().clear().apply() } }
+        super.onDeleted(context, ids)
+    }
+    override fun onDisabled(context: Context) {
+        WeatherWidgets.cancel(context)
+        super.onDisabled(context)
+    }
+}
