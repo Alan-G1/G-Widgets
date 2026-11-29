@@ -1,16 +1,18 @@
-import java.util.Properties
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
 
-val stableDebugSigning = Properties().apply {
-    val propertiesFile = file("debug-signing.properties")
-    require(propertiesFile.isFile) {
-        "Missing app/debug-signing.properties for stable APK signing"
-    }
-    propertiesFile.inputStream().use { load(it) }
+// Signing material is supplied locally or by a trusted CI job, never by Git.
+val signingNames = listOf("GW_SIGNING_STORE_FILE", "GW_SIGNING_STORE_PASSWORD",
+    "GW_SIGNING_KEY_ALIAS", "GW_SIGNING_KEY_PASSWORD")
+val signingValues = signingNames.associateWith { System.getenv(it)?.takeIf { value -> value.isNotBlank() } }
+val compatibleSigning = signingValues.values.all { it != null }
+require(compatibleSigning || signingValues.values.all { it == null }) {
+    "Incomplete compatible signing configuration"
+}
+require(System.getenv("GW_REQUIRE_COMPATIBLE_SIGNING") != "true" || compatibleSigning) {
+    "Compatible signing credentials are required for distribution builds"
 }
 
 android {
@@ -26,17 +28,21 @@ android {
     }
 
     signingConfigs {
-        create("stableDebug") {
-            storeFile = file(stableDebugSigning.getProperty("storeFile"))
-            storePassword = stableDebugSigning.getProperty("storePassword")
-            keyAlias = stableDebugSigning.getProperty("keyAlias")
-            keyPassword = stableDebugSigning.getProperty("keyPassword")
+        if (compatibleSigning) {
+            create("stableDebug") {
+                storeFile = file(signingValues.getValue("GW_SIGNING_STORE_FILE")!!)
+                storePassword = signingValues.getValue("GW_SIGNING_STORE_PASSWORD")!!
+                keyAlias = signingValues.getValue("GW_SIGNING_KEY_ALIAS")!!
+                keyPassword = signingValues.getValue("GW_SIGNING_KEY_PASSWORD")!!
+            }
         }
     }
 
     buildTypes {
         getByName("debug") {
-            signingConfig = signingConfigs.getByName("stableDebug")
+            if (compatibleSigning) {
+                signingConfig = signingConfigs.getByName("stableDebug")
+            }
         }
     }
 
