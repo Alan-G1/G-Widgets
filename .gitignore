@@ -1,0 +1,11 @@
+.gradle/
+.kotlin/
+.idea/
+local.properties
+**/build/
+*.iml
+*.apk
+app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png
+app/src/main/res/drawable-xxxhdpi/ic_launcher_monochrome.png
+app/src/main/res/drawable-nodpi/header_logo.png
+app/src/main/res/mipmap-*/ic_launcher.png

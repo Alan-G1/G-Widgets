@@ -1,112 +1,101 @@
 package com.marketwidget.rates;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
 final class RatesHistory {
     private static final String PREF_PREFIX = "chart_history_";
-    private static final long MIN_CRYPTO_SAMPLE_GAP_MS = 10L * 60L * 1000L;
-    private static final long CRYPTO_WINDOW_MS = 24L * 60L * 60L * 1000L;
-    private static final int MAX_CRYPTO_POINTS = 96;
-    private static final int MAX_USD_POINTS = 7;
+    private static final String ATTEMPT_PREFIX = "weekly_source_charts_attempted_";
+    private static final String SUCCESS_PREFIX = "weekly_source_charts_success_";
+    private static final String STATUS_PREFIX = "weekly_source_charts_status_";
+    private static final long FAILED_RETRY_MS = 15L * 60L * 1000L;
+    private static final int MAX_POINTS = 200;
 
     private RatesHistory() {}
 
-    static synchronized void addCryptoSample(
-            Context context, String ratesKey, String rawPrice) {
-        try {
-            double price = Double.parseDouble(rawPrice);
-            if (!Double.isFinite(price) || price <= 0) return;
+    static synchronized boolean shouldRefresh(
+            Context context, String ratesKey, long minimumIntervalMs) {
+        android.content.SharedPreferences prefs = RatesStore.prefs(context);
+        long lastAttempt = prefs.getLong(ATTEMPT_PREFIX + ratesKey, 0L);
+        long lastSuccess = prefs.getLong(SUCCESS_PREFIX + ratesKey, 0L);
+        long now = System.currentTimeMillis();
 
-            SharedPreferences prefs = RatesStore.prefs(context);
-            String key = PREF_PREFIX + ratesKey;
-            JSONArray samples = readSamples(prefs, key);
-            long now = System.currentTimeMillis();
+        if (lastAttempt == 0L) return true;
 
-            if (samples.length() > 0) {
-                JSONObject last = samples.getJSONObject(samples.length() - 1);
-                long lastTime = last.optLong("t", 0L);
-                if (now <= lastTime || now - lastTime < MIN_CRYPTO_SAMPLE_GAP_MS) {
-                    return;
-                }
-            }
+        boolean lastAttemptSucceeded = lastSuccess >= lastAttempt && lastSuccess != 0L;
+        long interval = lastAttemptSucceeded
+                ? minimumIntervalMs
+                : Math.min(minimumIntervalMs, FAILED_RETRY_MS);
+        long referenceTime = lastAttemptSucceeded ? lastSuccess : lastAttempt;
 
-            JSONObject sample = new JSONObject();
-            sample.put("t", now);
-            sample.put("v", price);
-            samples.put(sample);
-
-            long cutoff = now - CRYPTO_WINDOW_MS;
-            JSONArray trimmed = new JSONArray();
-            for (int i = 0; i < samples.length(); i++) {
-                JSONObject item = samples.optJSONObject(i);
-                if (item != null && item.optLong("t", 0L) >= cutoff) {
-                    trimmed.put(item);
-                }
-            }
-            while (trimmed.length() > MAX_CRYPTO_POINTS) {
-                trimmed.remove(0);
-            }
-
-            prefs.edit().putString(key, trimmed.toString()).apply();
-        } catch (Exception ignored) {
-            // Chart history is optional and must never affect quote updates.
-        }
+        return now < referenceTime || now - referenceTime >= interval;
     }
 
-    static synchronized void addUsdSample(
-            Context context, double price, String sourceDate) {
+    static synchronized void markRefreshAttempt(Context context, String ratesKey) {
+        RatesStore.prefs(context).edit()
+                .putLong(ATTEMPT_PREFIX + ratesKey, System.currentTimeMillis())
+                .apply();
+    }
+
+    static synchronized void setLastStatus(
+            Context context, String ratesKey, String status) {
+        RatesStore.prefs(context).edit()
+                .putString(STATUS_PREFIX + ratesKey, status)
+                .apply();
+    }
+
+    static synchronized String getLastStatus(Context context, String ratesKey) {
+        String status = RatesStore.prefs(context)
+                .getString(STATUS_PREFIX + ratesKey, "");
+        if (status != null && !status.isEmpty()) return status;
+
+        int cachedCount = getValues(context, ratesKey).size();
+        return cachedCount > 0 ? Integer.toString(cachedCount) : "н/д";
+    }
+
+    static synchronized void replaceValues(
+            Context context, String ratesKey, List<Double> values) {
+        if (values == null || values.isEmpty()) {
+            throw new IllegalArgumentException("Historical source returned no points");
+        }
+
         try {
-            if (!Double.isFinite(price) || price <= 0) return;
+            JSONArray samples = new JSONArray();
+            for (int i = 0; i < values.size() && i < MAX_POINTS; i++) {
+                Double value = values.get(i);
+                if (value == null || !Double.isFinite(value) || value <= 0) continue;
 
-            String date = sourceDate == null ? "" : sourceDate.trim();
-            if (date.isEmpty()) {
-                date = new SimpleDateFormat("yyyy-MM-dd", Locale.US)
-                        .format(new Date());
+                JSONObject sample = new JSONObject();
+                sample.put("v", value);
+                samples.put(sample);
             }
 
-            SharedPreferences prefs = RatesStore.prefs(context);
-            String key = PREF_PREFIX + RatesStore.USD_RUB;
-            JSONArray samples = readSamples(prefs, key);
-
-            if (samples.length() > 0) {
-                JSONObject last = samples.getJSONObject(samples.length() - 1);
-                if (date.equals(last.optString("d", ""))) {
-                    // Update today's point if the provider revises the daily value.
-                    last.put("v", price);
-                    prefs.edit().putString(key, samples.toString()).apply();
-                    return;
-                }
+            if (samples.length() == 0) {
+                throw new IllegalArgumentException("Historical source returned no valid prices");
             }
 
-            JSONObject sample = new JSONObject();
-            sample.put("d", date);
-            sample.put("v", price);
-            samples.put(sample);
-
-            while (samples.length() > MAX_USD_POINTS) {
-                samples.remove(0);
-            }
-            prefs.edit().putString(key, samples.toString()).apply();
-        } catch (Exception ignored) {
-            // Chart history is optional and must never affect quote updates.
+            long now = System.currentTimeMillis();
+            RatesStore.prefs(context).edit()
+                    .putString(PREF_PREFIX + ratesKey, samples.toString())
+                    .putLong(SUCCESS_PREFIX + ratesKey, now)
+                    .putString(STATUS_PREFIX + ratesKey, Integer.toString(samples.length()))
+                    .apply();
+        } catch (org.json.JSONException e) {
+            throw new IllegalStateException("Could not save chart history", e);
         }
     }
 
     static synchronized List<Double> getValues(Context context, String ratesKey) {
         List<Double> values = new ArrayList<>();
         try {
-            JSONArray samples = readSamples(
-                    RatesStore.prefs(context), PREF_PREFIX + ratesKey);
+            String raw = RatesStore.prefs(context)
+                    .getString(PREF_PREFIX + ratesKey, "[]");
+            JSONArray samples = new JSONArray(raw);
             for (int i = 0; i < samples.length(); i++) {
                 JSONObject item = samples.optJSONObject(i);
                 if (item == null) continue;
@@ -116,17 +105,8 @@ final class RatesHistory {
                 }
             }
         } catch (Exception ignored) {
-            // A missing or damaged history simply produces an empty chart.
+            // A missing or damaged history simply produces an empty or cached chart.
         }
         return values;
-    }
-
-    private static JSONArray readSamples(SharedPreferences prefs, String key) {
-        String raw = prefs.getString(key, "[]");
-        try {
-            return new JSONArray(raw);
-        } catch (Exception ignored) {
-            return new JSONArray();
-        }
     }
 }

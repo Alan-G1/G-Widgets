@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center"
+    android:padding="12dp" android:background="@color/widget_bg">
+    <LinearLayout android:id="@+id/weather_reading"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center">
+        <ImageView android:id="@+id/weather_icon"
+            android:layout_width="40dp" android:layout_height="40dp"
+            android:layout_marginEnd="8dp" android:src="@drawable/weather_unknown"
+            android:tint="@color/widget_text_secondary" android:scaleType="fitCenter"
+            android:contentDescription="@string/weather_no_data" />
+        <TextView android:id="@+id/weather_temp"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="—°" android:textSize="36sp" android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false" android:gravity="center"
+            android:textColor="@color/widget_text_primary" android:maxLines="1" />
+    </LinearLayout>
+    <TextView android:id="@+id/weather_city"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="2dp" android:includeFontPadding="false" android:gravity="center"
+        android:text="@string/weather_choose_city" android:textSize="11sp"
+        android:textColor="@color/widget_text_secondary" android:fontFamily="sans-serif-medium"
+        android:maxLines="1" android:ellipsize="end" />
+</LinearLayout>
