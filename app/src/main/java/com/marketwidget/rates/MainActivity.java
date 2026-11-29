@@ -82,8 +82,11 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "Обновление котировок запущено", Toast.LENGTH_SHORT).show();
         });
 
-        RefreshScheduler.schedulePeriodic(this);
-        RefreshScheduler.refreshNow(this);
+        WidgetPreviews.publish(this);
+        if (android.appwidget.AppWidgetManager.getInstance(this).getAppWidgetIds(
+                new android.content.ComponentName(this, RatesWidgetProvider.class)).length > 0) {
+            RefreshScheduler.schedulePeriodic(this);
+        }
     }
 
     private void updateSelectionCount(CompoundButton[] switches) {

@@ -1,53 +1,15 @@
-# ALAN G • RATES
+# G•Widgets
 
-**Актуальная тестовая версия:** 1.1.8
+Version 2.0.0-alpha01 — development branch, not a stable release.
 
-**ALAN G • RATES** — Android-приложение и виджет с курсами валют и криптовалют. Интерфейс приложения оформлен в стиле Material You с адаптацией к светлой и тёмной системной теме. Добавлены фирменная иконка приложения и логотип в шапке экрана настроек. Адаптивная и тематическая иконки используют отдельные векторные слои без непрозрачного фона. Настройки позволяют выбирать инструменты, отображаемые в виджете.
+Android 12+ widget collection with Material You colors, dark/light themes, native widget picker previews.
 
-## Возможности
+- **G•Rates:** USD/RUB, EUR/RUB, CNY/RUB and GRAM, MNT, BTC, ETH / USDT. Rates from Bank of Russia and Bybit; source charts and cache retained.
+- **G•Clock:** system time and date via Android TextClock, no background polling.
+- **G•Weather:** city selected manually during widget setup; temperature, feels-like, next three hourly forecast values and precipitation probability. Tap the city to change it, footer to refresh. Each weather widget has its own city and cached data. Open-Meteo (https://open-meteo.com/) data, CC BY 4.0; free endpoint for non-commercial use only.
 
-- **USD/RUB** — официальный курс Банка России и график за последние 30 календарных дней.
-- **GRAM/USDT**, **MNT/USDT** и **BTC/USDT** — котировки Bybit Spot и графики за последние 7 суток.
-- Выбор отображаемых инструментов в приложении: от одного до всех четырёх.
-- Светлая и тёмная темы, динамические цвета Material You.
-- Графики с градиентной заливкой и автоматическое обновление котировок.
+On the home screen, long-press empty space → Widgets → G•Widgets. Android 12+ uses scalable preview layouts; Android 15+ generated previews are published after opening the app. Preview values are samples.
 
-Настройки сохраняются на устройстве. Для виджета должен быть выбран хотя бы один инструмент.
+Application ID remains com.marketwidget.rates, existing rates provider unchanged. Java 17 and Kotlin 2.2.21 coexist. compileSdk 36, targetSdk 35, minSdk 31. Build: python3 tools/generate_launcher_icons.py, then gradle assembleDebug with Gradle 8.11.1. Stable debug signing inherited from 1.3.0 for update compatibility; migration to secure CI secrets is pending and must be planned separately. Do not redistribute signing materials.
 
-## Источники данных
-
-- **USD/RUB:** официальный XML-источник Банка России; при недоступности основного адреса используется резервное зеркало.
-- **История USD/RUB:** официальный динамический XML-архив Банка России.
-- **Криптовалюты:** публичный Bybit V5 Spot API и Kline API. Для чтения данных API-ключ не требуется.
-
-Курс USD/RUB — официальный курс ЦБ РФ, а не внутридневная биржевая цена.
-
-## Обновление
-
-- Текущие котировки автоматически обновляются примерно раз в 15 минут. Фактическое время запуска зависит от Android и доступности сети.
-- История криптовалют обновляется не чаще одного раза в час.
-- История USD/RUB обновляется не чаще одного раза в 6 часов.
-- Кнопка обновления запускает обновление котировок и принудительную загрузку исторических графиков.
-- Источники обрабатываются независимо. При временной недоступности истории сохраняется последний успешно загруженный график.
-
-## Оформление
-
-Приложение и виджет следуют светлой или тёмной теме Android. Цвета поверхностей, текста, переключателей, кнопок и графиков используют системную палитру Material You / Monet. Экран настроек использует крупную типографику, карточки с закруглёнными углами и увеличенные отступы.
-
-## Установка виджета
-
-1. Установите приложение **ALAN G • RATES** на Android 12 или новее.
-2. На главном экране нажмите и удерживайте свободное место.
-3. Откройте раздел **Виджеты**.
-4. Найдите **ALAN G • RATES** и перетащите виджет на главный экран.
-5. Откройте приложение по иконке, чтобы выбрать отображаемые инструменты.
-
-## Техническая информация
-
-- **Application ID:** `com.marketwidget.rates`
-- **Версия:** 1.1.8 (тестовая)
-- **versionCode:** 10
-- **minSdk:** 31 (Android 12)
-- **targetSdk:** 35
-- **compileSdk:** 36
-- **Java:** 17
+This alpha is not a completed security audit remediation or full Kotlin migration.

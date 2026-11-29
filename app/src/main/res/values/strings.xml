@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ALAN G • RATES</string>
-    <string name="widget_name">ALAN G • RATES</string>
-    <string name="widget_description">Курсы валют и криптовалют: USD/RUB, EUR/RUB, CNY/RUB, GRAM/USDT, MNT/USDT, BTC/USDT и ETH/USDT</string>
+    <string name="app_name">G•Widgets</string>
+    <string name="widget_name">G•Rates</string>
+    <string name="widget_description">Курсы USD, EUR, CNY, GRAM, MNT, BTC и ETH с графиками</string>
+    <string name="clock_widget_name">G•Clock</string>
+    <string name="clock_widget_description">Цифровые часы и дата</string>
+    <string name="weather_widget_name">G•Weather</string>
+    <string name="weather_widget_description">Погода и прогноз для выбранного города</string>
+    <string name="widget_collection_hint">Добавь G•Rates, G•Clock или G•Weather через меню виджетов рабочего стола. Для погоды выбери город при добавлении; нажми на название города для изменения.</string>
 </resources>

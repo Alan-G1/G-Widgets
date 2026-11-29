@@ -22,7 +22,7 @@
                 android:id="@+id/header_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="ALAN G • RATES"
+                android:text="G•Rates"
                 android:textColor="@color/widget_text_primary"
                 android:textSize="13sp"
                 android:fontFamily="sans-serif-medium"
@@ -40,9 +40,9 @@
         </LinearLayout>
         <ImageView
             android:id="@+id/refresh_button"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:padding="6dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
             android:background="@drawable/refresh_circle"
             android:src="@drawable/ic_refresh"
             android:tint="@color/widget_button_icon"
