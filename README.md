@@ -5,13 +5,21 @@
 Нативная коллекция виджетов для Android 12+ с динамическими цветами Material You (Monet), светлой и тёмной темами. Проект вырос из ALAN G • RATES.
 
 ![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84)
-![Version](https://img.shields.io/badge/version-2.0.0--alpha02-orange)
+![Version](https://img.shields.io/badge/version-2.0.0--alpha03-orange)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.2.21-7F52FF)
 ![Java](https://img.shields.io/badge/Java-17-437291)
 
-> **Статус:** 2.0.0-alpha02 — тестовая версия в разработке. [Проверить сборку APK и тесты](https://github.com/alan140503-hub/G-Widgets/actions/workflows/build-apk.yml). Проверка на смартфоне и полный аудит безопасности ещё не завершены.
+> **Статус:** 2.0.0-alpha03 — тестовая версия в разработке. [Проверить сборку APK и тесты](https://github.com/alan140503-hub/G-Widgets/actions/workflows/build-apk.yml). Проверка на смартфоне и полный аудит безопасности ещё не завершены.
 
-## Что нового в alpha02
+## Что нового в alpha03
+
+- Экран выбора города оформлен в едином стиле Material You с экраном котировок: поиск, карточки результатов, динамическая палитра и поддержка клавиатуры.
+- Название G•Widgets явно задано также для запускаемого Activity; старый ярлык лаунчера может потребовать обновления кеша.
+- На часах убран заголовок, дата уменьшена до 12 sp, вертикальные отступы сокращены для компактного размера.
+- Название города на погодном виджете уменьшено до 11 sp.
+- Макеты предпросмотра соответствуют новым виджетам.
+
+## Что было сделано в alpha02
 
 - Возвращена компактная кнопка обновления G•Rates (36 dp).
 - Часы и дата выровнены по центру виджета.
@@ -71,8 +79,8 @@
 
 | Параметр | Значение |
 | --- | --- |
-| Версия | 2.0.0-alpha02 |
-| versionCode | 16 |
+| Версия | 2.0.0-alpha03 |
+| versionCode | 17 |
 | Application ID | `com.marketwidget.rates` |
 | minSdk / targetSdk / compileSdk | 31 / 35 / 36 |
 | Java / Kotlin | 17 / 2.2.21 |
