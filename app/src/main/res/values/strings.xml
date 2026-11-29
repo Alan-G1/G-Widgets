@@ -12,4 +12,19 @@
     <string name="weather_no_data">Нет данных о погоде</string>
     <string name="weather_preview_condition">Облачно</string>
     <string name="weather_preview_city">Город</string>
+    <string name="weather_settings_title">Выбор города</string>
+    <string name="weather_settings_eyebrow">G•WEATHER — НАСТРОЙКИ</string>
+    <string name="weather_settings_subtitle">Выбери город для своего виджета погоды.</string>
+    <string name="weather_search_hint">Название города</string>
+    <string name="weather_search_button">Найти город</string>
+    <string name="weather_search_initial">Введи название города. Геолокация не требуется.</string>
+    <string name="weather_search_empty">Город не найден</string>
+    <string name="weather_search_failed">Не удалось выполнить поиск. Попробуй ещё раз.</string>
+    <string name="weather_search_loading">Поиск…</string>
+    <string name="weather_search_invalid">Введи название города (от 2 до 100 символов).</string>
+    <string name="weather_search_results">РЕЗУЛЬТАТЫ ПОИСКА</string>
+    <string name="weather_search_select">Выбери подходящий город</string>
+    <string name="weather_attribution">Погодные данные: Open-Meteo (CC BY 4.0)</string>
+    <string name="weather_back">Назад</string>
+    <string name="weather_current_city">Сейчас: %1$s</string>
 </resources>

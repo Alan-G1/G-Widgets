@@ -2,19 +2,24 @@ package com.marketwidget.rates
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager
+import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
+import android.view.WindowInsets
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import java.util.concurrent.Executors
 
 class WeatherConfigActivity : Activity() {
     private val executor = Executors.newSingleThreadExecutor()
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         setResult(RESULT_CANCELED)
@@ -24,68 +29,89 @@ class WeatherConfigActivity : Activity() {
             info?.provider?.className != WeatherWidgetProvider::class.java.name) {
             finish(); return
         }
-        val pad = (24 * resources.displayMetrics.density).toInt()
-        val scroll = ScrollView(this).apply { setBackgroundColor(getColor(R.color.widget_bg)); fitsSystemWindows = true }
-        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad,pad,pad,pad) }
-        scroll.addView(content)
-        setContentView(scroll)
-        val title = TextView(this).apply {
-            text = "G•Weather"; textSize = 28f; setTextColor(getColor(R.color.widget_text_primary))
+        setContentView(R.layout.activity_weather_config)
+        val root = findViewById<View>(R.id.weather_settings_root)
+        val left = root.paddingLeft
+        val top = root.paddingTop
+        val right = root.paddingRight
+        val bottom = root.paddingBottom
+        root.setOnApplyWindowInsetsListener { view, insets ->
+            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
+            view.setPadding(left + bars.left, top + bars.top, right + bars.right, bottom + bars.bottom)
+            insets
         }
-        content.addView(title)
-        val query = EditText(this).apply {
-            hint = "Название города"; isSingleLine = true
-            setTextColor(getColor(R.color.widget_text_primary)); setHintTextColor(getColor(R.color.widget_text_secondary))
+        root.requestApplyInsets()
+        findViewById<View>(R.id.weather_back).setOnClickListener { finish() }
+        val query = findViewById<EditText>(R.id.weather_query)
+        val search = findViewById<Button>(R.id.weather_search)
+        val status = findViewById<TextView>(R.id.weather_search_status)
+        val current = findViewById<TextView>(R.id.weather_current_city)
+        val loading = findViewById<View>(R.id.weather_loading)
+        val resultsTitle = findViewById<View>(R.id.weather_results_title)
+        val results = findViewById<LinearLayout>(R.id.weather_results)
+        WeatherWidgets.city(this, widgetId)?.let { city ->
+            current.text = getString(R.string.weather_current_city, city.name)
+            current.visibility = View.VISIBLE
         }
-        content.addView(query)
-        val search = Button(this).apply { text = "Найти город" }
-        content.addView(search)
-        val status = TextView(this).apply {
-            text = "Выбери город из результатов. Геолокация не требуется."
-            setTextColor(getColor(R.color.widget_text_secondary))
+        findViewById<View>(R.id.weather_attribution).setOnClickListener {
+            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://open-meteo.com/"))) }
+            catch (_: ActivityNotFoundException) {}
         }
-        content.addView(status)
-        val attribution = TextView(this).apply {
-            text = "Погодные данные: Open-Meteo (CC BY 4.0)"
-            textSize = 12f
-            setTextColor(getColor(R.color.widget_text_secondary))
-            setOnClickListener {
-                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://open-meteo.com/")))
-            }
-        }
-        content.addView(attribution)
-        val results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        content.addView(results)
         search.setOnClickListener {
             val name = query.text.toString().trim()
-            if (name.length !in 2..100) { status.text = "Введите название города"; return@setOnClickListener }
-            search.isEnabled = false; results.removeAllViews(); status.text = "Поиск…"
+            if (name.length !in 2..100) {
+                status.setText(R.string.weather_search_invalid)
+                return@setOnClickListener
+            }
+            getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(query.windowToken, 0)
+            query.clearFocus()
+            search.isEnabled = false
+            query.isEnabled = false
+            loading.visibility = View.VISIBLE
+            results.removeAllViews()
+            resultsTitle.visibility = View.GONE
+            status.setText(R.string.weather_search_loading)
             executor.execute {
                 val cities = try { WeatherApi.search(name) } catch (_: Exception) { null }
                 runOnUiThread {
                     if (isFinishing || isDestroyed) return@runOnUiThread
                     search.isEnabled = true
-                    status.text = when {
-                        cities == null -> "Не удалось выполнить поиск. Попробуйте ещё раз."
-                        cities.isEmpty() -> "Город не найден"
-                        else -> "Выберите город:"
-                    }
+                    query.isEnabled = true
+                    loading.visibility = View.GONE
+                    status.setText(when {
+                        cities == null -> R.string.weather_search_failed
+                        cities.isEmpty() -> R.string.weather_search_empty
+                        else -> R.string.weather_search_select
+                    })
+                    if (!cities.isNullOrEmpty()) resultsTitle.visibility = View.VISIBLE
                     cities?.forEach { city ->
-                        results.addView(Button(this).apply {
-                            text = city.label; isAllCaps = false
-                            setOnClickListener {
-                                WeatherWidgets.saveCity(this@WeatherConfigActivity, widgetId, city)
-                                WeatherWidgets.render(this@WeatherConfigActivity, widgetId)
-                                WeatherWidgets.schedule(this@WeatherConfigActivity)
-                                WeatherWidgets.refresh(this@WeatherConfigActivity, replace = true)
-                                setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
-                                finish()
-                            }
-                        })
+                        val row = layoutInflater.inflate(R.layout.item_weather_city, results, false)
+                        row.findViewById<TextView>(R.id.city_result_name).text = city.name
+                        val region = row.findViewById<TextView>(R.id.city_result_region)
+                        region.text = city.label.removePrefix(city.name).trimStart(',', ' ')
+                        region.visibility = if (region.text.isBlank()) View.GONE else View.VISIBLE
+                        row.setOnClickListener { selectCity(city) }
+                        results.addView(row)
                     }
                 }
             }
         }
+        query.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH && search.isEnabled) {
+                search.performClick()
+                true
+            } else false
+        }
     }
+
+    private fun selectCity(city: WeatherCity) {
+        WeatherWidgets.saveCity(this, widgetId, city)
+        WeatherWidgets.render(this, widgetId)
+        WeatherWidgets.schedule(this)
+        WeatherWidgets.refresh(this, replace = true)
+        setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
+        finish()
+    }
+
     override fun onDestroy() { executor.shutdownNow(); super.onDestroy() }
 }
