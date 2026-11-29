@@ -36,6 +36,9 @@ jobs:
         with:
           gradle-version: 8.11.1
 
+      - name: Test APK certificate parser
+        run: python3 -m unittest discover -s tools -p 'test_verify_apk_certificate.py'
+
       - name: Run unit tests and build development APK
         if: env.SIGN_COMPATIBLE != 'true'
         run: gradle testDebugUnitTest assembleDebug --no-daemon
@@ -75,20 +78,15 @@ jobs:
           baseline=$(mktemp -d "$RUNNER_TEMP/gwidgets-baseline.XXXXXX")
           trap 'rm -rf -- "$baseline"' EXIT
           gh release download v2.0.0 --repo "$GITHUB_REPOSITORY" --pattern G-Widgets-2.0.0.apk --dir "$baseline"
-          apksigner=$(find "${ANDROID_HOME:?}/build-tools" -type f -name apksigner | sort -V | tail -n 1)
-          test -x "$apksigner"
-          cert_digest() {
-            local report
-            report=$("$apksigner" verify --print-certs "$1")
-            printf '%s\n' "$report" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p'
-          }
-          old=$(cert_digest "$baseline/G-Widgets-2.0.0.apk")
-          new=$(cert_digest app/build/outputs/apk/debug/app-debug.apk)
-          [[ "$old" =~ ^[0-9a-fA-F]{64}$ && "$new" =~ ^[0-9a-fA-F]{64}$ ]]
-          if [[ "$old" != "$new" ]]; then
-            echo "::error::Signing certificate differs from G•Widgets 2.0.0; distribution blocked"
-            exit 1
+          # Pin a known Build Tools version instead of choosing a preview at random.
+          apksigner="${ANDROID_HOME:?}/build-tools/36.0.0/apksigner"
+          if [[ ! -x "$apksigner" ]]; then
+            sdkmanager "build-tools;36.0.0"
           fi
+          test -x "$apksigner"
+          "$apksigner" version
+          python3 tools/verify_apk_certificate.py "$apksigner" \
+            "$baseline/G-Widgets-2.0.0.apk" app/build/outputs/apk/debug/app-debug.apk
           echo "APK signature verified; certificate SHA-256 matches G•Widgets 2.0.0."
 
       - uses: actions/upload-artifact@v4
