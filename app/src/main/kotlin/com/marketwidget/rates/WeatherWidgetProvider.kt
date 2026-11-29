@@ -6,6 +6,9 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
+import android.util.SizeF
+import android.util.TypedValue
 import android.widget.RemoteViews
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -35,11 +38,9 @@ internal object WeatherWidgets {
             .putString("lat", city.latitude.toString()).putString("lon", city.longitude.toString())
             .putString("revision", java.util.UUID.randomUUID().toString()).apply()
     }
-    fun render(context: Context, id: Int) = synchronized(lock) {
+    fun render(context: Context, id: Int, options: Bundle? = null) = synchronized(lock) {
         val p = prefs(context, id)
         val city = city(context, id)
-        val views = RemoteViews(context.packageName, R.layout.widget_weather)
-        views.setTextViewText(R.id.weather_city, city?.name ?: context.getString(R.string.weather_choose_city))
         val time = p.getLong("updated", 0L)
         val stale = time > 0 && (p.getBoolean("failed", false) ||
             System.currentTimeMillis() - time !in 0..(2 * 60 * 60 * 1000L))
@@ -60,7 +61,18 @@ internal object WeatherWidgets {
             else -> R.drawable.weather_unknown
         }
         val temperature = p.getString("temp", "—°") ?: "—°"
-        views.setTextViewText(R.id.weather_temp, if (stale) temperature + "*" else temperature)
+        val displayed = if (stale) temperature + "*" else temperature
+        val manager = AppWidgetManager.getInstance(context)
+        val views = AdaptiveWidgetViews.build(options ?: manager.getAppWidgetOptions(id), SizeF(140f, 100f)) { size ->
+            val metrics = WidgetSizing.weather(size.width, size.height, displayed, context.resources.configuration.fontScale)
+            val views = RemoteViews(context.packageName,
+                if (metrics.tall) R.layout.widget_weather_tall else R.layout.widget_weather)
+            views.setTextViewText(R.id.weather_city, city?.name ?: context.getString(R.string.weather_choose_city))
+            views.setTextViewTextSize(R.id.weather_city, TypedValue.COMPLEX_UNIT_SP, metrics.citySp)
+            views.setTextViewTextSize(R.id.weather_temp, TypedValue.COMPLEX_UNIT_SP, metrics.temperatureSp)
+            views.setViewLayoutWidth(R.id.weather_icon, metrics.iconDp, TypedValue.COMPLEX_UNIT_DIP)
+            views.setViewLayoutHeight(R.id.weather_icon, metrics.iconDp, TypedValue.COMPLEX_UNIT_DIP)
+            views.setTextViewText(R.id.weather_temp, displayed)
         views.setImageViewResource(R.id.weather_icon, icon)
         views.setContentDescription(R.id.weather_icon, WeatherApi.weatherDescription(code))
         views.setContentDescription(R.id.weather_reading, WeatherApi.weatherDescription(code) + ", " +
@@ -73,7 +85,9 @@ internal object WeatherWidgets {
         val refresh = Intent(context, WeatherWidgetProvider::class.java).setAction(ACTION_REFRESH)
         views.setOnClickPendingIntent(R.id.weather_reading, PendingIntent.getBroadcast(context, id, refresh,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
-        AppWidgetManager.getInstance(context).updateAppWidget(id, views)
+            views
+        }
+        manager.updateAppWidget(id, views)
     }
     private fun constraints() = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
     fun schedule(context: Context) {
@@ -98,6 +112,11 @@ class WeatherWidgetProvider : AppWidgetProvider() {
         ids.forEach { WeatherWidgets.render(context, it) }
         WeatherWidgets.schedule(context)
         if (ids.any { WeatherWidgets.city(context, it) != null }) WeatherWidgets.refresh(context)
+    }
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, newOptions: Bundle?) {
+        super.onAppWidgetOptionsChanged(context, manager, id, newOptions)
+        // Render only the cache: dragging a resize handle must not call the weather API.
+        WeatherWidgets.render(context, id, newOptions ?: manager.getAppWidgetOptions(id))
     }
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)

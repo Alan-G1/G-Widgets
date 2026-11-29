@@ -5,13 +5,23 @@
 Нативная коллекция виджетов для Android 12+ с динамическими цветами Material You (Monet), светлой и тёмной темами. Проект вырос из ALAN G • RATES.
 
 ![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84)
-![Version](https://img.shields.io/badge/version-2.0.0--alpha03-orange)
+![Version](https://img.shields.io/badge/version-2.0.0--alpha04-orange)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.2.21-7F52FF)
 ![Java](https://img.shields.io/badge/Java-17-437291)
 
-> **Статус:** 2.0.0-alpha03 — тестовая версия в разработке. [Проверить сборку APK и тесты](https://github.com/alan140503-hub/G-Widgets/actions/workflows/build-apk.yml). Проверка на смартфоне и полный аудит безопасности ещё не завершены.
+> **Статус:** 2.0.0-alpha04 — тестовая версия в разработке. [Проверить сборку APK и тесты](https://github.com/alan140503-hub/G-Widgets/actions/workflows/build-apk.yml). Проверка на смартфоне и полный аудит безопасности ещё не завершены.
 
-## Что нового в alpha03
+## Что нового в alpha04
+
+- Кнопка обновления G•Rates уменьшена с 36 до 32 dp.
+- Компактные часы используют немного меньшие цифры; расстояние между временем и датой, температурой и городом уменьшено.
+- G•Clock и G•Weather пересчитывают размеры текста и иконок по фактическим размерам виджета через Android 12+ exact-size RemoteViews. При вытянутой вертикальной форме используются двухстрочные часы и вертикальная компоновка погоды.
+- Изменение размера погоды использует кеш и не инициирует сетевые запросы.
+- Добавлены модульные тесты расчёта размеров и обновлены базовые превью.
+
+Документация: [Provide flexible widget layouts](https://developer.android.com/develop/ui/views/appwidgets/layouts).
+
+## Что было сделано в alpha03
 
 - Экран выбора города оформлен в едином стиле Material You с экраном котировок: поиск, карточки результатов, динамическая палитра и поддержка клавиатуры.
 - Название G•Widgets явно задано также для запускаемого Activity; старый ярлык лаунчера может потребовать обновления кеша.
@@ -79,8 +89,8 @@
 
 | Параметр | Значение |
 | --- | --- |
-| Версия | 2.0.0-alpha03 |
-| versionCode | 17 |
+| Версия | 2.0.0-alpha04 |
+| versionCode | 18 |
 | Application ID | `com.marketwidget.rates` |
 | minSdk / targetSdk / compileSdk | 31 / 35 / 36 |
 | Java / Kotlin | 17 / 2.2.21 |
