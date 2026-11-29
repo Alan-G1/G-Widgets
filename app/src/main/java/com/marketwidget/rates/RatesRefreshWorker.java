@@ -140,7 +140,8 @@ public class RatesRefreshWorker extends Worker {
 
         if (updatedSources > 0) {
             editor.putLong(RatesStore.UPDATED_AT, System.currentTimeMillis());
-            editor.putString(RatesStore.STATUS, "Обновлено " + time);
+            editor.putString(RatesStore.STATUS, (updatedSources < 7
+                    ? "Частично " + updatedSources + "/7 · " : "Обновлено ") + time);
         } else {
             editor.putString(RatesStore.STATUS,
                     "Нет связи · " + joinFailures(failures));
@@ -474,8 +475,8 @@ public class RatesRefreshWorker extends Worker {
             event = parser.next();
         }
 
-        if (value == null) {
-            throw new IllegalStateException("" + targetCode + " rate not found in XML response");
+        if (value == null || value.signum() <= 0) {
+            throw new IllegalStateException("" + targetCode + " valid rate not found in XML response");
         }
         return new CbrRate(value, date, fromMirror);
     }

@@ -49,6 +49,9 @@ final class RefreshScheduler {
     }
 
     static void cancelPeriodic(Context context) {
-        WorkManager.getInstance(context).cancelUniqueWork(PERIODIC_NAME);
+        WorkManager manager = WorkManager.getInstance(context);
+        manager.cancelUniqueWork(PERIODIC_NAME);
+        manager.cancelUniqueWork(MANUAL_NAME);
+        manager.cancelUniqueWork(LEGACY_MANUAL_NAME);
     }
 }

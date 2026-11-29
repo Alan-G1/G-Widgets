@@ -26,7 +26,7 @@
             android:paddingTop="7dp"
             android:paddingEnd="13dp"
             android:paddingBottom="7dp"
-            android:text="PERSONAL FINANCE WIDGET"
+            android:text="MATERIAL YOU • WIDGETS"
             android:textColor="@color/widget_text_secondary"
             android:textSize="10sp"
             android:textStyle="bold"
@@ -50,7 +50,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="ALAN G • RATES"
+                android:text="G•Widgets"
                 android:textColor="@color/widget_text_primary"
                 android:textSize="30sp"
                 android:fontFamily="sans"
@@ -63,7 +63,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="9dp"
             android:layout_marginEnd="12dp"
-            android:text="Твои рынки. Твои правила."
+            android:text="@string/widget_collection_hint"
             android:textColor="@color/widget_text_secondary"
             android:textSize="17sp" />
 
@@ -78,7 +78,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="НАСТРОЙКА ВИДЖЕТА"
+                android:text="G•Rates — НАСТРОЙКИ"
                 android:textColor="@color/widget_hero_on"
                 android:textSize="11sp"
                 android:textStyle="bold"

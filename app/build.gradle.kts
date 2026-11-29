@@ -2,6 +2,7 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
+    id("org.jetbrains.kotlin.android")
 }
 
 val stableDebugSigning = Properties().apply {
@@ -20,8 +21,8 @@ android {
         applicationId = "com.marketwidget.rates"
         minSdk = 31
         targetSdk = 35
-        versionCode = 14
-        versionName = "1.3.0"
+        versionCode = 15
+        versionName = "2.0.0-alpha01"
     }
 
     signingConfigs {
@@ -48,3 +49,5 @@ android {
 dependencies {
     implementation("androidx.work:work-runtime:2.10.1")
 }
+
+kotlin { jvmToolchain(17) }

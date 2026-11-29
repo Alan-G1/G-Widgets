@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center_vertical" android:padding="16dp"
+    android:background="@color/widget_bg">
+    <TextView android:id="@+id/weather_city" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="G•Weather · Выбрать город" android:textSize="14sp" android:textColor="@color/widget_text_primary" android:maxLines="1" android:ellipsize="end" android:fontFamily="sans-serif-medium" android:minHeight="32dp" />
+    <TextView android:id="@+id/weather_temp" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="—°" android:textSize="36sp" android:textColor="@color/widget_text_primary" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" />
+    <TextView android:id="@+id/weather_condition" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Ожидание данных" android:textSize="14sp" android:textColor="@color/widget_text_primary" android:maxLines="1" android:ellipsize="end" />
+    <TextView android:id="@+id/weather_forecast" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Прогноз: —" android:textSize="12sp" android:textColor="@color/widget_text_secondary" android:maxLines="2" android:ellipsize="end" />
+    <TextView android:id="@+id/weather_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Open-Meteo" android:textSize="10sp" android:textColor="@color/widget_text_secondary" android:maxLines="2" android:ellipsize="end" />
+
+</LinearLayout>

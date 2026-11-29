@@ -56,13 +56,14 @@ final class WidgetRenderer {
             views.setViewVisibility(rowIds[i], visible[i] ? View.VISIBLE : View.GONE);
             views.setTextViewText(valueIds[i],
                     format(prefs.getString(keys[i], null), precision[i], i < 3 ? " ₽" : ""));
-            views.setImageViewBitmap(chartIds[i],
-                    createSparkline(context, RatesHistory.getValues(context, keys[i])));
+            if (visible[i]) {
+                views.setImageViewBitmap(chartIds[i],
+                        createSparkline(context, RatesHistory.getValues(context, keys[i])));
+            }
         }
         for (int i = 0; i < dividerIds.length; i++) {
-            boolean before = false;
+            boolean before = visible[i];
             boolean after = false;
-            for (int j = 0; j <= i; j++) before |= visible[j];
             for (int j = i + 1; j < visible.length; j++) after |= visible[j];
             views.setViewVisibility(dividerIds[i],
                     before && after ? View.VISIBLE : View.GONE);
