@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:gravity="center_vertical" android:padding="16dp"
+    android:orientation="vertical" android:gravity="center" android:padding="16dp"
     android:background="@color/widget_bg">
-    <TextView android:id="@+id/clock_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+    <TextView android:id="@+id/clock_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
         android:text="G•Clock" android:textSize="12sp" android:textColor="@color/widget_text_secondary" android:fontFamily="sans-serif-medium" />
-    <TextClock android:id="@+id/clock_time" android:layout_width="match_parent" android:layout_height="wrap_content"
+    <TextClock android:id="@+id/clock_time" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
         android:format12Hour="h:mm a" android:format24Hour="HH:mm" android:textSize="42sp"
         android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:textColor="@color/widget_text_primary" />
-    <TextClock android:id="@+id/clock_date" android:layout_width="match_parent" android:layout_height="wrap_content"
+    <TextClock android:id="@+id/clock_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
         android:format12Hour="EEE, d MMMM" android:format24Hour="EEE, d MMMM" android:textSize="15sp"
         android:maxLines="1" android:ellipsize="end" android:textColor="@color/widget_text_secondary" />
 </LinearLayout>

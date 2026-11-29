@@ -14,8 +14,6 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import java.text.DateFormat
-import java.util.Date
 import java.util.concurrent.TimeUnit
 
 internal object WeatherWidgets {
@@ -30,10 +28,10 @@ internal object WeatherWidgets {
         val label = p.getString("city", null) ?: return null
         val lat = p.getString("lat", null)?.toDoubleOrNull() ?: return null
         val lon = p.getString("lon", null)?.toDoubleOrNull() ?: return null
-        return WeatherCity(label, lat, lon)
+        return WeatherCity(label, lat, lon, p.getString("city_name", null) ?: label.substringBefore(',').trim())
     }
     fun saveCity(context: Context, id: Int, city: WeatherCity) = synchronized(lock) {
-        prefs(context, id).edit().clear().putString("city", city.label)
+        prefs(context, id).edit().clear().putString("city", city.label).putString("city_name", city.name)
             .putString("lat", city.latitude.toString()).putString("lon", city.longitude.toString())
             .putString("revision", java.util.UUID.randomUUID().toString()).apply()
     }
@@ -41,27 +39,39 @@ internal object WeatherWidgets {
         val p = prefs(context, id)
         val city = city(context, id)
         val views = RemoteViews(context.packageName, R.layout.widget_weather)
-        views.setTextViewText(R.id.weather_city, city?.let { "G•Weather · " + it.label } ?: "G•Weather · Выбрать город")
-        views.setTextViewText(R.id.weather_temp, p.getString("temp", "—°"))
-        views.setTextViewText(R.id.weather_condition, p.getString("condition", "Ожидание данных"))
-        views.setTextViewText(R.id.weather_forecast, p.getString("forecast", "Прогноз: —"))
+        views.setTextViewText(R.id.weather_city, city?.name ?: context.getString(R.string.weather_choose_city))
         val time = p.getLong("updated", 0L)
-        val stale = time > 0 && (System.currentTimeMillis() - time !in 0..(2 * 60 * 60 * 1000L))
-        val failed = p.getBoolean("failed", false)
-        val status = when {
-            city == null -> "Выбери город"
-            time == 0L && failed -> "Нет данных · нажми для повтора"
-            time == 0L -> "Загрузка данных…"
-            else -> (if (failed || stale) "Устарело · " else "Обновлено ") + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(time))
+        val stale = time > 0 && (p.getBoolean("failed", false) ||
+            System.currentTimeMillis() - time !in 0..(2 * 60 * 60 * 1000L))
+        val code = p.getInt("weather_code", WeatherApi.legacyCode(p.getString("condition", null)))
+        val kind = WeatherApi.iconKind(code, p.getBoolean("is_day", true))
+        val icon = when (kind) {
+            "sun" -> R.drawable.weather_sun
+            "moon" -> R.drawable.weather_moon
+            "partly" -> R.drawable.weather_partly
+            "partly_night" -> R.drawable.weather_partly_night
+            "cloud" -> R.drawable.weather_cloud
+            "fog" -> R.drawable.weather_fog
+            "drizzle" -> R.drawable.weather_drizzle
+            "rain" -> R.drawable.weather_rain
+            "snow" -> R.drawable.weather_snow
+            "sleet" -> R.drawable.weather_sleet
+            "thunder" -> R.drawable.weather_thunder
+            else -> R.drawable.weather_unknown
         }
-        views.setTextViewText(R.id.weather_status, "Open-Meteo · " + status)
+        val temperature = p.getString("temp", "—°") ?: "—°"
+        views.setTextViewText(R.id.weather_temp, if (stale) temperature + "*" else temperature)
+        views.setImageViewResource(R.id.weather_icon, icon)
+        views.setContentDescription(R.id.weather_icon, WeatherApi.weatherDescription(code))
+        views.setContentDescription(R.id.weather_reading, WeatherApi.weatherDescription(code) + ", " +
+            temperature + (if (stale) ", устаревшие данные" else "") + ". Нажмите для обновления")
         val configure = Intent(context, WeatherConfigActivity::class.java)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         views.setOnClickPendingIntent(R.id.weather_city, PendingIntent.getActivity(context, id, configure,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
         val refresh = Intent(context, WeatherWidgetProvider::class.java).setAction(ACTION_REFRESH)
-        views.setOnClickPendingIntent(R.id.weather_status, PendingIntent.getBroadcast(context, id, refresh,
+        views.setOnClickPendingIntent(R.id.weather_reading, PendingIntent.getBroadcast(context, id, refresh,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
         AppWidgetManager.getInstance(context).updateAppWidget(id, views)
     }

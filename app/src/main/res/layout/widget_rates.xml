@@ -40,9 +40,9 @@
         </LinearLayout>
         <ImageView
             android:id="@+id/refresh_button"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:padding="12dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:padding="6dp"
             android:background="@drawable/refresh_circle"
             android:src="@drawable/ic_refresh"
             android:tint="@color/widget_button_icon"

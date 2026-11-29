@@ -83,6 +83,12 @@ public class MainActivity extends Activity {
         });
 
         WidgetPreviews.publish(this);
+        WidgetRenderer.updateAll(this);
+        android.appwidget.AppWidgetManager widgets = android.appwidget.AppWidgetManager.getInstance(this);
+        new ClockWidgetProvider().onUpdate(this, widgets,
+                widgets.getAppWidgetIds(new android.content.ComponentName(this, ClockWidgetProvider.class)));
+        new WeatherWidgetProvider().onUpdate(this, widgets,
+                widgets.getAppWidgetIds(new android.content.ComponentName(this, WeatherWidgetProvider.class)));
         if (android.appwidget.AppWidgetManager.getInstance(this).getAppWidgetIds(
                 new android.content.ComponentName(this, RatesWidgetProvider.class)).length > 0) {
             RefreshScheduler.schedulePeriodic(this);
