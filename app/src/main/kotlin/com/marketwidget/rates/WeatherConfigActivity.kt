@@ -45,6 +45,15 @@ class WeatherConfigActivity : Activity() {
             setTextColor(getColor(R.color.widget_text_secondary))
         }
         content.addView(status)
+        val attribution = TextView(this).apply {
+            text = "Погодные данные: Open-Meteo (CC BY 4.0)"
+            textSize = 12f
+            setTextColor(getColor(R.color.widget_text_secondary))
+            setOnClickListener {
+                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://open-meteo.com/")))
+            }
+        }
+        content.addView(attribution)
         val results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.addView(results)
         search.setOnClickListener {

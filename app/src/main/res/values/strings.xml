@@ -6,6 +6,10 @@
     <string name="clock_widget_name">G•Clock</string>
     <string name="clock_widget_description">Цифровые часы и дата</string>
     <string name="weather_widget_name">G•Weather</string>
-    <string name="weather_widget_description">Погода и прогноз для выбранного города</string>
+    <string name="weather_widget_description">Температура и погодные условия выбранного города</string>
     <string name="widget_collection_hint">Добавь G•Rates, G•Clock или G•Weather через меню виджетов рабочего стола. Для погоды выбери город при добавлении; нажми на название города для изменения.</string>
+    <string name="weather_choose_city">Выбрать город</string>
+    <string name="weather_no_data">Нет данных о погоде</string>
+    <string name="weather_preview_condition">Облачно</string>
+    <string name="weather_preview_city">Город</string>
 </resources>

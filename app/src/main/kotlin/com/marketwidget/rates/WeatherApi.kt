@@ -7,8 +7,8 @@ import java.net.URLEncoder
 import java.util.Locale
 import kotlin.math.roundToInt
 
-internal data class WeatherCity(val label: String, val latitude: Double, val longitude: Double)
-internal data class WeatherSnapshot(val temperature: String, val condition: String, val forecast: String)
+internal data class WeatherCity(val label: String, val latitude: Double, val longitude: Double, val name: String = label.substringBefore(',').trim())
+internal data class WeatherSnapshot(val temperature: String, val code: Int, val isDay: Boolean)
 
 internal object WeatherApi {
     private const val MAX_BYTES = 512 * 1024
@@ -47,36 +47,46 @@ internal object WeatherApi {
             if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return@mapNotNull null
             val label = listOf(item.optString("name"), item.optString("admin1"), item.optString("country"))
                 .filter { it.isNotBlank() }.distinct().joinToString(", ")
-            if (label.isBlank()) null else WeatherCity(label, lat, lon)
+            val name = item.optString("name").trim()
+            if (name.isBlank()) null else WeatherCity(label, lat, lon, name)
         }
     }
 
     fun forecast(city: WeatherCity): WeatherSnapshot {
         val url = "https://api.open-meteo.com/v1/forecast?latitude=" + city.latitude +
-            "&longitude=" + city.longitude +
-            "&current=temperature_2m,apparent_temperature,weather_code" +
-            "&hourly=temperature_2m,precipitation_probability&forecast_days=2&timezone=auto"
-        val json = getJson(url)
-        val current = json.getJSONObject("current")
+            "&longitude=" + city.longitude + "&current=temperature_2m,weather_code,is_day" +
+            "&temperature_unit=celsius&timezone=auto"
+        val current = getJson(url).getJSONObject("current")
         val temp = current.getDouble("temperature_2m")
-        val feels = current.getDouble("apparent_temperature")
-        require(temp.isFinite() && feels.isFinite())
-        val time = current.getString("time")
-        val hourly = json.getJSONObject("hourly")
-        val times = hourly.getJSONArray("time")
-        val temperatures = hourly.getJSONArray("temperature_2m")
-        val probabilities = hourly.getJSONArray("precipitation_probability")
-        val next = (0 until times.length()).filter { times.getString(it) > time }.take(3)
-            .mapNotNull { i ->
-                val t = temperatures.optDouble(i)
-                if (!t.isFinite()) return@mapNotNull null
-                val hour = times.getString(i).substringAfter('T').take(5)
-                val pop = probabilities.optInt(i, -1)
-                hour + " " + t.roundToInt() + "°" + if (pop in 0..100) " (" + pop + "%)" else ""
-            }
+        require(temp.isFinite())
         return WeatherSnapshot(temp.roundToInt().toString() + "°",
-            weatherDescription(current.getInt("weather_code")) + " · ощущается " + feels.roundToInt() + "°",
-            if (next.isEmpty()) "Прогноз недоступен" else next.joinToString(" · "))
+            current.optInt("weather_code", -1), current.optInt("is_day", 1) == 1)
+    }
+
+    // Compatibility with the previous version's cached condition strings.
+    internal fun legacyCode(condition: String?): Int = when (condition?.substringBefore(" ·")) {
+        "Ясно" -> 0
+        "Переменная облачность" -> 2
+        "Облачно" -> 3
+        "Туман" -> 45
+        "Морось" -> 51
+        "Дождь" -> 63
+        "Снег" -> 75
+        "Гроза" -> 95
+        else -> -1
+    }
+
+    internal fun iconKind(code: Int, isDay: Boolean): String = when (code) {
+        0 -> if (isDay) "sun" else "moon"
+        1, 2 -> if (isDay) "partly" else "partly_night"
+        3 -> "cloud"
+        45, 48 -> "fog"
+        51, 53, 55 -> "drizzle"
+        56, 57, 66, 67 -> "sleet"
+        61, 63, 65, 80, 81, 82 -> "rain"
+        71, 73, 75, 77, 85, 86 -> "snow"
+        95, 96, 99 -> "thunder"
+        else -> "unknown"
     }
 
     internal fun weatherDescription(code: Int): String = when (code) {

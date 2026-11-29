@@ -24,8 +24,9 @@ class WeatherWorker(context: Context, params: WorkerParameters) : Worker(context
                 if (prefs.getString("revision", null) == revision && id in WeatherWidgets.ids(context)) {
                     val edit = prefs.edit().putBoolean("failed", snapshot == null)
                     if (snapshot != null) {
-                        edit.putString("temp", snapshot.temperature).putString("condition", snapshot.condition)
-                            .putString("forecast", snapshot.forecast).putLong("updated", System.currentTimeMillis())
+                        edit.putString("temp", snapshot.temperature).putInt("weather_code", snapshot.code)
+                            .putBoolean("is_day", snapshot.isDay).remove("condition").remove("forecast")
+                            .putLong("updated", System.currentTimeMillis())
                         succeeded++
                     }
                     edit.apply()
