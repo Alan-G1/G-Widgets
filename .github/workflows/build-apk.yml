@@ -7,12 +7,19 @@ on:
 permissions:
   contents: read
 
+# Only this repository's main branch or the explicitly dispatched migration
+# branch can use the distribution key. Ordinary branch builds use a local
+# Android debug key and must never be published as compatible updates.
 jobs:
   build:
     timeout-minutes: 20
     runs-on: ubuntu-latest
+    env:
+      SIGN_COMPATIBLE: ${{ github.repository == 'alan140503-hub/G-Widgets' && (github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/security/signing-secrets')) }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-java@v4
         with:
@@ -22,23 +29,82 @@ jobs:
       - name: Install icon generator dependency
         run: sudo apt-get update && sudo apt-get install -y python3-pil
 
-      - name: Generate launcher icons from supplied PNG assets
+      - name: Generate launcher icons
         run: python3 tools/generate_launcher_icons.py
 
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.11.1
 
-      - name: Run unit tests and build debug APK
+      - name: Test APK certificate parser
+        run: python3 -m unittest discover -s tools -p 'test_verify_apk_certificate.py'
+
+      - name: Run unit tests and build development APK
+        if: env.SIGN_COMPATIBLE != 'true'
         run: gradle testDebugUnitTest assembleDebug --no-daemon
 
+      - name: Run unit tests and build compatible signed APK
+        if: env.SIGN_COMPATIBLE == 'true'
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.GW_KEYSTORE_BASE64 }}
+          GW_SIGNING_STORE_PASSWORD: ${{ secrets.GW_STORE_PASSWORD }}
+          GW_SIGNING_KEY_ALIAS: ${{ secrets.GW_KEY_ALIAS }}
+          GW_SIGNING_KEY_PASSWORD: ${{ secrets.GW_KEY_PASSWORD }}
+          GW_REQUIRE_COMPATIBLE_SIGNING: 'true'
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_B64 GW_SIGNING_STORE_PASSWORD GW_SIGNING_KEY_ALIAS GW_SIGNING_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing required signing secret; see docs/signing-migration.md"
+              exit 1
+            fi
+          done
+          umask 077
+          signing_dir=$(mktemp -d "$RUNNER_TEMP/gwidgets-signing.XXXXXX")
+          trap 'rm -rf -- "$signing_dir"' EXIT
+          export GW_SIGNING_STORE_FILE="$signing_dir/distribution.keystore"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$GW_SIGNING_STORE_FILE"
+          unset KEYSTORE_B64
+          gradle testDebugUnitTest assembleDebug --no-daemon
+
+      - name: Verify APK certificate against published 2.0.0
+        if: env.SIGN_COMPATIBLE == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          baseline=$(mktemp -d "$RUNNER_TEMP/gwidgets-baseline.XXXXXX")
+          trap 'rm -rf -- "$baseline"' EXIT
+          gh release download v2.0.0 --repo "$GITHUB_REPOSITORY" --pattern G-Widgets-2.0.0.apk --dir "$baseline"
+          # Pin a known Build Tools version instead of choosing a preview at random.
+          apksigner="${ANDROID_HOME:?}/build-tools/36.0.0/apksigner"
+          if [[ ! -x "$apksigner" ]]; then
+            sdkmanager "build-tools;36.0.0"
+          fi
+          test -x "$apksigner"
+          "$apksigner" version
+          python3 tools/verify_apk_certificate.py "$apksigner" \
+            "$baseline/G-Widgets-2.0.0.apk" app/build/outputs/apk/debug/app-debug.apk
+          echo "APK signature verified; certificate SHA-256 matches G•Widgets 2.0.0."
+
       - uses: actions/upload-artifact@v4
+        if: env.SIGN_COMPATIBLE == 'true'
         with:
-          name: G-Widgets-debug-apk
+          name: G-Widgets-compatible-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: env.SIGN_COMPATIBLE != 'true'
+        with:
+          name: G-Widgets-development-apk-NOT-UPDATE-COMPATIBLE
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
 
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release:')
+    if: github.repository == 'alan140503-hub/G-Widgets' && github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release:')
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -47,15 +113,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - uses: actions/download-artifact@v4
         with:
-          name: G-Widgets-debug-apk
+          name: G-Widgets-compatible-apk
           path: release-apk
 
       - name: Publish tested APK
-        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -68,45 +134,7 @@ jobs:
           mv release-apk/app-debug.apk "$APK"
           test -f "release-notes/$TAG.md"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            git fetch origin "refs/tags/$TAG:refs/tags/$TAG"
-            test "$(git rev-parse "$TAG^{commit}")" = "$GITHUB_SHA"
-            gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx "G-Widgets-$VERSION.apk"
-          else
-            if git ls-remote --exit-code origin "refs/tags/$TAG" >/dev/null 2>&1; then
-              echo "Refusing to overwrite an existing tag"
-              exit 1
-            fi
-            gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "G•Widgets $VERSION" --notes-file "release-notes/$TAG.md" --latest
+            echo "::error::Release already exists; choose a new version."
+            exit 1
           fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Retire merged legacy branches (2.0.0 only)
-        if: steps.publish.outputs.version == '2.0.0'
-        shell: bash
-        run: |
-          set -euo pipefail
-          # Each expected tip was inspected before the migration. Never delete
-          # a branch if it has changed or if it is not an ancestor of this release.
-          specs=(
-            'feature/app-theme-widget-selection:973afb79c991cb127d86abc9bef5848360f2f346'
-            'feature/g-widgets-2.0:c52c4bc5b3202b275f796ddf1704b63879120200'
-            'feature/material-expressive-ui:80f767a9375ceddc03211945dffdda460a5b4fbb'
-            'feature/weekly-source-charts:d6cf0cbc604342512fa5c5744c99c1cc4cfa7c07'
-            'release/v1.1.4:637154fc9011dcdc2c2a2de00fa921964f6f4b26'
-          )
-          leases=()
-          deletes=()
-          for spec in "${specs[@]}"; do
-            branch="${spec%:*}"
-            expected="${spec##*:}"
-            ref="refs/heads/$branch"
-            actual=$(git ls-remote --heads origin "$ref" | cut -f1)
-            if [[ -z "$actual" ]]; then continue; fi
-            [[ "$actual" == "$expected" ]]
-            git merge-base --is-ancestor "$actual" "$GITHUB_SHA"
-            leases+=("--force-with-lease=$ref:$expected")
-            deletes+=(":$ref")
-          done
-          if (( ${#deletes[@]} > 0 )); then
-            git push --atomic "${leases[@]}" origin "${deletes[@]}"
-          fi
+          gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "G•Widgets $VERSION" --notes-file "release-notes/$TAG.md" --latest
