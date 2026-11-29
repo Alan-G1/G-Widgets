@@ -20,8 +20,17 @@ internal object WeatherApi {
             connection.instanceFollowRedirects = false
             connection.setRequestProperty("Accept", "application/json")
             if (connection.responseCode !in 200..299) error("HTTP " + connection.responseCode)
-            val bytes = connection.inputStream.use { it.readNBytes(MAX_BYTES + 1) }
-            require(bytes.size <= MAX_BYTES) { "Response too large" }
+            val bytes = connection.inputStream.use { input ->
+                val output = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(8192)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    require(output.size() + count <= MAX_BYTES) { "Response too large" }
+                    output.write(buffer, 0, count)
+                }
+                output.toByteArray()
+            }
             return JSONObject(String(bytes, Charsets.UTF_8)).also { require(!it.optBoolean("error")) }
         } finally { connection.disconnect() }
     }

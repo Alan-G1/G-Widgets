@@ -13,3 +13,5 @@ On the home screen, long-press empty space → Widgets → G•Widgets. Android 
 Application ID remains com.marketwidget.rates, existing rates provider unchanged. Java 17 and Kotlin 2.2.21 coexist. compileSdk 36, targetSdk 35, minSdk 31. Build: python3 tools/generate_launcher_icons.py, then gradle assembleDebug with Gradle 8.11.1. Stable debug signing inherited from 1.3.0 for update compatibility; migration to secure CI secrets is pending and must be planned separately. Do not redistribute signing materials.
 
 This alpha is not a completed security audit remediation or full Kotlin migration.
+
+Rate quotes marked with * are cached or stale; a partial source update is explicitly labeled. CI runs initial weather-code unit tests. Signing migration, historical time-axis preservation, comprehensive rate parser tests, and device validation are still pending.

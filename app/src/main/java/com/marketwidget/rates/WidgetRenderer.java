@@ -54,8 +54,14 @@ final class WidgetRenderer {
         for (int i = 0; i < keys.length; i++) {
             visible[i] = prefs.getBoolean(showKeys[i], true);
             views.setViewVisibility(rowIds[i], visible[i] ? View.VISIBLE : View.GONE);
-            views.setTextViewText(valueIds[i],
-                    format(prefs.getString(keys[i], null), precision[i], i < 3 ? " ₽" : ""));
+            String raw = prefs.getString(keys[i], null);
+            long updated = prefs.getLong(RatesStore.QUOTE_TIME_PREFIX + keys[i], 0L);
+            boolean stale = raw != null && (prefs.getBoolean(RatesStore.QUOTE_FAILED_PREFIX + keys[i], false)
+                    || updated == 0L || System.currentTimeMillis() < updated
+                    || System.currentTimeMillis() - updated > 45L * 60L * 1000L);
+            String displayed = format(raw, precision[i], i < 3 ? " ₽" : "");
+            views.setTextViewText(valueIds[i], stale ? displayed + " *" : displayed);
+            views.setContentDescription(valueIds[i], displayed + (stale ? ", устаревшие данные" : ""));
             if (visible[i]) {
                 views.setImageViewBitmap(chartIds[i],
                         createSparkline(context, RatesHistory.getValues(context, keys[i])));
@@ -69,8 +75,8 @@ final class WidgetRenderer {
                     before && after ? View.VISIBLE : View.GONE);
         }
 
-        views.setTextViewText(R.id.widget_status,
-                prefs.getString(RatesStore.STATUS, "Ожидание котировок"));
+        String status = prefs.getString(RatesStore.STATUS, "Ожидание котировок");
+        views.setTextViewText(R.id.widget_status, status);
 
         Intent refreshIntent = new Intent(context, RatesWidgetProvider.class)
                 .setAction(RatesWidgetProvider.ACTION_REFRESH);

@@ -81,39 +81,47 @@ public class RatesRefreshWorker extends Worker {
         int updatedSources = 0;
         String cbrHistoryEndDate = "";
 
-        // Fetch the CBR daily XML once and parse all three fiat currencies.
+        // Validate every currency before accepting a source; try the mirror on invalid XML too.
         if (isStopped()) return Result.failure();
         String cbrXml = null;
-        boolean cbrMirror = false;
-        try {
-            cbrXml = getText(CBR_OFFICIAL_URL);
-        } catch (Exception officialFailure) {
-            try {
-                cbrXml = getText(CBR_MIRROR_URL);
-                cbrMirror = true;
-            } catch (Exception mirrorFailure) {
-                failures.add("ЦБ " + shortError(mirrorFailure));
+        String mirrorXml = null;
+        boolean mirrorAttempted = false;
+        try { cbrXml = getText(CBR_OFFICIAL_URL); } catch (Exception ignored) {}
+        String[][] currencies = {
+                {"USD", RatesStore.USD_RUB},
+                {"EUR", RatesStore.EUR_RUB},
+                {"CNY", RatesStore.CNY_RUB}
+        };
+        for (String[] currency : currencies) {
+            if (isStopped()) return Result.failure();
+            CbrRate rate = null;
+            Exception failure = null;
+            if (cbrXml != null) {
+                try { rate = parseCbrRate(cbrXml, currency[0], false); }
+                catch (Exception e) { failure = e; }
             }
-        }
-        if (cbrXml != null) {
-            String[][] currencies = {
-                    {"USD", RatesStore.USD_RUB},
-                    {"EUR", RatesStore.EUR_RUB},
-                    {"CNY", RatesStore.CNY_RUB}
-            };
-            for (String[] currency : currencies) {
-                try {
-                    CbrRate rate = parseCbrRate(cbrXml, currency[0], cbrMirror);
-                    editor.putString(currency[1], rate.value.toPlainString());
-                    if ("USD".equals(currency[0])) {
-                        editor.putString(RatesStore.USD_DATE, rate.date);
-                        cbrHistoryEndDate = rate.date;
-                    }
-                    updatedSources++;
-                } catch (Exception e) {
-                    failures.add(currency[0] + " " + shortError(e));
+            if (rate == null) {
+                if (!mirrorAttempted) {
+                    mirrorAttempted = true;
+                    try { mirrorXml = getText(CBR_MIRROR_URL); }
+                    catch (Exception e) { failure = e; }
+                }
+                if (mirrorXml != null) {
+                    try { rate = parseCbrRate(mirrorXml, currency[0], true); }
+                    catch (Exception e) { failure = e; }
                 }
             }
+            if (rate == null) {
+                editor.putBoolean(RatesStore.QUOTE_FAILED_PREFIX + currency[1], true);
+                failures.add(currency[0] + " " + (failure == null ? "ERR" : shortError(failure)));
+                continue;
+            }
+            recordQuote(editor, currency[1], rate.value.toPlainString());
+            if ("USD".equals(currency[0])) {
+                editor.putString(RatesStore.USD_DATE, rate.date);
+                cbrHistoryEndDate = rate.date;
+            }
+            updatedSources++;
         }
 
         // Each Bybit Spot instrument is independent.
@@ -128,9 +136,10 @@ public class RatesRefreshWorker extends Worker {
             if (isStopped()) return Result.failure();
             try {
                 String price = getBybitSpotPrice(pair[0]);
-                editor.putString(pair[1], price);
+                recordQuote(editor, pair[1], price);
                 updatedSources++;
             } catch (Exception e) {
+                editor.putBoolean(RatesStore.QUOTE_FAILED_PREFIX + pair[1], true);
                 failures.add(pair[2] + " " + shortError(e));
             }
         }
@@ -149,6 +158,7 @@ public class RatesRefreshWorker extends Worker {
 
         // Commit and display quote values before any historical requests. A slow chart
         // endpoint must never delay fresh prices from the current quote endpoints.
+        if (isStopped()) return Result.failure();
         editor.apply();
         WidgetRenderer.updateAll(context);
 
@@ -163,6 +173,12 @@ public class RatesRefreshWorker extends Worker {
 
         // Retry only when every current quote source failed.
         return updatedSources == 0 ? Result.retry() : Result.success();
+    }
+
+    private static void recordQuote(SharedPreferences.Editor editor, String key, String value) {
+        editor.putString(key, value);
+        editor.putLong(RatesStore.QUOTE_TIME_PREFIX + key, System.currentTimeMillis());
+        editor.putBoolean(RatesStore.QUOTE_FAILED_PREFIX + key, false);
     }
 
     private static boolean hasInternetConnection(Context context) {
@@ -478,6 +494,8 @@ public class RatesRefreshWorker extends Worker {
         if (value == null || value.signum() <= 0) {
             throw new IllegalStateException("" + targetCode + " valid rate not found in XML response");
         }
+        java.time.LocalDate.parse(date, java.time.format.DateTimeFormatter.ofPattern("dd.MM.uuuu")
+                .withResolverStyle(java.time.format.ResolverStyle.STRICT));
         return new CbrRate(value, date, fromMirror);
     }
 
@@ -517,8 +535,14 @@ public class RatesRefreshWorker extends Worker {
 
             try (BufferedReader reader =
                          new BufferedReader(new InputStreamReader(stream, charset))) {
-                String line;
-                while ((line = reader.readLine()) != null) body.append(line);
+                char[] buffer = new char[8192];
+                int count;
+                while ((count = reader.read(buffer)) != -1) {
+                    if (body.length() + count > 1024 * 1024) {
+                        throw new IllegalStateException("Response too large");
+                    }
+                    body.append(buffer, 0, count);
+                }
             }
 
             if (status < 200 || status >= 300) {

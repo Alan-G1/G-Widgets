@@ -22,6 +22,8 @@ final class RatesStore {
     static final String SHOW_ETH = "show_eth";
     static final String UPDATED_AT = "updated_at";
     static final String STATUS = "status";
+    static final String QUOTE_TIME_PREFIX = "quote_time_";
+    static final String QUOTE_FAILED_PREFIX = "quote_failed_";
 
     private RatesStore() {}
 

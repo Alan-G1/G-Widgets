@@ -68,7 +68,7 @@ class WeatherConfigActivity : Activity() {
                                 WeatherWidgets.saveCity(this@WeatherConfigActivity, widgetId, city)
                                 WeatherWidgets.render(this@WeatherConfigActivity, widgetId)
                                 WeatherWidgets.schedule(this@WeatherConfigActivity)
-                                WeatherWidgets.refresh(this@WeatherConfigActivity)
+                                WeatherWidgets.refresh(this@WeatherConfigActivity, replace = true)
                                 setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
                                 finish()
                             }
