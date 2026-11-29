@@ -48,6 +48,7 @@ android {
 
 dependencies {
     implementation("androidx.work:work-runtime:2.10.1")
+    testImplementation("junit:junit:4.13.2")
 }
 
 kotlin { jvmToolchain(17) }

@@ -52,7 +52,7 @@ internal object WeatherWidgets {
             city == null -> "Выбери город"
             time == 0L && failed -> "Нет данных · нажми для повтора"
             time == 0L -> "Загрузка данных…"
-            else -> (if (failed || stale) "Устарело · " else "Обновлено ") + DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(time))
+            else -> (if (failed || stale) "Устарело · " else "Обновлено ") + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(time))
         }
         views.setTextViewText(R.id.weather_status, "Open-Meteo · " + status)
         val configure = Intent(context, WeatherConfigActivity::class.java)
@@ -72,10 +72,10 @@ internal object WeatherWidgets {
             .setConstraints(constraints()).build()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.KEEP, request)
     }
-    fun refresh(context: Context) {
+    fun refresh(context: Context, replace: Boolean = false) {
         if (ids(context).isEmpty()) return
         val request = OneTimeWorkRequestBuilder<WeatherWorker>().build()
-        WorkManager.getInstance(context).enqueueUniqueWork("g-weather-manual", ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+        WorkManager.getInstance(context).enqueueUniqueWork("g-weather-manual", if (replace) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP, request)
     }
     fun cancel(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(PERIODIC)
