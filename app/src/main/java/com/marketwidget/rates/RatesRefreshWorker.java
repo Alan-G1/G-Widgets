@@ -2,6 +2,9 @@ package com.marketwidget.rates;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.util.Xml;
 
 import androidx.annotation.NonNull;
@@ -21,23 +24,37 @@ import java.net.HttpURLConnection;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.TimeZone;
+import java.util.TreeMap;
 
 public class RatesRefreshWorker extends Worker {
+    private static final Object WORK_LOCK = new Object();
+    static final String INPUT_FORCE_CHARTS = "force_chart_history_refresh";
+
     private static final String BYBIT_BASE =
             "https://api.bybit.com/v5/market/tickers?category=spot&symbol=";
-
-    // Official Bank of Russia feed and a documented UTF-8 mirror of the same XML dataset.
+    private static final String BYBIT_KLINE_BASE =
+            "https://api.bybit.com/v5/market/kline";
     private static final String CBR_OFFICIAL_URL =
             "https://www.cbr.ru/scripts/XML_daily.asp";
     private static final String CBR_MIRROR_URL =
             "https://www.cbr-xml-daily.ru/daily_utf8.xml";
+    private static final String CBR_DYNAMIC_URL =
+            "https://www.cbr.ru/scripts/XML_dynamic.asp";
+
+    private static final long CRYPTO_HISTORY_REFRESH_MS = 60L * 60L * 1000L;
+    private static final long USD_HISTORY_REFRESH_MS = 6L * 60L * 60L * 1000L;
+    private static final int USD_HISTORY_DAYS = 30;
+    private static final long WEEK_MS = 7L * 24L * 60L * 60L * 1000L;
 
     public RatesRefreshWorker(@NonNull Context context, @NonNull WorkerParameters params) {
         super(context, params);
@@ -46,39 +63,83 @@ public class RatesRefreshWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
+        synchronized (WORK_LOCK) {
+            if (isStopped()) return Result.failure();
+            return doWorkLocked();
+        }
+    }
+
+    private Result doWorkLocked() {
         Context context = getApplicationContext();
+        if (!hasInternetConnection(context)) {
+            RatesStore.setStatus(context, "Нет подключения к сети");
+            WidgetRenderer.updateAll(context);
+            return Result.retry();
+        }
         SharedPreferences.Editor editor = RatesStore.prefs(context).edit();
         List<String> failures = new ArrayList<>();
         int updatedSources = 0;
-        boolean usedCbrMirror = false;
+        String cbrHistoryEndDate = "";
 
-        // USD/RUB is independent of Bybit. If cbr.ru fails, try its documented XML mirror.
-        try {
-            CbrRate cbr = getCbrRate();
-            editor.putString(RatesStore.USD_RUB, cbr.value.toPlainString());
-            editor.putString(RatesStore.USD_DATE, cbr.date);
-            RatesHistory.addUsdSample(context, cbr.value.doubleValue(), cbr.date);
+        // Validate every currency before accepting a source; try the mirror on invalid XML too.
+        if (isStopped()) return Result.failure();
+        String cbrXml = null;
+        String mirrorXml = null;
+        boolean mirrorAttempted = false;
+        try { cbrXml = getText(CBR_OFFICIAL_URL); } catch (Exception ignored) {}
+        String[][] currencies = {
+                {"USD", RatesStore.USD_RUB},
+                {"EUR", RatesStore.EUR_RUB},
+                {"CNY", RatesStore.CNY_RUB}
+        };
+        for (String[] currency : currencies) {
+            if (isStopped()) return Result.failure();
+            CbrRate rate = null;
+            Exception failure = null;
+            if (cbrXml != null) {
+                try { rate = parseCbrRate(cbrXml, currency[0], false); }
+                catch (Exception e) { failure = e; }
+            }
+            if (rate == null) {
+                if (!mirrorAttempted) {
+                    mirrorAttempted = true;
+                    try { mirrorXml = getText(CBR_MIRROR_URL); }
+                    catch (Exception e) { failure = e; }
+                }
+                if (mirrorXml != null) {
+                    try { rate = parseCbrRate(mirrorXml, currency[0], true); }
+                    catch (Exception e) { failure = e; }
+                }
+            }
+            if (rate == null) {
+                editor.putBoolean(RatesStore.QUOTE_FAILED_PREFIX + currency[1], true);
+                failures.add(currency[0] + " " + (failure == null ? "ERR" : shortError(failure)));
+                continue;
+            }
+            recordQuote(editor, currency[1], rate.value.toPlainString());
+            if ("USD".equals(currency[0])) {
+                editor.putString(RatesStore.USD_DATE, rate.date);
+                cbrHistoryEndDate = rate.date;
+            }
             updatedSources++;
-            usedCbrMirror = cbr.fromMirror;
-        } catch (Exception e) {
-            failures.add("ЦБ " + shortError(e));
         }
 
-        // Each Bybit pair is fetched and saved independently. One symbol failure must
-        // not prevent the other pairs or the USD/RUB rate from being refreshed.
+        // Each Bybit Spot instrument is independent.
         String[][] pairs = {
                 {"GRAMUSDT", RatesStore.GRAM_USDT, "GRAM"},
                 {"MNTUSDT", RatesStore.MNT_USDT, "MNT"},
-                {"BTCUSDT", RatesStore.BTC_USDT, "BTC"}
+                {"BTCUSDT", RatesStore.BTC_USDT, "BTC"},
+                {"ETHUSDT", RatesStore.ETH_USDT, "ETH"}
         };
 
         for (String[] pair : pairs) {
+            if (isStopped()) return Result.failure();
             try {
                 String price = getBybitSpotPrice(pair[0]);
-                editor.putString(pair[1], price);
-                RatesHistory.addCryptoSample(context, pair[1], price);
+                recordQuote(editor, pair[1], price);
                 updatedSources++;
             } catch (Exception e) {
+                editor.putBoolean(RatesStore.QUOTE_FAILED_PREFIX + pair[1], true);
                 failures.add(pair[2] + " " + shortError(e));
             }
         }
@@ -88,40 +149,98 @@ public class RatesRefreshWorker extends Worker {
 
         if (updatedSources > 0) {
             editor.putLong(RatesStore.UPDATED_AT, System.currentTimeMillis());
-            StringBuilder status = new StringBuilder("Обновлено ").append(time);
-            if (usedCbrMirror) status.append(" · резерв ЦБ");
-            if (!failures.isEmpty()) {
-                status.append(" · нет: ").append(joinFailures(failures));
-            }
-            editor.putString(RatesStore.STATUS, status.toString());
+            editor.putString(RatesStore.STATUS, (updatedSources < 7
+                    ? "Частично " + updatedSources + "/7 · " : "Обновлено ") + time);
         } else {
             editor.putString(RatesStore.STATUS,
                     "Нет связи · " + joinFailures(failures));
         }
 
+        // Commit and display quote values before any historical requests. A slow chart
+        // endpoint must never delay fresh prices from the current quote endpoints.
+        if (isStopped()) return Result.failure();
         editor.apply();
         WidgetRenderer.updateAll(context);
 
-        // Retry only when every source failed. Partial success is useful and should not
-        // cause WorkManager to repeatedly hit working APIs just because one is down.
+        if (isStopped()) return Result.failure();
+
+        // Historical charts refresh independently. Their source diagnostics stay
+        // internal; the widget footer remains dedicated to the last quote update time.
+        boolean forceChartRefresh = getInputData()
+                .getBoolean(INPUT_FORCE_CHARTS, false);
+        refreshHistoricalCharts(context, cbrHistoryEndDate, forceChartRefresh);
+        WidgetRenderer.updateAll(context);
+
+        // Retry only when every current quote source failed.
         return updatedSources == 0 ? Result.retry() : Result.success();
     }
 
-    private static CbrRate getCbrRate() throws Exception {
-        Exception officialFailure;
+    private static void recordQuote(SharedPreferences.Editor editor, String key, String value) {
+        editor.putString(key, value);
+        editor.putLong(RatesStore.QUOTE_TIME_PREFIX + key, System.currentTimeMillis());
+        editor.putBoolean(RatesStore.QUOTE_FAILED_PREFIX + key, false);
+    }
+
+    private static boolean hasInternetConnection(Context context) {
+        ConnectivityManager manager = (ConnectivityManager)
+                context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (manager == null) return false;
+        Network active = manager.getActiveNetwork();
+        if (active == null) return false;
+        NetworkCapabilities capabilities = manager.getNetworkCapabilities(active);
+        return capabilities != null
+                && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+    }
+
+    private static String refreshHistoricalCharts(
+            Context context, String cbrEndDate, boolean forceRefresh) {
+        String usdStatus = loadCbrHistory(context, RatesStore.USD_RUB, "R01235", cbrEndDate, forceRefresh);
+        String eurStatus = loadCbrHistory(context, RatesStore.EUR_RUB, "R01239", cbrEndDate, forceRefresh);
+        String cnyStatus = loadCbrHistory(context, RatesStore.CNY_RUB, "R01375", cbrEndDate, forceRefresh);
+        String gramStatus = loadCryptoHistory(context, "GRAMUSDT", RatesStore.GRAM_USDT, forceRefresh);
+        String mntStatus = loadCryptoHistory(context, "MNTUSDT", RatesStore.MNT_USDT, forceRefresh);
+        String btcStatus = loadCryptoHistory(context, "BTCUSDT", RatesStore.BTC_USDT, forceRefresh);
+        String ethStatus = loadCryptoHistory(context, "ETHUSDT", RatesStore.ETH_USDT, forceRefresh);
+        return "ЦБ " + usdStatus + "/" + eurStatus + "/" + cnyStatus
+                + " G" + gramStatus + " M" + mntStatus + " B" + btcStatus + " E" + ethStatus;
+    }
+
+    private static String loadCbrHistory(
+            Context context, String key, String valuteId,
+            String cbrEndDate, boolean forceRefresh) {
+        if (!forceRefresh && !RatesHistory.shouldRefresh(
+                context, key, USD_HISTORY_REFRESH_MS)) {
+            return RatesHistory.getLastStatus(context, key);
+        }
+        RatesHistory.markRefreshAttempt(context, key);
         try {
-            return parseUsdRate(getText(CBR_OFFICIAL_URL), false);
+            List<Double> values = getCbrHistory(cbrEndDate, valuteId);
+            RatesHistory.replaceValues(context, key, values);
+            return Integer.toString(values.size());
         } catch (Exception e) {
-            officialFailure = e;
+            String status = "!" + shortError(e);
+            RatesHistory.setLastStatus(context, key, status);
+            return status;
+        }
+    }
+
+    private static String loadCryptoHistory(
+            Context context, String symbol, String ratesKey, boolean forceRefresh) {
+        if (!forceRefresh && !RatesHistory.shouldRefresh(
+                context, ratesKey, CRYPTO_HISTORY_REFRESH_MS)) {
+            return RatesHistory.getLastStatus(context, ratesKey);
         }
 
+        RatesHistory.markRefreshAttempt(context, ratesKey);
         try {
-            return parseUsdRate(getText(CBR_MIRROR_URL), true);
-        } catch (Exception mirrorFailure) {
-            throw new IllegalStateException(
-                    "основной: " + shortError(officialFailure)
-                            + ", резерв: " + shortError(mirrorFailure),
-                    mirrorFailure);
+            List<Double> values = getBybitSpotHistory(symbol);
+            RatesHistory.replaceValues(context, ratesKey, values);
+            return Integer.toString(values.size());
+        } catch (Exception e) {
+            String status = "!" + shortError(e);
+            RatesHistory.setLastStatus(context, ratesKey, status);
+            return status;
         }
     }
 
@@ -147,7 +266,186 @@ public class RatesRefreshWorker extends Worker {
         return parsed.stripTrailingZeros().toPlainString();
     }
 
-    private static CbrRate parseUsdRate(String xml, boolean fromMirror) throws Exception {
+    private static List<Double> getBybitSpotHistory(String symbol) throws Exception {
+        long end = System.currentTimeMillis();
+        long start = end - WEEK_MS;
+        Exception primaryFailure = null;
+
+        String[] hosts = {
+                "https://api.bybit.com",
+                "https://api.bytick.com"
+        };
+
+        for (String host : hosts) {
+            String address = host + "/v5/market/kline"
+                    + "?category=spot"
+                    + "&symbol=" + symbol
+                    + "&interval=60"
+                    + "&start=" + start
+                    + "&end=" + end
+                    + "&limit=200";
+            try {
+                String json = getText(address, 6000, 8000);
+                return parseBybitSpotHistory(json, symbol, start, end);
+            } catch (Exception e) {
+                if (primaryFailure == null) primaryFailure = e;
+            }
+        }
+
+        String detail = primaryFailure == null || primaryFailure.getMessage() == null
+                ? "request failed"
+                : primaryFailure.getMessage();
+        throw new IllegalStateException("Bybit " + detail, primaryFailure);
+    }
+
+    private static List<Double> parseBybitSpotHistory(
+            String json, String symbol, long start, long end) throws Exception {
+        JSONObject response = new JSONObject(json);
+        int retCode = response.optInt("retCode", -1);
+        if (retCode != 0) {
+            throw new IllegalStateException(
+                    "Bybit kline " + retCode + ": " + response.optString("retMsg"));
+        }
+
+        JSONArray candles = response.getJSONObject("result").getJSONArray("list");
+        TreeMap<Long, Double> ordered = new TreeMap<>();
+
+        for (int i = 0; i < candles.length(); i++) {
+            JSONArray candle = candles.optJSONArray(i);
+            if (candle == null || candle.length() < 5) continue;
+
+            long timestamp;
+            try {
+                timestamp = Long.parseLong(candle.getString(0));
+            } catch (Exception ignored) {
+                continue;
+            }
+            if (timestamp < start || timestamp > end) continue;
+
+            try {
+                BigDecimal close = new BigDecimal(candle.getString(4));
+                if (close.signum() > 0) {
+                    ordered.put(timestamp, close.doubleValue());
+                }
+            } catch (Exception ignored) {
+                // Ignore invalid candle and keep valid entries.
+            }
+        }
+
+        if (ordered.isEmpty()) {
+            throw new IllegalStateException("No Bybit candles for " + symbol);
+        }
+        return new ArrayList<>(ordered.values());
+    }
+
+    private static List<Double> getCbrHistory(String latestCbrDate, String valuteId) throws Exception {
+        TimeZone moscow = TimeZone.getTimeZone("Europe/Moscow");
+        SimpleDateFormat sourceFormat = new SimpleDateFormat("dd.MM.yyyy", Locale.US);
+        sourceFormat.setLenient(false);
+        sourceFormat.setTimeZone(moscow);
+
+        Date endDate;
+        try {
+            endDate = latestCbrDate == null || latestCbrDate.trim().isEmpty()
+                    ? new Date()
+                    : sourceFormat.parse(latestCbrDate.trim());
+        } catch (Exception ignored) {
+            endDate = new Date();
+        }
+
+        Calendar end = Calendar.getInstance(moscow, Locale.US);
+        end.setTime(endDate == null ? new Date() : endDate);
+        Calendar start = (Calendar) end.clone();
+        // The CBR publishes the official USD rate on business days only.
+        // A 30-calendar-day window therefore yields roughly 20–23 real observations.
+        start.add(Calendar.DAY_OF_YEAR, -(USD_HISTORY_DAYS - 1));
+
+        SimpleDateFormat requestFormat = new SimpleDateFormat("dd/MM/yyyy", Locale.US);
+        requestFormat.setTimeZone(moscow);
+        String date1 = URLEncoder.encode(requestFormat.format(start.getTime()), "UTF-8");
+        String date2 = URLEncoder.encode(requestFormat.format(end.getTime()), "UTF-8");
+
+        String address = CBR_DYNAMIC_URL
+                + "?date_req1=" + date1
+                + "&date_req2=" + date2
+                + "&VAL_NM_RQ=" + valuteId;
+
+        return parseCbrDynamic(getText(address, 6000, 8000));
+    }
+
+    private static List<Double> parseCbrDynamic(String xml) throws Exception {
+        XmlPullParser parser = Xml.newPullParser();
+        parser.setInput(new StringReader(xml));
+
+        TreeMap<Long, Double> ordered = new TreeMap<>();
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd.MM.yyyy", Locale.US);
+        dateFormat.setLenient(false);
+
+        int event = parser.getEventType();
+        while (event != XmlPullParser.END_DOCUMENT) {
+            if (event == XmlPullParser.START_TAG
+                    && "Record".equals(parser.getName())) {
+                String recordDate = parser.getAttributeValue(null, "Date");
+                String nominal = "1";
+                String amount = null;
+                String unitRate = null;
+                int recordDepth = parser.getDepth();
+
+                while (true) {
+                    int inner = parser.next();
+                    if (inner == XmlPullParser.END_TAG
+                            && parser.getDepth() == recordDepth) {
+                        break;
+                    }
+
+                    if (inner == XmlPullParser.START_TAG) {
+                        String tag = parser.getName();
+                        if ("Nominal".equals(tag)) {
+                            nominal = parser.nextText().trim();
+                        } else if ("Value".equals(tag)) {
+                            amount = parser.nextText().trim();
+                        } else if ("VunitRate".equals(tag)) {
+                            unitRate = parser.nextText().trim();
+                        }
+                    }
+                }
+
+                if (recordDate != null) {
+                    BigDecimal value = null;
+                    if (unitRate != null && !unitRate.isEmpty()) {
+                        value = parseCbrDecimal(unitRate);
+                    } else if (amount != null && !amount.isEmpty()) {
+                        BigDecimal raw = parseCbrDecimal(amount);
+                        BigDecimal nominalValue = parseCbrDecimal(nominal);
+                        if (nominalValue.signum() > 0) {
+                            value = raw.divide(
+                                    nominalValue, 8,
+                                    java.math.RoundingMode.HALF_UP);
+                        }
+                    }
+
+                    if (value != null && value.signum() > 0) {
+                        Date date = dateFormat.parse(recordDate);
+                        if (date != null) {
+                            ordered.put(date.getTime(), value.doubleValue());
+                        }
+                    }
+                }
+            }
+            event = parser.next();
+        }
+
+        if (ordered.isEmpty()) {
+            throw new IllegalStateException("No records in CBR dynamic XML");
+        }
+        return new ArrayList<>(ordered.values());
+    }
+
+    private static BigDecimal parseCbrDecimal(String raw) {
+        return new BigDecimal(raw.replace(" ", "").replace(',', '.'));
+    }
+
+    private static CbrRate parseCbrRate(String xml, String targetCode, boolean fromMirror) throws Exception {
         XmlPullParser parser = Xml.newPullParser();
         parser.setInput(new StringReader(xml));
 
@@ -180,11 +478,10 @@ public class RatesRefreshWorker extends Worker {
                     }
                 }
 
-                if ("USD".equals(charCode) && amount != null) {
-                    BigDecimal raw = new BigDecimal(
-                            amount.replace(" ", "").replace(',', '.'));
+                if (targetCode.equals(charCode) && amount != null) {
+                    BigDecimal raw = parseCbrDecimal(amount);
                     value = raw.divide(
-                                    new BigDecimal(nominal.replace(',', '.')),
+                                    parseCbrDecimal(nominal),
                                     8,
                                     java.math.RoundingMode.HALF_UP)
                             .stripTrailingZeros();
@@ -194,24 +491,31 @@ public class RatesRefreshWorker extends Worker {
             event = parser.next();
         }
 
-        if (value == null) {
-            throw new IllegalStateException("USD rate not found in XML response");
+        if (value == null || value.signum() <= 0) {
+            throw new IllegalStateException("" + targetCode + " valid rate not found in XML response");
         }
+        java.time.LocalDate.parse(date, java.time.format.DateTimeFormatter.ofPattern("dd.MM.uuuu")
+                .withResolverStyle(java.time.format.ResolverStyle.STRICT));
         return new CbrRate(value, date, fromMirror);
     }
 
     private static String getText(String address) throws Exception {
+        return getText(address, 10000, 12000);
+    }
+
+    private static String getText(
+            String address, int connectTimeoutMs, int readTimeoutMs) throws Exception {
         HttpURLConnection connection = null;
         try {
             connection = (HttpURLConnection) new URL(address).openConnection();
             connection.setRequestMethod("GET");
-            connection.setConnectTimeout(10000);
-            connection.setReadTimeout(12000);
+            connection.setConnectTimeout(connectTimeoutMs);
+            connection.setReadTimeout(readTimeoutMs);
             connection.setUseCaches(false);
             connection.setRequestProperty(
                     "Accept", "application/json, application/xml, text/xml, */*");
             connection.setRequestProperty(
-                    "User-Agent", "MarketRatesWidget/1.0 Android");
+                    "User-Agent", "ALAN-G-RATES/1.1 Android");
 
             int status = connection.getResponseCode();
             InputStream stream = status >= 200 && status < 300
@@ -231,8 +535,14 @@ public class RatesRefreshWorker extends Worker {
 
             try (BufferedReader reader =
                          new BufferedReader(new InputStreamReader(stream, charset))) {
-                String line;
-                while ((line = reader.readLine()) != null) body.append(line);
+                char[] buffer = new char[8192];
+                int count;
+                while ((count = reader.read(buffer)) != -1) {
+                    if (body.length() + count > 1024 * 1024) {
+                        throw new IllegalStateException("Response too large");
+                    }
+                    body.append(buffer, 0, count);
+                }
             }
 
             if (status < 200 || status >= 300) {
@@ -253,14 +563,26 @@ public class RatesRefreshWorker extends Worker {
         }
 
         String message = error.getMessage();
-        if (message != null && message.startsWith("HTTP ")) {
-            int end = message.indexOf(':');
-            return end > 0 ? message.substring(0, end) : message;
+        if (message != null) {
+            int httpAt = message.indexOf("HTTP ");
+            if (httpAt >= 0) {
+                int start = httpAt + 5;
+                int end = start;
+                while (end < message.length() && Character.isDigit(message.charAt(end))) end++;
+                if (end > start) return message.substring(start, end);
+            }
+            int bybitCode = message.indexOf("Bybit kline ");
+            if (bybitCode >= 0) {
+                int start = bybitCode + "Bybit kline ".length();
+                int end = start;
+                while (end < message.length() && Character.isDigit(message.charAt(end))) end++;
+                if (end > start) return message.substring(start, end);
+            }
+            if (message.contains("No Bybit candles")
+                    || message.contains("No USD records")) return "EMPTY";
+            if (message.startsWith("основной: ")) return "CBR";
         }
-        if (message != null && message.startsWith("основной: ")) {
-            return message;
-        }
-        return error.getClass().getSimpleName();
+        return "ERR";
     }
 
     private static String joinFailures(List<String> failures) {
