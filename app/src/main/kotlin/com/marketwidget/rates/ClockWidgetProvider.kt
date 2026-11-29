@@ -26,10 +26,15 @@ class ClockWidgetProvider : AppWidgetProvider() {
                 if (metrics.tall) {
                     setTextViewTextSize(R.id.clock_hour, TypedValue.COMPLEX_UNIT_SP, metrics.timeSp)
                     setTextViewTextSize(R.id.clock_minute, TypedValue.COMPLEX_UNIT_SP, metrics.timeSp)
+                    val openClock = WidgetActionActivity.pending(context, id, WidgetActionActivity.CLOCK)
+                    setOnClickPendingIntent(R.id.clock_hour, openClock)
+                    setOnClickPendingIntent(R.id.clock_minute, openClock)
                 } else {
                     setTextViewTextSize(R.id.clock_time, TypedValue.COMPLEX_UNIT_SP, metrics.timeSp)
+                    setOnClickPendingIntent(R.id.clock_time, WidgetActionActivity.pending(context, id, WidgetActionActivity.CLOCK))
                 }
                 setTextViewTextSize(R.id.clock_date, TypedValue.COMPLEX_UNIT_SP, metrics.dateSp)
+                setOnClickPendingIntent(R.id.clock_date, WidgetActionActivity.pending(context, id, WidgetActionActivity.CALENDAR))
             }
         }
         manager.updateAppWidget(id, views)
