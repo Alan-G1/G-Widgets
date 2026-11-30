@@ -15,3 +15,10 @@
 - https://developer.android.com/develop/ui/views/appwidgets/previews
 - https://developer.android.com/reference/android/widget/AnalogClock
 - https://developer.android.com/reference/android/widget/RemoteViews
+
+## Alpha03 — типографика
+
+Цифры 12/3/6/9 в двух числовых циферблатах — обычные TextView с системным sans-serif-medium (как G•Clock и G•Weather), без рисованных глифов. Фон и деления под цифрами, прозрачный системный AnalogClock со стрелками поверх. Размер и отступы пропорциональны стороне циферблата; XML по умолчанию используется в превью лаунчера, тот же макет — в экране выбора. Цвета, стрелки и два остальных стиля не изменены. Визуальную проверку alpha03 на устройстве ещё нужно выполнить.
+
+- https://developer.android.com/reference/android/widget/TextView
+- https://developer.android.com/reference/android/widget/RemoteViews#setViewLayoutMargin(int,int,float,int)

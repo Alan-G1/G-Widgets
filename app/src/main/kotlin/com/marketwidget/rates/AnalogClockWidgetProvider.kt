@@ -47,6 +47,23 @@ internal object AnalogClockViews {
                 setOnClickPendingIntent(R.id.analog_clock,
                     WidgetActionActivity.pending(context, id, WidgetActionActivity.CLOCK))
             }
+            if (face == AnalogFace.NUMBERS || face == AnalogFace.SQUARE_NUMBERS) {
+                // Use the same sans-serif-medium as the digital clock and weather.
+                // Keep glyphs and their positions proportional to the dial, including resizing.
+                val numerals = listOf(
+                    R.id.analog_number_12 to RemoteViews.MARGIN_TOP,
+                    R.id.analog_number_3 to RemoteViews.MARGIN_END,
+                    R.id.analog_number_6 to RemoteViews.MARGIN_BOTTOM,
+                    R.id.analog_number_9 to RemoteViews.MARGIN_START
+                )
+                numerals.forEach { (numberId, margin) ->
+                    val vertical = margin == RemoteViews.MARGIN_TOP || margin == RemoteViews.MARGIN_BOTTOM
+                    setViewLayoutWidth(numberId, side * if (vertical) .40f else .28f, dp)
+                    setViewLayoutHeight(numberId, side * .28f, dp)
+                    setViewLayoutMargin(numberId, margin, side * .02f, dp)
+                    setTextViewTextSize(numberId, dp, side * .21f)
+                }
+            }
             if (face == AnalogFace.DATE) {
                 setViewLayoutWidth(R.id.analog_date, side * .25f, dp)
                 setViewLayoutHeight(R.id.analog_date, side * .145f, dp)
