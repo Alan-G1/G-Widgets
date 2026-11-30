@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analog_clock_name">G•Clock Analog</string>
+    <string name="analog_clock_description">Аналоговые часы — четыре циферблата</string>
+    <string name="analog_choose_face">Выберите циферблат</string>
+    <string name="analog_face_numbers">Крупные цифры</string>
+    <string name="analog_face_date">Дата</string>
+    <string name="analog_face_ticks">Квадратный</string>
+    <string name="analog_face_square_numbers">Квадратный с цифрами</string>
+</resources>
