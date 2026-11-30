@@ -65,7 +65,7 @@ class AnalogClockConfigActivity : Activity() {
             }
             setPadding(dp(12), dp(16), dp(12), dp(16))
         }
-        scroll.addView(list, ScrollView.LayoutParams(-1, -2))
+        scroll.addView(list, FrameLayout.LayoutParams(-1, -2))
         // Same RemoteViews and graphics as the home-screen widget, not a screenshot.
         val previewSide = (resources.configuration.screenWidthDp - 64).coerceIn(100, 220)
         AnalogFace.entries.forEach { face ->
