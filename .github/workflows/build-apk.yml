@@ -8,8 +8,8 @@ permissions:
   contents: read
 
 # Only this repository's main branch or the explicitly dispatched migration
-# branch can use the distribution key. Ordinary branch builds use a local
-# Android debug key and must never be published as compatible updates.
+# branch can use the distribution key. Ordinary branches build the separate DEV
+# package, with optional dedicated DEV signing secrets (never the distribution key).
 jobs:
   build:
     timeout-minutes: 20
@@ -40,8 +40,53 @@ jobs:
         run: python3 -m unittest discover -s tools -p 'test_verify_apk_certificate.py'
 
       - name: Run unit tests and build development APK
+        id: dev_build
         if: env.SIGN_COMPATIBLE != 'true'
-        run: gradle testDebugUnitTest assembleDebug --no-daemon
+        shell: bash
+        env:
+          DEV_KEYSTORE_B64: ${{ secrets.GW_DEV_KEYSTORE_BASE64 }}
+          GW_DEV_SIGNING_STORE_PASSWORD: ${{ secrets.GW_DEV_STORE_PASSWORD }}
+          GW_DEV_SIGNING_KEY_ALIAS: ${{ secrets.GW_DEV_KEY_ALIAS }}
+          GW_DEV_SIGNING_KEY_PASSWORD: ${{ secrets.GW_DEV_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          count=0
+          for name in DEV_KEYSTORE_B64 GW_DEV_SIGNING_STORE_PASSWORD GW_DEV_SIGNING_KEY_ALIAS GW_DEV_SIGNING_KEY_PASSWORD; do
+            if [[ -n "${!name}" ]]; then count=$((count + 1)); fi
+          done
+          if [[ "$count" -eq 4 ]]; then
+            umask 077
+            signing_dir=$(mktemp -d "$RUNNER_TEMP/gwidgets-dev-signing.XXXXXX")
+            trap 'rm -rf -- "$signing_dir"' EXIT
+            export GW_DEV_SIGNING_STORE_FILE="$signing_dir/dev.keystore"
+            printf '%s' "$DEV_KEYSTORE_B64" | base64 --decode > "$GW_DEV_SIGNING_STORE_FILE"
+            unset DEV_KEYSTORE_B64
+            export GW_REQUIRE_DEV_SIGNING=true
+            echo "persistent=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$count" -eq 0 ]]; then
+            echo "persistent=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::DEV key not configured; this APK installs beside stable but may not update earlier DEV builds."
+          else
+            echo "::error::Incomplete DEV signing secrets; see docs/dev-builds.md"
+            exit 1
+          fi
+          gradle testDevUnitTest assembleDev --no-daemon
+
+      - name: Verify DEV package and APK signature
+        if: env.SIGN_COMPATIBLE != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          build_tools="${ANDROID_HOME:?}/build-tools/36.0.0"
+          if [[ ! -x "$build_tools/aapt" || ! -x "$build_tools/apksigner" ]]; then
+            sdkmanager "build-tools;36.0.0"
+          fi
+          apk=app/build/outputs/apk/dev/app-dev.apk
+          badging=$("$build_tools/aapt" dump badging "$apk")
+          grep -q "^package: name='com.marketwidget.rates.dev'" <<< "$badging"
+          grep -q "^application-label:'G•Widgets DEV'" <<< "$badging"
+          "$build_tools/apksigner" verify "$apk"
+          echo "DEV application ID and signature verified."
 
       - name: Run unit tests and build compatible signed APK
         if: env.SIGN_COMPATIBLE == 'true'
@@ -99,8 +144,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: env.SIGN_COMPATIBLE != 'true'
         with:
-          name: G-Widgets-development-apk-NOT-UPDATE-COMPATIBLE
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: ${{ steps.dev_build.outputs.persistent == 'true' && 'G-Widgets-DEV-apk' || 'G-Widgets-DEV-apk-TEMPORARY-SIGNATURE' }}
+          path: app/build/outputs/apk/dev/app-dev.apk
           if-no-files-found: error
 
   release:
