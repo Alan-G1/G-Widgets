@@ -5,13 +5,13 @@
 Нативная коллекция виджетов для Android 12+ с динамическими цветами Material You (Monet), светлой и тёмной темами. Проект вырос из ALAN G • RATES.
 
 ![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84)
-![Version](https://img.shields.io/badge/version-2.1.0--alpha01-orange)
+![Version](https://img.shields.io/badge/version-2.1.0--alpha02-orange)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.2.21-7F52FF)
 ![Java](https://img.shields.io/badge/Java-17-437291)
 
 > **Версия 2.0.0.** Владелец подтвердил работу финальной alpha05 на смартфоне; выпуск 2.0.0 основан на проверенном коде. [Сборки и тесты](https://github.com/alan140503-hub/G-Widgets/actions). Полный аудит безопасности и широкое тестирование устройств продолжаются.
 
-## В разработке: 2.1.0-alpha01
+## В разработке: 2.1.0-alpha02
 
 G•Clock Analog — отдельный виджет 2×2 с четырьмя циферблатами: круглый с цифрами, круглый с датой, квадратный с делениями, квадратный с цифрами. Выбор в вертикальном списке при добавлении, сохранение стиля отдельно для каждого экземпляра, системное время, Material You. Требуется проверка CI и на устройстве; стабильным выпуском остаётся 2.0.0.
 
@@ -49,6 +49,10 @@ G•Clock Analog — отдельный виджет 2×2 с четырьмя ц
 
 Идентификатор приложения сохранён: `com.marketwidget.rates`. Установка поверх прежней версии возможна при совпадении подписи и подходящем versionCode. Совместимость с конкретной установленной сборкой необходимо проверить; не удаляй старое приложение без необходимости.
 
+### Тестирование рядом со стабильной версией
+
+Временные ветки собирают **G•Widgets DEV** (`com.marketwidget.rates.dev`), отдельно от G•Widgets. Стабильную версию удалять не нужно. Скачай DEV APK из успешной сборки GitHub Actions. Настройки и виджеты двух приложений независимы. Пока отдельный DEV-ключ не настроен, APK имеет временную подпись и обновление предыдущего DEV не гарантируется. [Настройка DEV и подписи](docs/dev-builds.md).
+
 ## G•Rates
 
 - **USD/RUB, EUR/RUB, CNY/RUB:** официальный курс Банка России и исторические значения за 30 календарных дней.
@@ -80,8 +84,8 @@ G•Clock Analog — отдельный виджет 2×2 с четырьмя ц
 
 | Параметр | Значение |
 | --- | --- |
-| Версия разработки | 2.1.0-alpha01 |
-| versionCode | 21 |
+| Версия разработки | 2.1.0-alpha02 |
+| versionCode | 22 |
 | Application ID | `com.marketwidget.rates` |
 | minSdk / targetSdk / compileSdk | 31 / 35 / 36 |
 | Java / Kotlin | 17 / 2.2.21 |
@@ -116,12 +120,12 @@ G-Widgets/
 
 ```bash
 python3 tools/generate_launcher_icons.py
-gradle testDebugUnitTest assembleDebug --no-daemon
+gradle testDevUnitTest assembleDev --no-daemon
 ```
 
-APK: `app/build/outputs/apk/debug/app-debug.apk`.
+DEV APK: `app/build/outputs/apk/dev/app-dev.apk`. Совместимый APK основной версии: `app/build/outputs/apk/debug/app-debug.apk`.
 
-GitHub Actions выполняет модульные тесты и сборку при push. Подписанные совместимые сборки проверяются по сертификату версии 2.0.0; обычные сборки веток имеют другую подпись. [Все сборки](https://github.com/alan140503-hub/G-Widgets/actions).
+GitHub Actions выполняет модульные тесты и сборку при push. Подписанные совместимые сборки проверяются по сертификату версии 2.0.0; обычные сборки веток имеют отдельный applicationId и DEV-подпись (временную до настройки Secrets). [Все сборки](https://github.com/alan140503-hub/G-Widgets/actions).
 
 ## План разработки
 
