@@ -1,0 +1,93 @@
+package com.marketwidget.rates
+
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.Context
+import android.os.Bundle
+import android.util.SizeF
+import android.util.TypedValue
+import android.widget.RemoteViews
+
+internal enum class AnalogFace(val key: String, val layout: Int, val label: Int) {
+    NUMBERS("numbers", R.layout.widget_analog_numbers, R.string.analog_face_numbers),
+    DATE("date", R.layout.widget_analog_date, R.string.analog_face_date),
+    TICKS("ticks", R.layout.widget_analog_ticks, R.string.analog_face_ticks),
+    SQUARE_NUMBERS("square_numbers", R.layout.widget_analog_square_numbers, R.string.analog_face_square_numbers);
+
+    companion object {
+        fun fromKey(key: String?) = entries.firstOrNull { it.key == key } ?: NUMBERS
+    }
+}
+
+internal object AnalogClockViews {
+    private fun prefs(context: Context) =
+        context.getSharedPreferences("analog_clock_faces", Context.MODE_PRIVATE)
+
+    fun face(context: Context, id: Int) = AnalogFace.fromKey(prefs(context).getString(id.toString(), null))
+
+    fun save(context: Context, id: Int, face: AnalogFace) =
+        prefs(context).edit().putString(id.toString(), face.key).apply()
+
+    fun delete(context: Context, ids: IntArray) {
+        val edit = prefs(context).edit()
+        ids.forEach { edit.remove(it.toString()) }
+        edit.apply()
+    }
+
+    fun side(width: Float, height: Float): Float =
+        if (width.isFinite() && height.isFinite() && width > 0 && height > 0)
+            minOf(width, height, 240f) else 120f
+
+    fun views(context: Context, face: AnalogFace, side: Float, id: Int? = null): RemoteViews =
+        RemoteViews(context.packageName, face.layout).apply {
+            val dp = TypedValue.COMPLEX_UNIT_DIP
+            setViewLayoutWidth(R.id.analog_face, side, dp)
+            setViewLayoutHeight(R.id.analog_face, side, dp)
+            if (id != null) {
+                setOnClickPendingIntent(R.id.analog_clock,
+                    WidgetActionActivity.pending(context, id, WidgetActionActivity.CLOCK))
+            }
+            if (face == AnalogFace.DATE) {
+                setViewLayoutWidth(R.id.analog_date, side * .25f, dp)
+                setViewLayoutHeight(R.id.analog_date, side * .145f, dp)
+                setViewLayoutMargin(R.id.analog_date, RemoteViews.MARGIN_END, side * .055f, dp)
+                // Keep the day-of-month inside the dial even with large system font sizes.
+                setTextViewTextSize(R.id.analog_date, dp, side * .10f)
+                if (id != null) {
+                    setOnClickPendingIntent(R.id.analog_date,
+                        WidgetActionActivity.pending(context, id, WidgetActionActivity.CALENDAR))
+                }
+            }
+        }
+
+    fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
+        val selected = face(context, id)
+        manager.updateAppWidget(id, AdaptiveWidgetViews.build(options, SizeF(120f, 120f)) { size ->
+            views(context, selected, side(size.width, size.height), id)
+        })
+    }
+}
+
+/** System AnalogClock and TextClock are hosted by the launcher; no alarm, worker or timer. */
+class AnalogClockWidgetProvider : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        ids.forEach { AnalogClockViews.render(context, manager, it, manager.getAppWidgetOptions(it)) }
+    }
+
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, newOptions: Bundle?) {
+        super.onAppWidgetOptionsChanged(context, manager, id, newOptions)
+        AnalogClockViews.render(context, manager, id, newOptions ?: manager.getAppWidgetOptions(id))
+    }
+
+    override fun onDeleted(context: Context, ids: IntArray) {
+        AnalogClockViews.delete(context, ids)
+        super.onDeleted(context, ids)
+    }
+
+    override fun onRestored(context: Context, oldIds: IntArray, newIds: IntArray) {
+        val faces = oldIds.map { AnalogClockViews.face(context, it) }
+        AnalogClockViews.delete(context, oldIds)
+        newIds.zip(faces).forEach { (id, face) -> AnalogClockViews.save(context, id, face) }
+        super.onRestored(context, oldIds, newIds)
+    }
+}
