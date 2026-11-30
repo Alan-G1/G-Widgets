@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="240dp" android:height="240dp" android:viewportWidth="200" android:viewportHeight="200">
+    <path android:fillColor="@color/widget_bg" android:pathData="M100,1 A99,99 0,1 1,100,199 A99,99 0,1 1,100,1 Z" />
+    <group android:translateX="91" android:translateY="32">
+    <path android:fillColor="@android:color/transparent" android:strokeColor="@color/widget_chart" android:strokeWidth="5.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M-5,-9 L0,-13 V13" />
+    </group>
+    <group android:translateX="105" android:translateY="32">
+    <path android:fillColor="@android:color/transparent" android:strokeColor="@color/widget_chart" android:strokeWidth="5.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M-8,-7 Q-8,-13 0,-13 Q8,-13 8,-6 Q8,-1 2,4 L-8,13 H8" />
+    </group>
+    <group android:translateX="169" android:translateY="100">
+    <path android:fillColor="@android:color/transparent" android:strokeColor="@color/widget_chart" android:strokeWidth="5.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M-7,-11 Q1,-16 7,-9 Q10,-3 1,0 Q10,2 8,9 Q4,16 -8,11" />
+    </group>
+    <group android:translateX="100" android:translateY="168">
+    <path android:fillColor="@android:color/transparent" android:strokeColor="@color/widget_chart" android:strokeWidth="5.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M6,-12 Q-8,-10 -8,3 Q-8,14 1,13 Q9,13 9,5 Q9,-3 0,-3 Q-5,-3 -8,2" />
+    </group>
+    <group android:translateX="31" android:translateY="100">
+    <path android:fillColor="@android:color/transparent" android:strokeColor="@color/widget_chart" android:strokeWidth="5.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M-6,12 Q8,10 8,-3 Q8,-14 -1,-13 Q-9,-13 -9,-5 Q-9,3 0,3 Q5,3 8,-2" />
+    </group>
+</vector>

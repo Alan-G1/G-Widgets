@@ -87,6 +87,8 @@ public class MainActivity extends Activity {
         android.appwidget.AppWidgetManager widgets = android.appwidget.AppWidgetManager.getInstance(this);
         new ClockWidgetProvider().onUpdate(this, widgets,
                 widgets.getAppWidgetIds(new android.content.ComponentName(this, ClockWidgetProvider.class)));
+        new AnalogClockWidgetProvider().onUpdate(this, widgets,
+                widgets.getAppWidgetIds(new android.content.ComponentName(this, AnalogClockWidgetProvider.class)));
         new WeatherWidgetProvider().onUpdate(this, widgets,
                 widgets.getAppWidgetIds(new android.content.ComponentName(this, WeatherWidgetProvider.class)));
         if (android.appwidget.AppWidgetManager.getInstance(this).getAppWidgetIds(

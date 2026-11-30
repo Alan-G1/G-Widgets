@@ -16,6 +16,7 @@ object WidgetPreviews {
         val items = listOf(
             RatesWidgetProvider::class.java to R.layout.widget_rates_preview,
             ClockWidgetProvider::class.java to R.layout.widget_clock_preview,
+            AnalogClockWidgetProvider::class.java to R.layout.widget_analog_numbers,
             WeatherWidgetProvider::class.java to R.layout.widget_weather_preview
         )
         items.forEach { (provider, layout) ->
