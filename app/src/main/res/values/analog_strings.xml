@@ -9,5 +9,5 @@
     <string name="analog_face_square_numbers">Цифры и точки</string>
     <string name="analog_face_orbits">Орбиты</string>
     <string name="analog_face_discs">Диски</string>
-    <string name="disc_exact_updates">Точное вращение дисков каждую минуту</string>
+    <string name="disc_exact_updates">Включить точное обновление «Дисков»</string>
 </resources>

@@ -51,7 +51,7 @@ internal object DiscUpdates {
             alarms.cancel(tick)
             return
         }
-        // RTC never wakes a sleeping device. The native readout also ticks independently of alarms.
+        // RTC refreshes the whole clock without waking a sleeping device.
         if (alarms.canScheduleExactAlarms()) {
             try {
                 alarms.setExact(AlarmManager.RTC, next, tick)
@@ -71,7 +71,7 @@ internal object DiscUpdates {
         val local = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalTime()
         val selected = ids(context, manager)
         if (selected.isNotEmpty()) {
-            val frame = DiscFrame(local, if (now - due in 0L..3000L) local.minusMinutes(1) else null)
+            val frame = DiscFrame(context, local, if (now - due in 0L..3000L) local.minusMinutes(1) else null)
             for (id in selected) AnalogClockViews.render(context, manager, id, manager.getAppWidgetOptions(id), frame)
         }
         schedule(context)
