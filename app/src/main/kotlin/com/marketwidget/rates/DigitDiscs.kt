@@ -9,6 +9,7 @@ import android.graphics.Typeface
 import android.util.TypedValue
 import android.widget.RemoteViews
 import java.time.LocalTime
+import kotlin.math.roundToInt
 
 /** Geometry of the approved drawing, measured in fractions of the side of the square. */
 internal enum class DigitDisc(val count: Int, val radius: Float, val pitch: Float,
@@ -61,7 +62,7 @@ internal class DiscFrame(time: LocalTime, previousMinute: LocalTime? = null) {
     }
     private data class Layer(val disc: DigitDisc, val digit: Int, val bitmap: Bitmap, val turns: Boolean)
 
-    fun apply(views: RemoteViews, side: Float) = with(views) {
+    fun apply(views: RemoteViews, side: Float, density: Float) = with(views) {
         for ((disc, digit, bitmap, turns) in layers) {
             setImageViewBitmap(disc.first, bitmap)
             setImageViewBitmap(disc.second, bitmap)
@@ -69,10 +70,13 @@ internal class DiscFrame(time: LocalTime, previousMinute: LocalTime? = null) {
             if (turns) setDisplayedChild(disc.flipper, digit % 2)
         }
         val dp = TypedValue.COMPLEX_UNIT_DIP
-        setViewLayoutWidth(R.id.disc_window, side * .388f, dp)
-        setViewLayoutHeight(R.id.disc_window, side * .12f, dp)
-        setViewLayoutMargin(R.id.disc_window, RemoteViews.MARGIN_END, side * .047f, dp)
-        setTextViewTextSize(R.id.disc_hours, dp, side * .084f)
-        setTextViewTextSize(R.id.disc_minutes, dp, side * .084f)
+        setViewLayoutWidth(R.id.disc_window, side * .44f, dp)
+        setViewLayoutHeight(R.id.disc_window, side * .15f, dp)
+        setViewLayoutMargin(R.id.disc_window, RemoteViews.MARGIN_END, side * .026f, dp)
+        // Keep the text aligned to the discs as the pill extends beyond the readout.
+        setViewPadding(R.id.disc_window, (side * density * .046f).roundToInt(), 0,
+            (side * density * .028f).roundToInt(), 0)
+        setTextViewTextSize(R.id.disc_hours, dp, side * .112f)
+        setTextViewTextSize(R.id.disc_minutes, dp, side * .112f)
     }
 }

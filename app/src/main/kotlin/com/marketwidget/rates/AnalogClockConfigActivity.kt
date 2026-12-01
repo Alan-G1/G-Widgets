@@ -10,6 +10,8 @@ import android.net.Uri
 import android.provider.Settings
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Bundle
@@ -137,8 +139,25 @@ class AnalogClockConfigActivity : Activity() {
                 if (settings.resolveActivity(packageManager) != null) {
                     exactButton = Button(this).apply {
                         setText(R.string.disc_exact_updates)
+                        setAllCaps(false)
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                        val labelColor = getColor(R.color.widget_button_text)
+                        setTextColor(labelColor)
+                        minHeight = dp(48)
+                        stateListAnimator = null
+                        backgroundTintList = null
+                        val fill = GradientDrawable().apply {
+                            cornerRadius = dp(100).toFloat()
+                            setColor(getColor(R.color.widget_button_bg))
+                        }
+                        val ripple = Color.argb(31, Color.red(labelColor), Color.green(labelColor), Color.blue(labelColor))
+                        background = RippleDrawable(ColorStateList.valueOf(ripple), fill, null)
+                        setPadding(dp(20), dp(10), dp(20), dp(10))
                         setOnClickListener { startActivity(settings) }
-                        list.addView(this, LinearLayout.LayoutParams(-2, -2))
+                        list.addView(this, LinearLayout.LayoutParams(-2, -2).apply {
+                            bottomMargin = dp(8)
+                        })
                     }
                 }
             }
