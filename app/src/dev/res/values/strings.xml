@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">G•Widgets DEV</string>
-    <string name="widget_name">G•Rates DEV</string>
-    <string name="clock_widget_name">G•Clock DEV</string>
-    <string name="analog_clock_name">G•Clock Analog DEV</string>
-    <string name="weather_widget_name">G•Weather DEV</string>
-    <string name="widget_collection_hint">Добавь DEV-виджеты через меню виджетов рабочего стола. Для аналоговых часов выбери циферблат. Для погоды выбери город при добавлении; нажми на название города для изменения.</string>
-</resources>
