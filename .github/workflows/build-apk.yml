@@ -7,15 +7,16 @@ on:
 permissions:
   contents: read
 
-# Only this repository's main branch or the explicitly dispatched migration
-# branch can use the distribution key. Ordinary branch builds use a local
-# Android debug key and must never be published as compatible updates.
+# Signed alpha artifacts are available only from explicitly approved branches
+# of this private repository. Other branches run tests without distribution keys.
+# Review workflow changes and restrict write access; these conditions are not a
+# substitute for environment secret protection when opening the repository.
 jobs:
   build:
     timeout-minutes: 20
     runs-on: ubuntu-latest
     env:
-      SIGN_COMPATIBLE: ${{ github.repository == 'alan140503-hub/G-Widgets' && (github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/security/signing-secrets')) }}
+      SIGN_COMPATIBLE: ${{ github.repository == 'alan140503-hub/G-Widgets' && (github.ref == 'refs/heads/main' || (github.event.repository.private == true && github.ref == 'refs/heads/feature/analog-clock')) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,7 +40,7 @@ jobs:
       - name: Test APK certificate parser
         run: python3 -m unittest discover -s tools -p 'test_verify_apk_certificate.py'
 
-      - name: Run unit tests and build development APK
+      - name: Run unit tests and check compilation (no distributable APK)
         if: env.SIGN_COMPATIBLE != 'true'
         run: gradle testDebugUnitTest assembleDebug --no-daemon
 
@@ -88,6 +89,11 @@ jobs:
           python3 tools/verify_apk_certificate.py "$apksigner" \
             "$baseline/G-Widgets-2.0.0.apk" app/build/outputs/apk/debug/app-debug.apk
           echo "APK signature verified; certificate SHA-256 matches G•Widgets 2.0.0."
+          aapt="${ANDROID_HOME:?}/build-tools/36.0.0/aapt"
+          badging=$("$aapt" dump badging app/build/outputs/apk/debug/app-debug.apk)
+          grep -q "^package: name='com.marketwidget.rates'" <<< "$badging"
+          grep -q "^application-label:'G•Widgets'" <<< "$badging"
+          echo "Original G•Widgets application ID and label verified."
 
       - uses: actions/upload-artifact@v4
         if: env.SIGN_COMPATIBLE == 'true'
@@ -96,12 +102,7 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
-      - uses: actions/upload-artifact@v4
-        if: env.SIGN_COMPATIBLE != 'true'
-        with:
-          name: G-Widgets-development-apk-NOT-UPDATE-COMPATIBLE
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+
 
   release:
     if: github.repository == 'alan140503-hub/G-Widgets' && github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release:')
