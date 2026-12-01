@@ -18,7 +18,7 @@ internal enum class AnalogFace(val key: String, val layout: Int, val label: Int)
     TICKS("ticks", R.layout.widget_analog_ticks, R.string.analog_face_ticks),
     SQUARE_NUMBERS("square_numbers", R.layout.widget_analog_square_numbers, R.string.analog_face_square_numbers),
     ORBITS("orbits", R.layout.widget_analog_orbits, R.string.analog_face_orbits),
-    DISCS("digit_discs", R.layout.widget_analog_discs, R.string.analog_face_discs),
+    DISCS("digit_discs", R.layout.widget_analog_digit_discs, R.string.analog_face_discs),
     NUMBERS("numbers", R.layout.widget_analog_numbers, R.string.analog_face_numbers),
     DATE("date", R.layout.widget_analog_date, R.string.analog_face_date);
 
@@ -95,7 +95,7 @@ internal object AnalogClockViews {
                 }
             }
             if (face == AnalogFace.ORBITS) setTextViewTextSize(R.id.orbit_time, dp, side * .17f)
-            if (face == AnalogFace.DISCS) (frame ?: DiscFrame(LocalTime.now())).apply(this, side, density)
+            if (face == AnalogFace.DISCS) (frame ?: DiscFrame(context, LocalTime.now())).apply(this, side)
             if (face == AnalogFace.DATE || face == AnalogFace.TICKS) {
                 val square = face == AnalogFace.TICKS
                 setViewLayoutWidth(R.id.analog_date, side * .25f, dp)
@@ -112,7 +112,7 @@ internal object AnalogClockViews {
 
     fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle, frame: DiscFrame? = null) {
         val selected = face(context, id)
-        val layers = if (selected == AnalogFace.DISCS) frame ?: DiscFrame(LocalTime.now()) else null
+        val layers = if (selected == AnalogFace.DISCS) frame ?: DiscFrame(context, LocalTime.now()) else null
         manager.updateAppWidget(id, AdaptiveWidgetViews.build(options, SizeF(120f, 120f)) { size ->
             views(context, selected, side(size.width, size.height), id, layers)
         })
