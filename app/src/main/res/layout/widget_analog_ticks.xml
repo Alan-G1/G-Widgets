@@ -10,5 +10,13 @@
             android:hand_hour="@drawable/analog_hand_hour"
             android:hand_minute="@drawable/analog_hand_minute"
             android:hand_second="@drawable/analog_hand_second" />
+        <TextClock android:id="@+id/analog_date"
+            android:layout_width="34dp" android:layout_height="16dp"
+            android:layout_gravity="end|center_vertical" android:layout_marginEnd="4dp"
+            android:gravity="center" android:includeFontPadding="false"
+            android:format12Hour="dd.MM" android:format24Hour="dd.MM"
+            android:fontFamily="sans-serif-medium" android:textSize="9dp" android:maxLines="1"
+            android:textColor="@color/widget_text_primary"
+            android:background="@drawable/analog_square_date_pill" />
     </FrameLayout>
 </FrameLayout>

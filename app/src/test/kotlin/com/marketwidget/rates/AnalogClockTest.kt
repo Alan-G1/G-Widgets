@@ -5,10 +5,24 @@ import org.junit.Test
 
 class AnalogClockTest {
     @Test fun stableFaceKeysAndFallback() {
-        assertEquals(4, AnalogFace.entries.map { it.key }.distinct().size)
+        assertEquals(6, AnalogFace.entries.map { it.key }.distinct().size)
         AnalogFace.entries.forEach { assertEquals(it, AnalogFace.fromKey(it.key)) }
         assertEquals(AnalogFace.NUMBERS, AnalogFace.fromKey(null))
         assertEquals(AnalogFace.NUMBERS, AnalogFace.fromKey("unknown"))
+    }
+
+    @Test fun digitsAlignAtTheWindowForEveryMinuteIncludingMidnight() {
+        assertEquals(listOf(3, 10, 6, 10), DigitDisc.entries.map { it.count })
+        for (minute in 0 until 24 * 60) {
+            val time = java.time.LocalTime.of(minute / 60, minute % 60)
+            val digits = DigitDisc.entries.map { disc ->
+                val active = disc.active(time)
+                val aligned = (0 until disc.count).filter { disc.angle(it, active) % 360f == 0f }
+                aligned.single()
+            }
+            assertEquals(time.hour, digits[0] * 10 + digits[1])
+            assertEquals(time.minute, digits[2] * 10 + digits[3])
+        }
     }
 
     @Test fun dialStaysSquareAndBounded() {

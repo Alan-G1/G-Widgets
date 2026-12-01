@@ -1,18 +1,23 @@
 package com.marketwidget.rates
 
+import android.app.AlarmManager
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.util.SizeF
 import android.util.TypedValue
 import android.widget.RemoteViews
+import java.time.LocalTime
 
 internal enum class AnalogFace(val key: String, val layout: Int, val label: Int) {
-    NUMBERS("numbers", R.layout.widget_analog_numbers, R.string.analog_face_numbers),
-    DATE("date", R.layout.widget_analog_date, R.string.analog_face_date),
     TICKS("ticks", R.layout.widget_analog_ticks, R.string.analog_face_ticks),
-    SQUARE_NUMBERS("square_numbers", R.layout.widget_analog_square_numbers, R.string.analog_face_square_numbers);
+    SQUARE_NUMBERS("square_numbers", R.layout.widget_analog_square_numbers, R.string.analog_face_square_numbers),
+    ORBITS("orbits", R.layout.widget_analog_orbits, R.string.analog_face_orbits),
+    DISCS("digit_discs", R.layout.widget_analog_discs, R.string.analog_face_discs),
+    NUMBERS("numbers", R.layout.widget_analog_numbers, R.string.analog_face_numbers),
+    DATE("date", R.layout.widget_analog_date, R.string.analog_face_date);
 
     companion object {
         fun fromKey(key: String?) = entries.firstOrNull { it.key == key } ?: NUMBERS
@@ -38,13 +43,13 @@ internal object AnalogClockViews {
         if (width.isFinite() && height.isFinite() && width > 0 && height > 0)
             minOf(width, height, 240f) else 120f
 
-    fun views(context: Context, face: AnalogFace, side: Float, id: Int? = null): RemoteViews =
+    fun views(context: Context, face: AnalogFace, side: Float, id: Int? = null, frame: DiscFrame? = null): RemoteViews =
         RemoteViews(context.packageName, face.layout).apply {
             val dp = TypedValue.COMPLEX_UNIT_DIP
             setViewLayoutWidth(R.id.analog_face, side, dp)
             setViewLayoutHeight(R.id.analog_face, side, dp)
             if (id != null) {
-                setOnClickPendingIntent(R.id.analog_clock,
+                setOnClickPendingIntent(R.id.analog_face,
                     WidgetActionActivity.pending(context, id, WidgetActionActivity.CLOCK))
             }
             if (face == AnalogFace.NUMBERS || face == AnalogFace.SQUARE_NUMBERS) {
@@ -61,15 +66,18 @@ internal object AnalogClockViews {
                     setViewLayoutWidth(numberId, side * if (vertical) .40f else .28f, dp)
                     setViewLayoutHeight(numberId, side * .28f, dp)
                     setViewLayoutMargin(numberId, margin, side * .02f, dp)
-                    setTextViewTextSize(numberId, dp, side * .21f)
+                    setTextViewTextSize(numberId, dp, side * if (face == AnalogFace.SQUARE_NUMBERS) .255f else .21f)
                 }
             }
-            if (face == AnalogFace.DATE) {
-                setViewLayoutWidth(R.id.analog_date, side * .25f, dp)
-                setViewLayoutHeight(R.id.analog_date, side * .145f, dp)
-                setViewLayoutMargin(R.id.analog_date, RemoteViews.MARGIN_END, side * .055f, dp)
+            if (face == AnalogFace.ORBITS) setTextViewTextSize(R.id.orbit_time, dp, side * .17f)
+            if (face == AnalogFace.DISCS) (frame ?: DiscFrame(LocalTime.now())).apply(this, side)
+            if (face == AnalogFace.DATE || face == AnalogFace.TICKS) {
+                val square = face == AnalogFace.TICKS
+                setViewLayoutWidth(R.id.analog_date, side * if (square) .285f else .25f, dp)
+                setViewLayoutHeight(R.id.analog_date, side * if (square) .13f else .145f, dp)
+                setViewLayoutMargin(R.id.analog_date, RemoteViews.MARGIN_END, side * if (square) .03f else .055f, dp)
                 // Keep the day-of-month inside the dial even with large system font sizes.
-                setTextViewTextSize(R.id.analog_date, dp, side * .10f)
+                setTextViewTextSize(R.id.analog_date, dp, side * if (square) .077f else .10f)
                 if (id != null) {
                     setOnClickPendingIntent(R.id.analog_date,
                         WidgetActionActivity.pending(context, id, WidgetActionActivity.CALENDAR))
@@ -77,18 +85,29 @@ internal object AnalogClockViews {
             }
         }
 
-    fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
+    fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle, frame: DiscFrame? = null) {
         val selected = face(context, id)
+        val layers = if (selected == AnalogFace.DISCS) frame ?: DiscFrame(LocalTime.now()) else null
         manager.updateAppWidget(id, AdaptiveWidgetViews.build(options, SizeF(120f, 120f)) { size ->
-            views(context, selected, side(size.width, size.height), id)
+            views(context, selected, side(size.width, size.height), id, layers)
         })
     }
 }
 
-/** System AnalogClock and TextClock are hosted by the launcher; no alarm, worker or timer. */
 class AnalogClockWidgetProvider : AppWidgetProvider() {
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+            DiscUpdates.TICK -> DiscUpdates.refresh(context, intent.getLongExtra("due", 0L))
+            Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED, AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED ->
+                DiscUpdates.refresh(context, 0L)
+            else -> super.onReceive(context, intent)
+        }
+    }
+
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { AnalogClockViews.render(context, manager, it, manager.getAppWidgetOptions(it)) }
+        DiscUpdates.schedule(context)
     }
 
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, newOptions: Bundle?) {
@@ -98,6 +117,7 @@ class AnalogClockWidgetProvider : AppWidgetProvider() {
 
     override fun onDeleted(context: Context, ids: IntArray) {
         AnalogClockViews.delete(context, ids)
+        DiscUpdates.schedule(context)
         super.onDeleted(context, ids)
     }
 

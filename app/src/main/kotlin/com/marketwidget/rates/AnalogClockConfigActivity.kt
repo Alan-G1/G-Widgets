@@ -1,7 +1,13 @@
 package com.marketwidget.rates
 
+import android.app.AlarmManager
 import android.app.Activity
 import android.appwidget.AppWidgetManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
+import android.net.Uri
+import android.provider.Settings
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
@@ -11,6 +17,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
+import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -19,6 +26,27 @@ import kotlin.math.roundToInt
 
 class AnalogClockConfigActivity : Activity() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).roundToInt()
+
+    private var refreshDiscs: (() -> Unit)? = null
+    private var exactButton: Button? = null
+    private val clockChange = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) { refreshDiscs?.invoke() }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        registerReceiver(clockChange, IntentFilter(Intent.ACTION_TIME_TICK).apply {
+            addAction(Intent.ACTION_TIME_CHANGED)
+            addAction(Intent.ACTION_TIMEZONE_CHANGED)
+        })
+        refreshDiscs?.invoke()
+        exactButton?.visibility = if (getSystemService(AlarmManager::class.java).canScheduleExactAlarms()) View.GONE else View.VISIBLE
+    }
+
+    override fun onStop() {
+        unregisterReceiver(clockChange)
+        super.onStop()
+    }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -84,6 +112,9 @@ class AnalogClockConfigActivity : Activity() {
             val preview = AnalogClockViews.views(this, face, previewSide.toFloat()).apply(this, host)
             preview.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             host.addView(preview, FrameLayout.LayoutParams(-1, -1))
+            if (face == AnalogFace.DISCS) {
+                refreshDiscs = { AnalogClockViews.views(this, face, previewSide.toFloat()).reapply(this, preview) }
+            }
             row.addView(host, LinearLayout.LayoutParams(dp(previewSide), dp(previewSide)))
             row.addView(TextView(this).apply {
                 setText(face.label)
@@ -96,10 +127,21 @@ class AnalogClockConfigActivity : Activity() {
             row.setOnClickListener {
                 AnalogClockViews.save(this, id, face)
                 AnalogClockViews.render(this, manager, id, manager.getAppWidgetOptions(id))
+                DiscUpdates.schedule(this)
                 setResult(RESULT_OK, result)
                 finish()
             }
             list.addView(row, LinearLayout.LayoutParams(-1, -2))
+            if (face == AnalogFace.DISCS) {
+                val settings = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName"))
+                if (settings.resolveActivity(packageManager) != null) {
+                    exactButton = Button(this).apply {
+                        setText(R.string.disc_exact_updates)
+                        setOnClickListener { startActivity(settings) }
+                        list.addView(this, LinearLayout.LayoutParams(-2, -2))
+                    }
+                }
+            }
         }
     }
 }

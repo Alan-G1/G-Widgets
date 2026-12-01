@@ -6,6 +6,6 @@
     android:resizeMode="horizontal|vertical" android:updatePeriodMillis="0"
     android:widgetCategory="home_screen" android:widgetFeatures="reconfigurable"
     android:configure="com.marketwidget.rates.AnalogClockConfigActivity"
-    android:initialLayout="@layout/widget_analog_numbers"
-    android:previewLayout="@layout/widget_analog_numbers"
+    android:initialLayout="@layout/widget_analog_ticks"
+    android:previewLayout="@layout/widget_analog_ticks"
     android:description="@string/analog_clock_description" />
