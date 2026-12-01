@@ -31,17 +31,17 @@
             <ImageView android:id="@+id/disc_minute_units_b" android:layout_width="match_parent" android:layout_height="match_parent"
                 android:scaleType="fitXY" android:tint="@color/disc_inactive" />
         </ViewFlipper>
-        <LinearLayout android:id="@+id/disc_window" android:layout_width="50dp" android:layout_height="13dp"
-            android:layout_gravity="end|center_vertical" android:layout_marginEnd="5.4dp" android:gravity="center"
+        <LinearLayout android:id="@+id/disc_window" android:layout_width="46.6dp" android:layout_height="14.4dp"
+            android:layout_gravity="end|center_vertical" android:layout_marginEnd="5.6dp" android:gravity="center"
             android:orientation="horizontal" android:background="@drawable/disc_window">
             <TextClock android:id="@+id/disc_hours" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
                 android:gravity="center" android:format12Hour="HH" android:format24Hour="HH"
-                android:fontFamily="sans-serif-medium" android:letterSpacing="0.54" android:includeFontPadding="false" android:textSize="9dp"
-                android:textColor="@color/widget_text_primary" />
+                android:fontFamily="sans-serif-medium" android:letterSpacing="0.40" android:includeFontPadding="false" android:textSize="10dp"
+                android:textColor="@color/widget_button_text" />
             <TextClock android:id="@+id/disc_minutes" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
                 android:gravity="center" android:format12Hour="mm" android:format24Hour="mm"
-                android:fontFamily="sans-serif-medium" android:letterSpacing="0.54" android:includeFontPadding="false" android:textSize="9dp"
-                android:textColor="@color/widget_text_primary" />
+                android:fontFamily="sans-serif-medium" android:letterSpacing="0.40" android:includeFontPadding="false" android:textSize="10dp"
+                android:textColor="@color/widget_button_text" />
         </LinearLayout>
     </FrameLayout>
 </FrameLayout>

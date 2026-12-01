@@ -73,11 +73,11 @@ internal object AnalogClockViews {
             if (face == AnalogFace.DISCS) (frame ?: DiscFrame(LocalTime.now())).apply(this, side)
             if (face == AnalogFace.DATE || face == AnalogFace.TICKS) {
                 val square = face == AnalogFace.TICKS
-                setViewLayoutWidth(R.id.analog_date, side * if (square) .285f else .25f, dp)
-                setViewLayoutHeight(R.id.analog_date, side * if (square) .13f else .145f, dp)
-                setViewLayoutMargin(R.id.analog_date, RemoteViews.MARGIN_END, side * if (square) .03f else .055f, dp)
-                // Keep the day-of-month inside the dial even with large system font sizes.
-                setTextViewTextSize(R.id.analog_date, dp, side * if (square) .077f else .10f)
+                setViewLayoutWidth(R.id.analog_date, side * .25f, dp)
+                setViewLayoutHeight(R.id.analog_date, side * .145f, dp)
+                setViewLayoutMargin(R.id.analog_date, RemoteViews.MARGIN_END, side * .055f, dp)
+                // Fit the full date or day of month inside the shared window proportions.
+                setTextViewTextSize(R.id.analog_date, dp, side * if (square) .085f else .10f)
                 if (id != null) {
                     setOnClickPendingIntent(R.id.analog_date,
                         WidgetActionActivity.pending(context, id, WidgetActionActivity.CALENDAR))

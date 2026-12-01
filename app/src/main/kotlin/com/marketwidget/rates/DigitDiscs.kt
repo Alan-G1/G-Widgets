@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.util.TypedValue
 import android.widget.RemoteViews
@@ -34,11 +35,14 @@ internal enum class DigitDisc(val count: Int, val radius: Float, val pitch: Floa
         canvas.translate(pixels / 2f, pixels / 2f)
         val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
-            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             textAlign = Paint.Align.CENTER
-            textSize = pixels * .067f
+            textSize = pixels * .092f
         }
-        val baseline = -(pen.ascent() + pen.descent()) / 2f
+        // Center the visible numeral on each disc rather than the font's full line height.
+        val numeral = Rect()
+        pen.getTextBounds("0", 0, 1, numeral)
+        val baseline = -numeral.exactCenterY()
         for (digit in 0 until count) {
             canvas.save()
             canvas.rotate(angle(digit, active))
@@ -66,9 +70,9 @@ internal class DiscFrame(time: LocalTime, previousMinute: LocalTime? = null) {
         }
         val dp = TypedValue.COMPLEX_UNIT_DIP
         setViewLayoutWidth(R.id.disc_window, side * .388f, dp)
-        setViewLayoutHeight(R.id.disc_window, side * .103f, dp)
+        setViewLayoutHeight(R.id.disc_window, side * .12f, dp)
         setViewLayoutMargin(R.id.disc_window, RemoteViews.MARGIN_END, side * .047f, dp)
-        setTextViewTextSize(R.id.disc_hours, dp, side * .073f)
-        setTextViewTextSize(R.id.disc_minutes, dp, side * .073f)
+        setTextViewTextSize(R.id.disc_hours, dp, side * .084f)
+        setTextViewTextSize(R.id.disc_minutes, dp, side * .084f)
     }
 }
