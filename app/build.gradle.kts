@@ -15,17 +15,6 @@ require(System.getenv("GW_REQUIRE_COMPATIBLE_SIGNING") != "true" || compatibleSi
     "Compatible signing credentials are required for distribution builds"
 }
 
-val devSigningNames = listOf("GW_DEV_SIGNING_STORE_FILE", "GW_DEV_SIGNING_STORE_PASSWORD",
-    "GW_DEV_SIGNING_KEY_ALIAS", "GW_DEV_SIGNING_KEY_PASSWORD")
-val devSigningValues = devSigningNames.associateWith { System.getenv(it)?.takeIf { value -> value.isNotBlank() } }
-val persistentDevSigning = devSigningValues.values.all { it != null }
-require(persistentDevSigning || devSigningValues.values.all { it == null }) {
-    "Incomplete DEV signing configuration"
-}
-require(System.getenv("GW_REQUIRE_DEV_SIGNING") != "true" || persistentDevSigning) {
-    "Persistent DEV signing credentials are required"
-}
-
 android {
     namespace = "com.marketwidget.rates"
     compileSdk = 36
@@ -34,19 +23,11 @@ android {
         applicationId = "com.marketwidget.rates"
         minSdk = 31
         targetSdk = 35
-        versionCode = 23
-        versionName = "2.1.0-alpha03"
+        versionCode = 24
+        versionName = "2.1.0-alpha04"
     }
 
     signingConfigs {
-        if (persistentDevSigning) {
-            create("persistentDev") {
-                storeFile = file(devSigningValues.getValue("GW_DEV_SIGNING_STORE_FILE")!!)
-                storePassword = devSigningValues.getValue("GW_DEV_SIGNING_STORE_PASSWORD")!!
-                keyAlias = devSigningValues.getValue("GW_DEV_SIGNING_KEY_ALIAS")!!
-                keyPassword = devSigningValues.getValue("GW_DEV_SIGNING_KEY_PASSWORD")!!
-            }
-        }
         if (compatibleSigning) {
             create("stableDebug") {
                 storeFile = file(signingValues.getValue("GW_SIGNING_STORE_FILE")!!)
@@ -62,14 +43,6 @@ android {
             if (compatibleSigning) {
                 signingConfig = signingConfigs.getByName("stableDebug")
             }
-        }
-        create("dev") {
-            initWith(getByName("debug"))
-            applicationIdSuffix = ".dev"
-            versionNameSuffix = "-dev"
-            matchingFallbacks += listOf("debug")
-            // Never inherit the production key, even when both sets are configured.
-            signingConfig = signingConfigs.getByName(if (persistentDevSigning) "persistentDev" else "debug")
         }
     }
 
