@@ -3,6 +3,11 @@ name: Build G•Widgets APK
 on:
   push:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Publish stable release after tests and signature verification (main only)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -106,7 +111,10 @@ jobs:
 
 
   release:
-    if: github.repository_id == '1474014962' && github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release:')
+    if: >-
+      github.repository_id == '1474014962' && github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'push' && startsWith(github.event.head_commit.message, 'release:')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish_release == true))
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
