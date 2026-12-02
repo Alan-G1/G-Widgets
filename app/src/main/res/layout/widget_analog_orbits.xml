@@ -6,9 +6,12 @@
         <AnalogClock android:id="@+id/analog_clock" android:layout_width="match_parent" android:layout_height="match_parent"
             android:dial="@drawable/analog_dial_orbits" android:hand_hour="@drawable/analog_orbit_hour"
             android:hand_minute="@drawable/analog_orbit_minute" android:hand_second="@null" />
-        <TextClock android:id="@+id/orbit_time" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_gravity="center" android:format12Hour="h:mm" android:format24Hour="HH:mm"
-            android:textSize="21dp" android:textColor="@color/widget_text_primary" android:includeFontPadding="false"
-            android:fontFamily="sans-serif-medium" />
+        <FrameLayout android:id="@+id/orbit_time_box" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center">
+            <TextClock android:fontFamily="google-sans" android:textFontWeight="500" android:id="@+id/orbit_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="h:mm" android:format24Hour="HH:mm"
+            android:textSize="21dp" android:textColor="@color/widget_text_primary" android:includeFontPadding="false" />
+            <ImageView android:id="@+id/orbit_time_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
+                android:tint="@color/widget_text_primary" android:scaleType="centerInside" />
+        </FrameLayout>
     </FrameLayout>
 </FrameLayout>

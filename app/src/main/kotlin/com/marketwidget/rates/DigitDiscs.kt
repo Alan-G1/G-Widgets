@@ -41,7 +41,7 @@ internal enum class DigitDisc(val count: Int, val radius: Float, val pitch: Floa
 internal class DiscFrame(context: Context, private val time: LocalTime, previousMinute: LocalTime? = null) {
     private val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
-        typeface = context.resources.getFont(R.font.google_sans_digits)
+        typeface = android.graphics.Typeface.create(context.resources.getFont(R.font.google_sans), 500, false)
         textAlign = Paint.Align.CENTER
         textSize = DIAL_PIXELS * DIGIT_SIZE
     }

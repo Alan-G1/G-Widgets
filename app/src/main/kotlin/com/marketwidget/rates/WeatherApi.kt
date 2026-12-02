@@ -4,7 +4,6 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
-import java.util.Locale
 import kotlin.math.roundToInt
 
 internal data class WeatherCity(val label: String, val latitude: Double, val longitude: Double, val name: String = label.substringBefore(',').trim())
@@ -35,10 +34,10 @@ internal object WeatherApi {
         } finally { connection.disconnect() }
     }
 
-    fun search(query: String): List<WeatherCity> {
+    fun search(query: String, language: String): List<WeatherCity> {
         val encoded = URLEncoder.encode(query, "UTF-8")
         val results = getJson("https://geocoding-api.open-meteo.com/v1/search?name=" +
-            encoded + "&count=8&language=" + Locale.getDefault().language + "&format=json")
+            encoded + "&count=8&language=" + language + "&format=json")
             .optJSONArray("results") ?: return emptyList()
         return (0 until results.length()).mapNotNull { i ->
             val item = results.optJSONObject(i) ?: return@mapNotNull null
@@ -89,15 +88,16 @@ internal object WeatherApi {
         else -> "unknown"
     }
 
-    internal fun weatherDescription(code: Int): String = when (code) {
-        0 -> "Ясно"
-        1, 2 -> "Переменная облачность"
-        3 -> "Облачно"
-        45, 48 -> "Туман"
-        51, 53, 55, 56, 57 -> "Морось"
-        61, 63, 65, 66, 67, 80, 81, 82 -> "Дождь"
-        71, 73, 75, 77, 85, 86 -> "Снег"
-        95, 96, 99 -> "Гроза"
-        else -> "Погода неизвестна"
+    internal fun weatherDescription(code: Int): Int = when (iconKind(code, true)) {
+        "sun" -> R.string.weather_condition_clear
+        "partly" -> R.string.weather_condition_partly
+        "cloud" -> R.string.weather_condition_overcast
+        "fog" -> R.string.weather_condition_fog
+        "drizzle" -> R.string.weather_condition_drizzle
+        "sleet" -> R.string.weather_condition_sleet
+        "rain" -> R.string.weather_condition_rain
+        "snow" -> R.string.weather_condition_snow
+        "thunder" -> R.string.weather_condition_thunder
+        else -> R.string.weather_condition_unknown
     }
 }

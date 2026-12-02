@@ -7,9 +7,6 @@ import androidx.work.Worker
 import androidx.work.WorkerParameters
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 class RatesRefreshWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result = synchronized(workLock) {
@@ -19,7 +16,7 @@ class RatesRefreshWorker(context: Context, params: WorkerParameters) : Worker(co
     private fun refresh(): Result {
         val context = applicationContext
         if (!isOnline(context)) {
-            RatesStore.setStatus(context, "Нет подключения к сети")
+            RatesStore.setStatus(context, QuoteStatus.OFFLINE)
             WidgetRenderer.updateAll(context)
             return Result.retry()
         }
@@ -49,13 +46,13 @@ class RatesRefreshWorker(context: Context, params: WorkerParameters) : Worker(co
         if (isStopped) return Result.failure()
         val total = RateInstrument.entries.size
         val updated = total - failures.size
-        val status = if (updated > 0) {
-            val now = Date()
-            editor.putLong(RatesStore.UPDATED_AT, now.time)
-            val time = SimpleDateFormat("HH:mm", Locale.getDefault()).format(now)
-            if (updated < total) "Частично $updated/$total · $time" else "Обновлено $time"
-        } else "Нет связи · " + failures.joinToString(", ")
-        editor.putString(RatesStore.STATUS, status).apply()
+        if (updated > 0) editor.putLong(RatesStore.UPDATED_AT, System.currentTimeMillis())
+        val status = when (updated) {
+            0 -> QuoteStatus.FAILED
+            total -> QuoteStatus.UPDATED
+            else -> QuoteStatus.PARTIAL
+        }
+        RatesStore.writeStatus(editor, status, updated, failures.joinToString(", ")).apply()
         // Publish fresh quotes before fetching potentially slow history endpoints.
         WidgetRenderer.updateAll(context)
 
@@ -99,7 +96,7 @@ class RatesRefreshWorker(context: Context, params: WorkerParameters) : Worker(co
         private fun shortError(error: Exception): String {
             for (cause in generateSequence<Throwable>(error) { it.cause }) {
                 if (cause is UnknownHostException) return "DNS"
-                if (cause is SocketTimeoutException) return "тайм-аут"
+                if (cause is SocketTimeoutException) return "TIMEOUT"
             }
             val message = error.message.orEmpty()
             return httpCode.find(message)?.groupValues?.get(1)

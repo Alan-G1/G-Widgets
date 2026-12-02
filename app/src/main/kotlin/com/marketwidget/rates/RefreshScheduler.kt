@@ -34,7 +34,7 @@ internal object RefreshScheduler {
     }
 
     fun manualRefresh(context: Context) {
-        RatesStore.setStatus(context, "Обновляем котировки…")
+        RatesStore.setStatus(context, QuoteStatus.REFRESHING)
         WidgetRenderer.updateAll(context)
         refreshNow(context)
     }

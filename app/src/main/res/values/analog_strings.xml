@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="analog_clock_name">G•Clock Analog</string>
-    <string name="analog_clock_description">Аналоговые часы — выбор циферблата</string>
-    <string name="analog_choose_face">Выберите циферблат</string>
-    <string name="analog_face_numbers">Крупные цифры</string>
-    <string name="analog_face_date">Дата</string>
-    <string name="analog_face_ticks">Метки и дата</string>
-    <string name="analog_face_square_numbers">Цифры и точки</string>
-    <string name="analog_face_orbits">Орбиты</string>
-    <string name="analog_face_discs">Диски</string>
-    <string name="disc_exact_updates">Включить точное обновление «Дисков»</string>
+    <string name="analog_clock_description">Analog clock with a choice of faces</string>
+    <string name="analog_choose_face">Choose a clock face</string>
+    <string name="analog_face_numbers">Large numerals</string>
+    <string name="analog_face_date">Date</string>
+    <string name="analog_face_ticks">Marks and date</string>
+    <string name="analog_face_square_numbers">Numerals and dots</string>
+    <string name="analog_face_orbits">Orbits</string>
+    <string name="analog_face_discs">Discs</string>
+    <string name="disc_exact_updates">Enable precise updates for Discs</string>
 </resources>

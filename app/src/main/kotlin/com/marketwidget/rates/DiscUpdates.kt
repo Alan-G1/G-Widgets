@@ -13,6 +13,7 @@ import java.time.ZoneId
 
 internal object DiscUpdates {
     const val TICK = "com.marketwidget.rates.UPDATE_DIGIT_DISCS"
+    const val RECHECK = "com.marketwidget.rates.RECHECK_CLOCK_FONT"
     private const val MINUTE = 60_000L
 
     private var listening = false
@@ -46,7 +47,21 @@ internal object DiscUpdates {
             Intent(context, AnalogClockWidgetProvider::class.java).setAction(TICK).putExtra("due", next),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val alarms = context.getSystemService(AlarmManager::class.java)
-        if (ids(context, AppWidgetManager.getInstance(context)).isEmpty()) {
+        val manager = AppWidgetManager.getInstance(context)
+        val renderClocks = WidgetTypography.needsClockUpdates(context) && WidgetTypography.liveIds(context, manager).isNotEmpty()
+        val backupIntent = Intent(context, AnalogClockWidgetProvider::class.java).setAction(RECHECK)
+        val backup = PendingIntent.getBroadcast(context, 1, backupIntent,
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
+        // Revocation cancels exact alarms and kills the app. A separate inexact alarm can
+        // put the launcher's live TextClock back on screen even after that process death.
+        if (renderClocks && backup == null) {
+            val check = PendingIntent.getBroadcast(context, 1, backupIntent, PendingIntent.FLAG_IMMUTABLE)
+            alarms.set(AlarmManager.RTC, next + MINUTE, check)
+        } else if (!renderClocks && backup != null) {
+            alarms.cancel(backup)
+            backup.cancel()
+        }
+        if (!renderClocks && ids(context, manager).isEmpty()) {
             listenWhileRunning(context, false)
             alarms.cancel(tick)
             return
@@ -65,6 +80,23 @@ internal object DiscUpdates {
         alarms.set(AlarmManager.RTC, next, tick)
     }
 
+    fun recheck(context: Context) {
+        PendingIntent.getBroadcast(context, 1, Intent(context, AnalogClockWidgetProvider::class.java).setAction(RECHECK),
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)?.cancel()
+        if (!WidgetTypography.needsClockUpdates(context)) refreshLive(context)
+        schedule(context)
+    }
+
+    private fun refreshLive(context: Context) {
+        val manager = AppWidgetManager.getInstance(context)
+        for (id in WidgetTypography.liveIds(context, manager)) {
+            val options = manager.getAppWidgetOptions(id)
+            if (manager.getAppWidgetInfo(id)?.provider?.className == ClockWidgetProvider::class.java.name) {
+                ClockWidgetProvider().render(context, manager, id, options)
+            } else AnalogClockViews.render(context, manager, id, options)
+        }
+    }
+
     fun refresh(context: Context, due: Long) {
         val manager = AppWidgetManager.getInstance(context)
         val now = System.currentTimeMillis()
@@ -74,6 +106,7 @@ internal object DiscUpdates {
             val frame = DiscFrame(context, local, if (now - due in 0L..3000L) local.minusMinutes(1) else null)
             for (id in selected) AnalogClockViews.render(context, manager, id, manager.getAppWidgetOptions(id), frame)
         }
+        if (due == 0L || WidgetTypography.needsClockUpdates(context)) refreshLive(context)
         schedule(context)
     }
 }

@@ -57,11 +57,10 @@ internal object AnalogClockViews {
                     WidgetActionActivity.pending(context, id, WidgetActionActivity.CLOCK))
             }
             if (face == AnalogFace.NUMBERS || face == AnalogFace.SQUARE_NUMBERS) {
-                // Use the same sans-serif-medium as the digital clock and weather.
                 val square = face == AnalogFace.SQUARE_NUMBERS
                 val textSize = side * if (square) .255f else .21f
                 val paint = if (square) Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    typeface = Typeface.create(context.resources.getFont(R.font.google_sans), 500, false)
                     this.textSize = textSize * density
                 } else null
                 val metrics = paint?.fontMetricsInt
@@ -75,9 +74,15 @@ internal object AnalogClockViews {
                     Triple("9", R.id.analog_number_9, RemoteViews.MARGIN_START)
                 )
                 numerals.forEach { (number, numberId, margin) ->
+                    val boxId = when (numberId) {
+                        R.id.analog_number_12 -> R.id.analog_number_12_box
+                        R.id.analog_number_3 -> R.id.analog_number_3_box
+                        R.id.analog_number_6 -> R.id.analog_number_6_box
+                        else -> R.id.analog_number_9_box
+                    }
                     val vertical = margin == RemoteViews.MARGIN_TOP || margin == RemoteViews.MARGIN_BOTTOM
-                    setViewLayoutWidth(numberId, side * if (vertical) .40f else .28f, dp)
-                    setViewLayoutHeight(numberId, side * .28f, dp)
+                    setViewLayoutWidth(boxId, side * if (vertical) .40f else .28f, dp)
+                    setViewLayoutHeight(boxId, side * .28f, dp)
                     setTextViewTextSize(numberId, dp, textSize)
                     var inset = side * .02f
                     if (paint != null && metrics != null) {
@@ -88,19 +93,19 @@ internal object AnalogClockViews {
                         when (margin) {
                             RemoteViews.MARGIN_TOP -> inset += shiftY + heightCorrection
                             RemoteViews.MARGIN_BOTTOM -> inset += -shiftY + heightCorrection
-                            else -> setViewLayoutMargin(numberId, RemoteViews.MARGIN_TOP, shiftY, dp)
+                            else -> setViewLayoutMargin(boxId, RemoteViews.MARGIN_TOP, shiftY, dp)
                         }
                     }
-                    setViewLayoutMargin(numberId, margin, inset, dp)
+                    setViewLayoutMargin(boxId, margin, inset, dp)
                 }
             }
             if (face == AnalogFace.ORBITS) setTextViewTextSize(R.id.orbit_time, dp, side * .17f)
             if (face == AnalogFace.DISCS) (frame ?: DiscFrame(context, LocalTime.now())).apply(this, side)
             if (face == AnalogFace.DATE || face == AnalogFace.TICKS) {
                 val square = face == AnalogFace.TICKS
-                setViewLayoutWidth(R.id.analog_date, side * .25f, dp)
-                setViewLayoutHeight(R.id.analog_date, side * .145f, dp)
-                setViewLayoutMargin(R.id.analog_date, RemoteViews.MARGIN_END, side * .055f, dp)
+                setViewLayoutWidth(R.id.analog_date_box, side * .25f, dp)
+                setViewLayoutHeight(R.id.analog_date_box, side * .145f, dp)
+                setViewLayoutMargin(R.id.analog_date_box, RemoteViews.MARGIN_END, side * .055f, dp)
                 // Fit the full date or day of month inside the shared window proportions.
                 setTextViewTextSize(R.id.analog_date, dp, side * if (square) .085f else .10f)
                 if (id != null) {
@@ -108,7 +113,7 @@ internal object AnalogClockViews {
                         WidgetActionActivity.pending(context, id, WidgetActionActivity.CALENDAR))
                 }
             }
-        }
+        }.let { if (face == AnalogFace.DISCS) it else WidgetTypography.apply(context, it, side, preview = id == null) }
 
     fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle, frame: DiscFrame? = null) {
         val selected = face(context, id)
@@ -122,6 +127,17 @@ internal object AnalogClockViews {
 class AnalogClockWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
+            Intent.ACTION_LOCALE_CHANGED -> {
+                val manager = AppWidgetManager.getInstance(context)
+                WidgetRenderer.updateAll(context)
+                WeatherWidgets.ids(context).forEach { WeatherWidgets.render(context, it) }
+                for (provider in listOf(ClockWidgetProvider(), this)) {
+                    val ids = manager.getAppWidgetIds(android.content.ComponentName(context, provider.javaClass))
+                    provider.onUpdate(context, manager, ids)
+                }
+                WidgetPreviews.publish(context)
+            }
+            DiscUpdates.RECHECK -> DiscUpdates.recheck(context)
             DiscUpdates.TICK -> DiscUpdates.refresh(context, intent.getLongExtra("due", 0L))
             Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED, AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED ->
