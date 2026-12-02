@@ -5,6 +5,7 @@ import android.graphics.Typeface
 import android.view.View
 import android.view.WindowInsets
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -25,7 +26,7 @@ internal object SettingsUi {
             }
         }
         val root = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
-        scroll.addView(root, ScrollView.LayoutParams(-1, -2))
+        scroll.addView(root, FrameLayout.LayoutParams(-1, -2))
         activity.setContentView(scroll)
         scroll.requestApplyInsets()
         return root
