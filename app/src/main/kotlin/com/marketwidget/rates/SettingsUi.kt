@@ -3,6 +3,10 @@ package com.marketwidget.rates
 import android.app.Activity
 import android.graphics.Typeface
 import android.view.View
+import android.view.Gravity
+import android.graphics.drawable.GradientDrawable
+import android.widget.ImageView
+import android.util.TypedValue
 import android.view.WindowInsets
 import android.widget.Button
 import android.widget.FrameLayout
@@ -51,16 +55,53 @@ internal object SettingsUi {
             setOnClickListener { action() }
         }
 
-    fun category(activity: Activity, title: Int, description: Int, action: () -> Unit): View =
+    fun category(activity: Activity, title: Int, description: Int, icon: Int, accent: Int, action: () -> Unit): View =
         LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
             background = activity.getDrawable(R.drawable.bg_instrument_card)
-            val pad = dp(activity, 16)
-            setPadding(pad, pad, pad, pad)
+            val pad = dp(activity, 14)
+            setPaddingRelative(pad, pad, pad, pad)
+            minimumHeight = dp(activity, 84)
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(activity, 12) }
-            addView(label(activity, activity.getString(title) + "  ›", 20f, true))
-            addView(label(activity, activity.getString(description), 14f))
+            val iconView = ImageView(activity).apply {
+                setImageResource(icon)
+                setColorFilter(activity.getColor(R.color.widget_icon_on))
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(activity, 15).toFloat()
+                    setColor(activity.getColor(accent))
+                }
+                val inset = dp(activity, 11)
+                setPadding(inset, inset, inset, inset)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+            addView(iconView, LinearLayout.LayoutParams(dp(activity, 52), dp(activity, 52)).apply {
+                marginEnd = dp(activity, 14)
+            })
+            val labels = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(label(activity, activity.getString(title), 20f, true).apply {
+                    setPadding(0, 0, 0, dp(activity, 4))
+                })
+                addView(label(activity, activity.getString(description), 14f).apply {
+                    setPadding(0, 0, 0, 0)
+                })
+            }
+            addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(ImageView(activity).apply {
+                setImageResource(R.drawable.ic_city_arrow)
+                setColorFilter(activity.getColor(R.color.widget_text_secondary))
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(dp(activity, 24), dp(activity, 24)).apply {
+                marginStart = dp(activity, 8)
+            })
+            val selectable = TypedValue()
+            if (activity.theme.resolveAttribute(android.R.attr.selectableItemBackground, selectable, true))
+                foreground = activity.getDrawable(selectable.resourceId)
             isFocusable = true
+            contentDescription = activity.getString(title) + ". " + activity.getString(description)
             setOnClickListener { action() }
         }
 }
