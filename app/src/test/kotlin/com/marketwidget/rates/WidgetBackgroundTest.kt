@@ -19,7 +19,8 @@ class WidgetBackgroundTest {
         val layouts = listOf(
             R.layout.widget_clock, R.layout.widget_clock_tall, R.layout.widget_clock_preview,
             R.layout.widget_weather, R.layout.widget_weather_tall, R.layout.widget_weather_preview,
-            R.layout.widget_rates, R.layout.widget_rates_preview
+            R.layout.widget_rates, R.layout.widget_rates_preview,
+            R.layout.widget_pulse, R.layout.widget_pulse_bundled, R.layout.widget_pulse_preview
         )
         val expected = context.resources.getDimension(android.R.dimen.system_app_widget_background_radius)
         for (layout in layouts) {
