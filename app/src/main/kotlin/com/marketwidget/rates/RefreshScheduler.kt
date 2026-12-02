@@ -1,0 +1,46 @@
+package com.marketwidget.rates
+
+import android.content.Context
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.Data
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
+
+internal object RefreshScheduler {
+    private const val PERIODIC = "market-rates-periodic-refresh"
+    private const val LEGACY_MANUAL = "market-rates-manual-refresh"
+    private const val MANUAL = "market-rates-manual-refresh-v2"
+
+    fun schedulePeriodic(context: Context) {
+        val request = PeriodicWorkRequestBuilder<RatesRefreshWorker>(15, TimeUnit.MINUTES)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .build()
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.KEEP, request)
+    }
+
+    fun refreshNow(context: Context) {
+        val request = OneTimeWorkRequestBuilder<RatesRefreshWorker>()
+            .setInputData(Data.Builder().putBoolean(RatesRefreshWorker.INPUT_FORCE_CHARTS, true).build())
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS).build()
+        val manager = WorkManager.getInstance(context)
+        manager.cancelUniqueWork(LEGACY_MANUAL)
+        manager.enqueueUniqueWork(MANUAL, ExistingWorkPolicy.KEEP, request)
+    }
+
+    fun manualRefresh(context: Context) {
+        RatesStore.setStatus(context, "Обновляем котировки…")
+        WidgetRenderer.updateAll(context)
+        refreshNow(context)
+    }
+
+    fun cancelPeriodic(context: Context) {
+        val manager = WorkManager.getInstance(context)
+        listOf(PERIODIC, MANUAL, LEGACY_MANUAL).forEach { manager.cancelUniqueWork(it) }
+    }
+}
