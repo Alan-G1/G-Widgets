@@ -38,7 +38,7 @@ class RatesSettingsActivity : Activity() {
         val prefs = RatesStore.prefs(this)
         val controls = RateInstrument.entries.associateWith { instrument ->
             requireViewById<CompoundButton>(instrument.switchId).apply {
-                isChecked = prefs.getBoolean(instrument.showKey, true)
+                isChecked = prefs.getBoolean(instrument.showKey, instrument.defaultVisible)
             }
         }
         val count = requireViewById<TextView>(R.id.selection_count)

@@ -16,8 +16,11 @@ internal enum class RateInstrument(
     GRAM("gram_usdt", R.id.show_gram, R.id.row_gram, R.id.gram_value, R.id.gram_chart, R.id.divider_4, precision = 8),
     MNT("mnt_usdt", R.id.show_mnt, R.id.row_mnt, R.id.mnt_value, R.id.mnt_chart, R.id.divider_5, precision = 8),
     BTC("btc_usdt", R.id.show_btc, R.id.row_btc, R.id.btc_value, R.id.btc_chart, R.id.divider_6),
-    ETH("eth_usdt", R.id.show_eth, R.id.row_eth, R.id.eth_value, R.id.eth_chart);
+    ETH("eth_usdt", R.id.show_eth, R.id.row_eth, R.id.eth_value, R.id.eth_chart, R.id.divider_7),
+    BNB("bnb_usdt", R.id.show_bnb, R.id.row_bnb, R.id.bnb_value, R.id.bnb_chart, R.id.divider_8),
+    SOL("sol_usdt", R.id.show_sol, R.id.row_sol, R.id.sol_value, R.id.sol_chart);
 
     val showKey = "show_" + quoteKey.substringBefore('_')
+    val defaultVisible get() = this != BNB && this != SOL
     val spotSymbol get() = name + "USDT"
 }

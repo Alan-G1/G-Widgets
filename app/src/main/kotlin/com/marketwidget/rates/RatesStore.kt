@@ -39,7 +39,7 @@ internal object RatesStore {
             QuoteStatus.UPDATED -> context.getString(R.string.rates_updated, time)
             QuoteStatus.PARTIAL -> {
                 val count = prefs.getInt(COUNT, old.substringBefore('/').substringAfterLast(' ').toIntOrNull() ?: 0)
-                context.getString(R.string.rates_partial, count, time)
+                context.getString(R.string.rates_partial, count, time, RateInstrument.entries.size)
             }
             QuoteStatus.FAILED -> {
                 val details = prefs.getString(DETAILS, null) ?: old.substringAfter(" · ", "")

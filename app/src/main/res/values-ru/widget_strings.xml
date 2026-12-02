@@ -19,7 +19,7 @@
     <string name="rates_sample_data">Пример данных</string>
     <string name="rates_offline">Нет подключения к сети</string>
     <string name="rates_updated">Обновлено %1$s</string>
-    <string name="rates_partial">Частично %1$d/7 · %2$s</string>
+    <string name="rates_partial">Частично %1$d/%3$d · %2$s</string>
     <string name="rates_failed">Нет связи · %1$s</string>
     <string name="rates_failure_unknown">неизвестно</string>
     <string name="rates_failure_timeout">тайм-аут</string>
@@ -62,4 +62,10 @@
     <string name="preview_value_mnt">1,2345</string>
     <string name="preview_value_btc">92 540,00</string>
     <string name="preview_value_eth">3 245,80</string>
+    <string name="rates_show_bnb">Показывать BNB / USDT</string>
+    <string name="rates_chart_bnb">Динамика BNB / USDT</string>
+    <string name="rates_show_sol">Показывать SOL / USDT</string>
+    <string name="rates_chart_sol">Динамика SOL / USDT</string>
+    <string name="preview_value_bnb">650,00</string>
+    <string name="preview_value_sol">145,00</string>
 </resources>

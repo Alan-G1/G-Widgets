@@ -417,7 +417,7 @@
                 android:background="@drawable/bg_instrument_icon_circle"
                 android:clipToOutline="true"
                 android:contentDescription="ETH / USDT"
-                android:src="@drawable/logo_eth_supplied" />
+                android:src="@drawable/logo_eth_bw_circle" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -448,6 +448,114 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:contentDescription="@string/rates_show_eth"
+                android:showText="false"
+                android:thumbTint="@color/widget_switch_thumb"
+                android:trackTint="@color/widget_switch_track" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_instrument_card"
+            android:gravity="center_vertical"
+            android:minHeight="82dp"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="12dp">
+
+            <ImageView
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:scaleType="fitCenter"
+                android:background="@drawable/bg_instrument_icon_circle"
+                android:clipToOutline="true"
+                android:contentDescription="BNB / USDT"
+                android:src="@drawable/logo_bnb_circle" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView android:fontFamily="@font/google_sans"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="BNB / USDT"
+                    android:textColor="@color/widget_text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView android:fontFamily="@font/google_sans"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="BNB · Bybit Spot"
+                    android:textColor="@color/widget_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <Switch android:fontFamily="@font/google_sans"
+                android:id="@+id/show_bnb"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/rates_show_bnb"
+                android:showText="false"
+                android:thumbTint="@color/widget_switch_thumb"
+                android:trackTint="@color/widget_switch_track" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_instrument_card"
+            android:gravity="center_vertical"
+            android:minHeight="82dp"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="12dp">
+
+            <ImageView
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:scaleType="fitCenter"
+                android:background="@drawable/bg_instrument_icon_circle"
+                android:clipToOutline="true"
+                android:contentDescription="SOL / USDT"
+                android:src="@drawable/logo_sol_circle" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView android:fontFamily="@font/google_sans"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="SOL / USDT"
+                    android:textColor="@color/widget_text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView android:fontFamily="@font/google_sans"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Solana · Bybit Spot"
+                    android:textColor="@color/widget_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <Switch android:fontFamily="@font/google_sans"
+                android:id="@+id/show_sol"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/rates_show_sol"
                 android:showText="false"
                 android:thumbTint="@color/widget_switch_thumb"
                 android:trackTint="@color/widget_switch_track" />

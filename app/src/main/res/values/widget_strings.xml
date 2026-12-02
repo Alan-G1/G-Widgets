@@ -19,7 +19,7 @@
     <string name="rates_sample_data">Sample data</string>
     <string name="rates_offline">No network connection</string>
     <string name="rates_updated">Updated %1$s</string>
-    <string name="rates_partial">Updated %1$d of 7 · %2$s</string>
+    <string name="rates_partial">Updated %1$d of %3$d · %2$s</string>
     <string name="rates_failed">Could not fetch prices · %1$s</string>
     <string name="rates_failure_unknown">unknown</string>
     <string name="rates_failure_timeout">timeout</string>
@@ -63,4 +63,10 @@
     <string name="preview_value_btc">92,540.00</string>
     <string name="preview_value_eth">3,245.80</string>
     <string name="pulse_widget_name" translatable="false">Pulse</string>
+    <string name="rates_show_bnb">Show BNB / USDT</string>
+    <string name="rates_chart_bnb">BNB / USDT price chart</string>
+    <string name="rates_show_sol">Show SOL / USDT</string>
+    <string name="rates_chart_sol">SOL / USDT price chart</string>
+    <string name="preview_value_bnb">650.00</string>
+    <string name="preview_value_sol">145.00</string>
 </resources>
