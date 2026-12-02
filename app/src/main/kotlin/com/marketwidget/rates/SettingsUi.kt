@@ -55,6 +55,59 @@ internal object SettingsUi {
             setOnClickListener { action() }
         }
 
+    /** Compact settings row, with the current value below its title. */
+    fun preference(activity: Activity, root: LinearLayout, title: Int, value: String,
+                   action: (() -> Unit)? = null): TextView {
+        val row = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(activity, 76)
+            setPaddingRelative(0, dp(activity, 12), 0, dp(activity, 12))
+        }
+        val labels = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+        labels.addView(label(activity, activity.getString(title), 17f, true).apply {
+            setPadding(0, 0, 0, dp(activity, 4))
+        })
+        val summary = label(activity, value, 15f).apply { setPadding(0, 0, 0, 0) }
+        labels.addView(summary)
+        row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
+        if (action != null) {
+            row.addView(ImageView(activity).apply {
+                setImageResource(R.drawable.ic_city_arrow)
+                setColorFilter(activity.getColor(R.color.widget_text_secondary))
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(dp(activity, 24), dp(activity, 24)).apply {
+                marginStart = dp(activity, 12)
+            })
+            val selectable = TypedValue()
+            if (activity.theme.resolveAttribute(android.R.attr.selectableItemBackground, selectable, true))
+                row.foreground = activity.getDrawable(selectable.resourceId)
+            row.isFocusable = true
+            row.setOnClickListener { action() }
+        }
+        root.addView(row, LinearLayout.LayoutParams(-1, -2))
+        return summary
+    }
+
+    fun back(activity: Activity): View = android.widget.ImageButton(activity).apply {
+        setImageResource(R.drawable.ic_settings_back)
+        setColorFilter(activity.getColor(R.color.widget_text_primary))
+        contentDescription = activity.getString(R.string.weather_back)
+        val selectable = TypedValue()
+        if (activity.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, selectable, true))
+            background = activity.getDrawable(selectable.resourceId)
+        layoutParams = LinearLayout.LayoutParams(dp(activity, 48), dp(activity, 48))
+        setOnClickListener { activity.finish() }
+    }
+
+    fun divider(activity: Activity, root: LinearLayout) {
+        root.addView(View(activity).apply { setBackgroundColor(activity.getColor(R.color.widget_divider)) },
+            LinearLayout.LayoutParams(-1, dp(activity, 1)).apply {
+                topMargin = dp(activity, 8)
+                bottomMargin = dp(activity, 8)
+            })
+    }
+
     fun category(activity: Activity, title: Int, description: Int, icon: Int, accent: Int, action: () -> Unit): View =
         LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL

@@ -50,8 +50,10 @@ class WeatherConfigActivity : Activity() {
         val loading = findViewById<View>(R.id.weather_loading)
         val resultsTitle = findViewById<View>(R.id.weather_results_title)
         val results = findViewById<LinearLayout>(R.id.weather_results)
-        sourcePicker = WeatherSourcePicker(this, findViewById(R.id.weather_source_picker),
-            WeatherSourceSettings.override(this, widgetId), true)
+        val initialModel = if (state?.containsKey("draft_model") == true)
+            state.getString("draft_model")?.let(WeatherSource::fromKey)
+            else WeatherSourceSettings.override(this, widgetId)
+        sourcePicker = WeatherSourcePicker(this, findViewById(R.id.weather_source_picker), initialModel, true)
         val save = findViewById<Button>(R.id.weather_save_source)
         WeatherWidgets.city(this, widgetId)?.let { city ->
             save.visibility = View.VISIBLE
@@ -117,6 +119,11 @@ class WeatherConfigActivity : Activity() {
         WeatherWidgets.refresh(this, replace = true)
         setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
         finish()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        if (::sourcePicker.isInitialized) outState.putString("draft_model", sourcePicker.selected()?.apiModel)
+        super.onSaveInstanceState(outState)
     }
 
     override fun onDestroy() { executor.shutdownNow(); super.onDestroy() }

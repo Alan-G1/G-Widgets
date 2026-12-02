@@ -19,6 +19,18 @@ internal object WeatherSourceSettings {
     private fun prefs(context: Context) =
         context.getSharedPreferences("g_weather_settings", Context.MODE_PRIVATE)
 
+    fun temperature(context: Context): WeatherTemperature =
+        WeatherTemperature.fromKey(prefs(context).getString("temperature_unit", null))
+
+    fun saveTemperature(context: Context, unit: WeatherTemperature) {
+        synchronized(WeatherWidgets.lock) {
+            if (unit == temperature(context)) return
+            prefs(context).edit().putString("temperature_unit", unit.key).apply()
+        }
+        // Display preference only; never enqueue network work or invalidate cache.
+        WeatherWidgets.ids(context).forEach { WeatherWidgets.render(context, it) }
+    }
+
     fun default(context: Context): WeatherSource =
         WeatherSource.fromKey(prefs(context).getString("default_model", null))
 
