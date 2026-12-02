@@ -2,9 +2,19 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:gravity="center" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="6dp" android:paddingBottom="6dp"
-    android:background="@color/widget_bg">
-    <TextView android:id="@+id/clock_time" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
-        android:text="10:08" android:textSize="38sp" android:textColor="@color/widget_text_primary" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" />
-    <TextView android:id="@+id/clock_date" android:fontFamily="sans-serif-medium" android:layout_marginTop="1dp" android:includeFontPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
-        android:maxLines="1" android:ellipsize="end" android:text="Вс, 29 нояб." android:textSize="12sp" android:textColor="@color/widget_text_secondary"  />
+    android:background="@drawable/widget_background">
+    <FrameLayout android:id="@+id/clock_time_box" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500" android:id="@+id/clock_time" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
+        android:text="10:08" android:textSize="38sp" android:textColor="@android:color/transparent" android:includeFontPadding="false" />
+        <ImageView android:id="@+id/clock_time_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_clock_time"
+            android:tint="@color/widget_text_primary" android:scaleType="centerInside" />
+    </FrameLayout>
+    <FrameLayout android:id="@+id/clock_date_box" android:layout_marginTop="1dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500" android:id="@+id/clock_date" android:includeFontPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
+        android:maxLines="1" android:ellipsize="end" android:text="@string/clock_preview_date" android:textSize="12sp" android:textColor="@android:color/transparent"  />
+        <ImageView android:id="@+id/clock_date_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_clock_date"
+            android:tint="@color/widget_text_secondary" android:scaleType="centerInside" />
+    </FrameLayout>
 </LinearLayout>

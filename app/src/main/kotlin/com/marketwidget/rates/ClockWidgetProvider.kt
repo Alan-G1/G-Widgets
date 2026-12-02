@@ -8,10 +8,16 @@ import android.util.SizeF
 import android.util.TypedValue
 import android.widget.RemoteViews
 
-/** Live TextClocks are hosted by the launcher; resizing never needs a timer or background work. */
+/** Adaptive clock with separate time and calendar actions. */
 class ClockWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { id -> render(context, manager, id, manager.getAppWidgetOptions(id)) }
+        DiscUpdates.schedule(context)
+    }
+
+    override fun onDisabled(context: Context) {
+        DiscUpdates.schedule(context)
+        super.onDisabled(context)
     }
 
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, newOptions: Bundle?) {
@@ -19,7 +25,27 @@ class ClockWidgetProvider : AppWidgetProvider() {
         render(context, manager, id, newOptions ?: manager.getAppWidgetOptions(id))
     }
 
-    private fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
+    override fun onDeleted(context: Context, ids: IntArray) {
+        AnalogClockViews.delete(context, ids)
+        DiscUpdates.schedule(context)
+        super.onDeleted(context, ids)
+    }
+
+    override fun onRestored(context: Context, oldIds: IntArray, newIds: IntArray) {
+        val discs = oldIds.map { AnalogClockViews.face(context, it) == AnalogFace.DISCS }
+        AnalogClockViews.delete(context, oldIds)
+        newIds.zip(discs).forEach { (id, selected) ->
+            if (selected) AnalogClockViews.save(context, id, AnalogFace.DISCS)
+            else AnalogClockViews.delete(context, intArrayOf(id))
+        }
+        super.onRestored(context, oldIds, newIds)
+    }
+
+    internal fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
+        if (AnalogClockViews.face(context, id) == AnalogFace.DISCS) {
+            AnalogClockViews.render(context, manager, id, options)
+            return
+        }
         val views = AdaptiveWidgetViews.build(options, SizeF(140f, 100f)) { size ->
             val metrics = WidgetSizing.clock(size.width, size.height, context.resources.configuration.fontScale)
             RemoteViews(context.packageName, if (metrics.tall) R.layout.widget_clock_tall else R.layout.widget_clock).apply {
@@ -33,9 +59,16 @@ class ClockWidgetProvider : AppWidgetProvider() {
                     setTextViewTextSize(R.id.clock_time, TypedValue.COMPLEX_UNIT_SP, metrics.timeSp)
                     setOnClickPendingIntent(R.id.clock_time, WidgetActionActivity.pending(context, id, WidgetActionActivity.CLOCK))
                 }
+                // TextClock formats names using the launcher locale. For a language without
+                // translations use a numeric date when the launcher supplies the time text.
+                if (context.resources.configuration.locales[0].language !in setOf("ru", "en") &&
+                    !WidgetTypography.needsClockUpdates(context)) {
+                    setCharSequence(R.id.clock_date, "setFormat12Hour", "MM/dd")
+                    setCharSequence(R.id.clock_date, "setFormat24Hour", "MM/dd")
+                }
                 setTextViewTextSize(R.id.clock_date, TypedValue.COMPLEX_UNIT_SP, metrics.dateSp)
                 setOnClickPendingIntent(R.id.clock_date, WidgetActionActivity.pending(context, id, WidgetActionActivity.CALENDAR))
-            }
+            }.let { WidgetTypography.apply(context, it, (size.width - 20f).coerceAtLeast(24f)) }
         }
         manager.updateAppWidget(id, views)
     }

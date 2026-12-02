@@ -69,7 +69,7 @@ class WidgetActionActivity : Activity() {
             return open(Intent(this, WeatherConfigActivity::class.java)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id))
         }
-        val query = listOfNotNull("погода", city?.label).joinToString(" ")
+        val query = listOfNotNull(getString(R.string.weather_query), city?.label).joinToString(" ")
         val url = Uri.parse("https://www.google.com/search").buildUpon()
             .appendQueryParameter("q", query).build()
         return open(Intent(Intent.ACTION_VIEW, url))

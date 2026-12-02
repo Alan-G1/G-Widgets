@@ -72,7 +72,7 @@ class WeatherConfigActivity : Activity() {
             resultsTitle.visibility = View.GONE
             status.setText(R.string.weather_search_loading)
             executor.execute {
-                val cities = try { WeatherApi.search(name) } catch (_: Exception) { null }
+                val cities = try { WeatherApi.search(name, getString(R.string.app_content_language)) } catch (_: Exception) { null }
                 runOnUiThread {
                     if (isFinishing || isDestroyed) return@runOnUiThread
                     search.isEnabled = true

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <FrameLayout android:id="@+id/analog_face"
+        android:layout_width="120dp" android:layout_height="120dp"
+        android:layout_gravity="center" android:layoutDirection="ltr"
+        android:background="@drawable/analog_dial_square_numbers">
+        <FrameLayout android:id="@+id/analog_number_12_box" android:layout_width="48dp" android:layout_height="34dp" android:layout_gravity="top|center_horizontal" android:layout_marginTop="2dp">
+            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500" android:id="@+id/analog_number_12"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:gravity="center" android:includeFontPadding="false" android:textSize="31dp"
+            android:text="12" android:textColor="@color/widget_text_primary"
+            android:maxLines="1" android:importantForAccessibility="no" />
+            <ImageView android:id="@+id/analog_number_12_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:importantForAccessibility="no" android:visibility="gone"
+                android:tint="@color/widget_text_primary" android:scaleType="fitXY" />
+        </FrameLayout>
+        <FrameLayout android:id="@+id/analog_number_3_box" android:layout_width="34dp" android:layout_height="34dp" android:layout_gravity="end|center_vertical" android:layout_marginEnd="2dp">
+            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500" android:id="@+id/analog_number_3"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:gravity="center" android:includeFontPadding="false" android:textSize="31dp"
+            android:text="3" android:textColor="@color/widget_text_primary"
+            android:maxLines="1" android:importantForAccessibility="no" />
+            <ImageView android:id="@+id/analog_number_3_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:importantForAccessibility="no" android:visibility="gone"
+                android:tint="@color/widget_text_primary" android:scaleType="fitXY" />
+        </FrameLayout>
+        <FrameLayout android:id="@+id/analog_number_6_box" android:layout_width="48dp" android:layout_height="34dp" android:layout_gravity="bottom|center_horizontal" android:layout_marginBottom="2dp">
+            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500" android:id="@+id/analog_number_6"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:gravity="center" android:includeFontPadding="false" android:textSize="31dp"
+            android:text="6" android:textColor="@color/widget_text_primary"
+            android:maxLines="1" android:importantForAccessibility="no" />
+            <ImageView android:id="@+id/analog_number_6_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:importantForAccessibility="no" android:visibility="gone"
+                android:tint="@color/widget_text_primary" android:scaleType="fitXY" />
+        </FrameLayout>
+        <FrameLayout android:id="@+id/analog_number_9_box" android:layout_width="34dp" android:layout_height="34dp" android:layout_gravity="start|center_vertical" android:layout_marginStart="2dp">
+            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500" android:id="@+id/analog_number_9"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:gravity="center" android:includeFontPadding="false" android:textSize="31dp"
+            android:text="9" android:textColor="@color/widget_text_primary"
+            android:maxLines="1" android:importantForAccessibility="no" />
+            <ImageView android:id="@+id/analog_number_9_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:importantForAccessibility="no" android:visibility="gone"
+                android:tint="@color/widget_text_primary" android:scaleType="fitXY" />
+        </FrameLayout>
+        <AnalogClock android:id="@+id/analog_clock"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:dial="@drawable/analog_dial_clear"
+            android:hand_hour="@drawable/analog_hand_hour"
+            android:hand_minute="@drawable/analog_hand_minute"
+            android:hand_second="@drawable/analog_hand_second" />
+    </FrameLayout>
+</FrameLayout>

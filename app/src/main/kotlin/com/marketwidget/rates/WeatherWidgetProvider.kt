@@ -73,20 +73,22 @@ internal object WeatherWidgets {
             views.setViewLayoutWidth(R.id.weather_icon, metrics.iconDp, TypedValue.COMPLEX_UNIT_DIP)
             views.setViewLayoutHeight(R.id.weather_icon, metrics.iconDp, TypedValue.COMPLEX_UNIT_DIP)
             views.setTextViewText(R.id.weather_temp, displayed)
-        views.setImageViewResource(R.id.weather_icon, icon)
-        views.setContentDescription(R.id.weather_icon, WeatherApi.weatherDescription(code))
-        views.setContentDescription(R.id.weather_reading, WeatherApi.weatherDescription(code) + ", " +
-            temperature + (if (stale) ", устаревшие данные" else "") + ". " + context.getString(R.string.widget_action_weather))
-        val configure = Intent(context, WeatherConfigActivity::class.java)
-            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        views.setOnClickPendingIntent(R.id.weather_city, PendingIntent.getActivity(context, id, configure,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
-        val openWeather = WidgetActionActivity.pending(context, id, WidgetActionActivity.WEATHER)
-        views.setOnClickPendingIntent(R.id.weather_reading, openWeather)
-        views.setOnClickPendingIntent(R.id.weather_icon, openWeather)
-        views.setOnClickPendingIntent(R.id.weather_temp, openWeather)
-            views
+            views.setImageViewResource(R.id.weather_icon, icon)
+            val condition = context.getString(WeatherApi.weatherDescription(code))
+            val reading = if (stale) context.getString(R.string.widget_stale_reading, temperature) else temperature
+            views.setContentDescription(R.id.weather_icon, condition)
+            views.setContentDescription(R.id.weather_reading, context.getString(R.string.weather_reading_description,
+                condition, reading, context.getString(R.string.widget_action_weather)))
+            val configure = Intent(context, WeatherConfigActivity::class.java)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            views.setOnClickPendingIntent(R.id.weather_city, PendingIntent.getActivity(context, id, configure,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+            val openWeather = WidgetActionActivity.pending(context, id, WidgetActionActivity.WEATHER)
+            views.setOnClickPendingIntent(R.id.weather_reading, openWeather)
+            views.setOnClickPendingIntent(R.id.weather_icon, openWeather)
+            views.setOnClickPendingIntent(R.id.weather_temp, openWeather)
+            WidgetTypography.apply(context, views, (size.width - 24f).coerceAtLeast(24f))
         }
         manager.updateAppWidget(id, views)
     }
