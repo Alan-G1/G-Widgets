@@ -23,8 +23,8 @@ android {
         applicationId = "com.marketwidget.rates"
         minSdk = 31
         targetSdk = 35
-        versionCode = 42
-        versionName = "2.2.0-alpha01"
+        versionCode = 43
+        versionName = "2.2.0-alpha02"
     }
 
     signingConfigs {
@@ -47,6 +47,13 @@ android {
     }
 
     testOptions.unitTests.isIncludeAndroidResources = true
+    // Resolve Robolectric's runtime Android SDK from the canonical Maven Central endpoint.
+    testOptions.unitTests.all {
+        it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+        it.testLogging {
+            exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        }
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

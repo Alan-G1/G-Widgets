@@ -1,4 +1,4 @@
-# G•Weather — providers (2.2.0 alpha01)
+# G•Weather — providers (2.2.0 alpha02)
 
 Open-Meteo remains the default; choose Best Match, ECMWF IFS, ECMWF AIFS, DWD ICON or NOAA GFS. The app default is inherited unless a widget overrides it. Old widget preferences are retained; changing location or effective model invalidates the displayed snapshot and revision. Requests for the same coordinates and model are shared within a worker run. Geocoding is unchanged.
 
@@ -19,3 +19,7 @@ The offline Locationforecast 2.0 parser is implemented and unit-tested with fixt
 - Install the signed alpha over 2.1.0; no package ID or signature changes.
 - Test default and per-widget models, existing widgets, city changes, offline states and resizing.
 - Check dark/light themes and EN/RU locales. Validate API responses in Russia/CIS separately.
+
+## CI fixes
+- Use `FrameLayout.LayoutParams` for the direct child of ScrollView ([Android Developers](https://developer.android.com/reference/android/widget/ScrollView)).
+- Set the Robolectric runtime repository to Maven Central's canonical endpoint and enable full test exception output ([Robolectric configuration](https://robolectric.org/configuring/)). No tests are skipped.
