@@ -5,7 +5,7 @@ import org.junit.Test
 
 class AnalogClockTest {
     @Test fun stableFaceKeysAndFallback() {
-        assertEquals(6, AnalogFace.entries.map { it.key }.distinct().size)
+        assertEquals(7, AnalogFace.entries.map { it.key }.distinct().size)
         AnalogFace.entries.forEach { assertEquals(it, AnalogFace.fromKey(it.key)) }
         assertEquals(AnalogFace.NUMBERS, AnalogFace.fromKey(null))
         assertEquals(AnalogFace.NUMBERS, AnalogFace.fromKey("unknown"))

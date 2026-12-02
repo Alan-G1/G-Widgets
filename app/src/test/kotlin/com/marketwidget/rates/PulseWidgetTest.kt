@@ -38,7 +38,6 @@ class PulseWidgetTest {
         assertNotNull(face.background)
         assertEquals(width, face.width)
         assertEquals(height, face.height)
-        assertTrue(face.width > face.height)
         assertTrue(abs(face.left * 2 + width - root.width) <= 1)
         assertTrue(abs(face.top * 2 + height - root.height) <= 1)
     }
@@ -101,8 +100,8 @@ class PulseWidgetTest {
     }
 
     @Test fun previewUsesNaturalBundledFontAndThreeCompletePairs() {
-        val root = inflate(PulseViews.preview(context), 120, 66)
-        checkRectangle(root, 120, 66)
+        val root = inflate(PulseViews.preview(context, 120f, 80f), 120, 80)
+        checkRectangle(root, 120, 80)
         natural(root)
         for (part in PulseViews.Part.entries) {
             assertEquals(part.sample, root.findViewById<TextView>(part.id).text.toString())
@@ -113,7 +112,24 @@ class PulseWidgetTest {
         assertEquals(ImageView.ScaleType.FIT_CENTER, ink.scaleType)
     }
 
+    @Test fun largerBackgroundDoesNotIncreaseFontSizesOrChangeContentWidth() {
+        val font = Typeface.create(context.resources.getFont(R.font.google_sans), 700, false)
+        for (width in listOf(100f, 120f, 172f, 232f)) {
+            val compact = PulseViews.geometry(context, PulseViews.face(width, width * .55f), font)
+            val full = PulseViews.geometry(context, PulseViews.face(width, width * .8f), font)
+            assertTrue(full.height > compact.height)
+            val offset = (full.height - compact.height) / 2
+            assertEquals(compact.inkTop + offset, full.inkTop)
+            assertEquals(compact.inkBottom + offset, full.inkBottom)
+            for (part in PulseViews.Part.entries) {
+                val a = compact.fields.getValue(part)
+                val b = full.fields.getValue(part)
+                assertEquals(a.copy(y = a.y + offset), b)
+            }
+        }
+    }
+
     @Test fun badSizesFallBackToRectangle() {
-        assertEquals(PulseViews.Face(120f, 66f), PulseViews.face(Float.NaN, 0f))
+        assertEquals(PulseViews.Face(140f, 100f), PulseViews.face(Float.NaN, 0f))
     }
 }

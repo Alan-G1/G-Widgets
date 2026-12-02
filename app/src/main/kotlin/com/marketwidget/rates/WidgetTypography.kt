@@ -36,7 +36,7 @@ internal object WidgetTypography {
     fun liveIds(context: Context, manager: AppWidgetManager): IntArray {
         val digital = manager.getAppWidgetIds(ComponentName(context, ClockWidgetProvider::class.java))
         val analog = manager.getAppWidgetIds(ComponentName(context, AnalogClockWidgetProvider::class.java))
-        return digital.filter { AnalogClockViews.face(context, it) != AnalogFace.DISCS }.toIntArray() + analog.filter {
+        return digital.filter { AnalogClockViews.face(context, it) !in setOf(AnalogFace.DISCS, AnalogFace.PULSE) }.toIntArray() + analog.filter {
             AnalogClockViews.face(context, it) in listOf(AnalogFace.ORBITS, AnalogFace.DATE, AnalogFace.TICKS)
         }.toIntArray()
     }

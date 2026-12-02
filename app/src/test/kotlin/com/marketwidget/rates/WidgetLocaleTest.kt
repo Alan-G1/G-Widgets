@@ -88,9 +88,11 @@ class WidgetLocaleTest {
     }
 
     @Test fun discsAreOfferedOnlyByDigitalPickerWithoutInvalidatingLegacyKeys() {
-        assertEquals(listOf(null, AnalogFace.DISCS), AnalogFace.pickerChoices(true))
+        assertEquals(listOf(null, AnalogFace.DISCS, AnalogFace.PULSE), AnalogFace.pickerChoices(true))
         assertEquals(5, AnalogFace.pickerChoices(false).size)
         assertFalse(AnalogFace.pickerChoices(false).contains(AnalogFace.DISCS))
+        assertFalse(AnalogFace.pickerChoices(false).contains(AnalogFace.PULSE))
+        assertEquals(AnalogFace.PULSE, AnalogFace.fromKey("pulse"))
         assertEquals(AnalogFace.DISCS, AnalogFace.fromKey("digit_discs"))
         val context = context("en-US")
         val id = 9876
@@ -98,12 +100,15 @@ class WidgetLocaleTest {
         assertEquals(AnalogFace.DISCS, AnalogClockViews.face(context, id))
         AnalogClockViews.delete(context, intArrayOf(id))
         assertEquals(AnalogFace.NUMBERS, AnalogClockViews.face(context, id))
+        AnalogClockViews.save(context, id, AnalogFace.PULSE)
+        assertEquals(AnalogFace.PULSE, AnalogClockViews.face(context, id))
+        AnalogClockViews.delete(context, intArrayOf(id))
     }
 
     @Test fun clockFacesAndPickerPreviewsInflateWithBundledResources() {
         val context = context("ru-RU")
         assertNotNull(context.resources.getFont(R.font.google_sans))
-        for (face in AnalogFace.entries) {
+        for (face in AnalogFace.entries.filter { it != AnalogFace.PULSE }) {
             val root = AnalogClockViews.views(context, face, 120f).apply(context, FrameLayout(context))
             assertNotNull(root.findViewById<View>(R.id.analog_face))
         }

@@ -1,16 +1,11 @@
 package com.marketwidget.rates
 
-import android.appwidget.AppWidgetManager
-import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
-import android.os.Bundle
-import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
 import android.widget.FrameLayout
@@ -20,25 +15,6 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /** Native launcher time updates, including seconds. No app-side recurring work. */
-class PulseWidgetProvider : AppWidgetProvider() {
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        ids.forEach { render(context, manager, it, manager.getAppWidgetOptions(it)) }
-    }
-
-    override fun onAppWidgetOptionsChanged(
-        context: Context, manager: AppWidgetManager, id: Int, newOptions: Bundle?
-    ) {
-        super.onAppWidgetOptionsChanged(context, manager, id, newOptions)
-        render(context, manager, id, newOptions ?: manager.getAppWidgetOptions(id))
-    }
-
-    private fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
-        manager.updateAppWidget(id, AdaptiveWidgetViews.build(options, SizeF(120f, 66f)) { size ->
-            PulseViews.live(context, size.width, size.height, id)
-        })
-    }
-}
-
 internal object PulseViews {
     const val WEIGHT = 700
     enum class Part(val id: Int, val limit: Int, val sample: String) {
@@ -54,9 +30,9 @@ internal object PulseViews {
 
     fun face(width: Float, height: Float): Face {
         if (!width.isFinite() || !height.isFinite() || width < 24f || height < 16f)
-            return Face(120f, 66f)
-        // The horizontal 2x1 face never grows into a square in a tall launcher cell.
-        return Face(width, minOf(height, width * .55f))
+            return Face(140f, 100f)
+        // Match the complete host area, like the classic digital clock.
+        return Face(width, height)
     }
 
     private fun bold(font: Typeface) = Typeface.create(font, WEIGHT, false)
@@ -98,6 +74,18 @@ internal object PulseViews {
     /** The font is never transformed. Solve for a common visible height, then
      * derive both column widths from the natural advances of the widest pairs. */
     internal fun geometry(context: Context, face: Face, font: Typeface): Geometry {
+        // Preserve the exact alpha17 typography at the same width and original
+        // content height. Extra height changes only background and vertical position.
+        val content = Face(face.width, minOf(face.height, face.width * .55f))
+        val old = contentGeometry(context, content, font)
+        val fullHeight = (face.height * context.resources.displayMetrics.density).roundToInt().coerceAtLeast(old.height)
+        val offset = (fullHeight - old.height) / 2
+        return old.copy(height = fullHeight, inkTop = old.inkTop + offset,
+            inkBottom = old.inkBottom + offset, minuteBottom = old.minuteBottom + offset,
+            fields = old.fields.mapValues { (_, field) -> field.copy(y = field.y + offset) })
+    }
+
+    private fun contentGeometry(context: Context, face: Face, font: Typeface): Geometry {
         val density = context.resources.displayMetrics.density
         val w = (face.width * density).roundToInt().coerceAtLeast(24)
         val h = (face.height * density).roundToInt().coerceAtLeast(16)
@@ -198,9 +186,9 @@ internal object PulseViews {
 
     /** Generated picker preview uses the same natural metrics and the bundled font.
      * The static XML is a normal untransformed TextView fallback on older hosts. */
-    fun preview(context: Context): RemoteViews {
+    fun preview(context: Context, width: Float = 140f, height: Float = 100f): RemoteViews {
         val font = bold(context.resources.getFont(R.font.google_sans))
-        val g = geometry(context, face(120f, 66f), font)
+        val g = geometry(context, face(width, height), font)
         val views = applyGeometry(RemoteViews(context.packageName, R.layout.widget_pulse_preview), g)
         val image = Bitmap.createBitmap(g.width, g.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(image)
