@@ -31,7 +31,7 @@ internal object WeatherChoiceDialog {
         root.addView(SettingsUi.label(activity, activity.getString(title), 22f, true).apply {
             setPadding(0, 0, 0, SettingsUi.dp(activity, 12))
         })
-        val scroll = ScrollView(activity)
+        val scroll = ScrollView(activity).apply { isVerticalScrollBarEnabled = false }
         val choices = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
         options.forEachIndexed { index, option ->
             val radio = RadioButton(activity).apply {

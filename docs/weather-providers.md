@@ -1,4 +1,4 @@
-# G•Weather — providers (2.2.0 alpha04)
+# G•Weather — providers (2.2.0 alpha05)
 
 Open-Meteo remains the default; choose Best Match, ECMWF IFS, ECMWF AIFS, DWD ICON or NOAA GFS. The app default is inherited unless a widget overrides it. Old widget preferences are retained; changing location or effective model invalidates the displayed snapshot and revision. Requests for the same coordinates and model are shared within a worker run. Geocoding is unchanged.
 
@@ -29,3 +29,6 @@ Compact horizontal category cards with dynamic palette icon containers, Google S
 
 ## Weather settings (alpha04)
 Compact preference rows and single-choice dialogs use bundled Google Sans and dynamic palette colors. Global model and temperature changes save immediately. Per-widget model selection is staged until city selection or Save settings. Celsius is the default; Fahrenheit is explicitly marked. The worker stores original Celsius precision separately from the legacy rounded cache. Unit changes only re-render widgets, without invalidating the cache or scheduling network work. Legacy cache values can be converted approximately until the next successful fetch. MET Norway remains disabled. [Android dialogs](https://developer.android.com/develop/ui/views/components/dialogs) · [RadioButton](https://developer.android.com/reference/android/widget/RadioButton) · [Widget updates](https://developer.android.com/develop/ui/views/appwidgets/advanced).
+
+## UI corrections (alpha05)
+All home category cards share the maximum natural measured height at the current width and font scale, with narrower horizontal bounds and reduced padding. Weather settings end after the update interval; the existing attribution in city configuration links to the official Open-Meteo license page. Scrollbars are hidden while scrolling remains available. Content is clipped to the inset-safe viewport. [Android LinearLayout](https://developer.android.com/reference/android/widget/LinearLayout) · [Android View](https://developer.android.com/reference/android/view/View) · [Open-Meteo attribution](https://open-meteo.com/en/license).
