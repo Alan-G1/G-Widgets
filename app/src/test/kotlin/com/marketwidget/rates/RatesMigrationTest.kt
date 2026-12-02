@@ -6,10 +6,19 @@ import org.junit.Test
 
 class RatesMigrationTest {
     @Test fun oldPreferenceKeysAndRowOrderArePreserved() {
-        assertEquals(listOf("usd_rub", "eur_rub", "cny_rub", "gram_usdt", "mnt_usdt", "btc_usdt", "eth_usdt"),
+        assertEquals(listOf("usd_rub", "eur_rub", "cny_rub", "gram_usdt", "mnt_usdt", "btc_usdt", "eth_usdt", "bnb_usdt", "sol_usdt"),
             RateInstrument.entries.map { it.quoteKey })
-        assertEquals(listOf("show_usd", "show_eur", "show_cny", "show_gram", "show_mnt", "show_btc", "show_eth"),
+        assertEquals(listOf("show_usd", "show_eur", "show_cny", "show_gram", "show_mnt", "show_btc", "show_eth", "show_bnb", "show_sol"),
             RateInstrument.entries.map { it.showKey })
+    }
+
+    @Test fun newSpotPairsAreOptInAndHaveIndependentKeys() {
+        assertEquals("BNBUSDT", RateInstrument.BNB.spotSymbol)
+        assertEquals("SOLUSDT", RateInstrument.SOL.spotSymbol)
+        assertEquals(listOf(RateInstrument.BNB, RateInstrument.SOL),
+            RateInstrument.entries.filterNot { it.defaultVisible })
+        assertEquals(9, RateInstrument.entries.map { it.quoteKey }.distinct().size)
+        assertEquals(9, RateInstrument.entries.map { it.chartId }.distinct().size)
     }
 
     private fun currency(code: String, value: String, nominal: Int = 1) =

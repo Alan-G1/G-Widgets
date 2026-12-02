@@ -49,7 +49,8 @@ class RatesChartLayoutTest {
             }
         }
         if (layoutId == R.layout.widget_rates) {
-            WidgetTypography.apply(context, views)
+            WidgetRenderer.compactIfNeeded(context, views, visible, listOf(SizeF(250f, heightDp.toFloat())))
+            WidgetTypography.apply(context, views, imageCount = 32)
             WidgetRenderer.fitCharts(context, views, visible, listOf(SizeF(250f, heightDp.toFloat())))
         }
         val root = views.apply(context, FrameLayout(context))
@@ -63,7 +64,7 @@ class RatesChartLayoutTest {
             val chart = root.findViewById<ImageView>(instrument.chartId)
             val column = chart.parent as View
             assertTrue("Chart must stay within the row: ${instrument.name}",
-                column.top + chart.bottom <= row.height - px(3))
+                column.top + chart.bottom <= row.height - column.paddingBottom)
             assertTrue("Chart must have room to draw: ${instrument.name}; row=${row.height}, column=${column.height}, chart=${chart.height}", chart.height > 0)
             if (tall) assertTrue("Chart must be at least 20dp high: ${instrument.name}; row=${row.height}, column=${column.height}, chart=${chart.height}", chart.height >= px(20))
             assertTrue("Chart must not stretch beyond its intended height", chart.height <= px(26))
@@ -76,7 +77,15 @@ class RatesChartLayoutTest {
     }
 
     @Test fun sevenRatesFitWithoutOverlappingDividers() {
-        verifyLayout(R.layout.widget_rates, RateInstrument.entries.toSet(), 320, false)
-        verifyLayout(R.layout.widget_rates_preview, RateInstrument.entries.toSet(), 320, false)
+        val legacy = RateInstrument.entries.filter { it.defaultVisible }.toSet()
+        verifyLayout(R.layout.widget_rates, legacy, 320, false)
+        verifyLayout(R.layout.widget_rates_preview, legacy, 320, false)
+    }
+
+    @Test fun nineRatesFitInCompactAndTallWidgets() {
+        val all = RateInstrument.entries.toSet()
+        verifyLayout(R.layout.widget_rates, all, 320, false)
+        verifyLayout(R.layout.widget_rates, all, 480, false)
+        verifyLayout(R.layout.widget_rates_preview, all, 420, false)
     }
 }

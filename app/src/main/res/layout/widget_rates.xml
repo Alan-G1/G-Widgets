@@ -8,6 +8,7 @@
     android:background="@drawable/widget_background">
 
     <LinearLayout
+        android:id="@+id/rates_header"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:gravity="center_vertical"
@@ -74,6 +75,7 @@
         android:baselineAligned="false"
         android:orientation="horizontal">
         <LinearLayout
+            android:id="@+id/usd_column"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -127,6 +129,7 @@
         android:baselineAligned="false"
         android:orientation="horizontal">
         <LinearLayout
+            android:id="@+id/eur_column"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -180,6 +183,7 @@
         android:baselineAligned="false"
         android:orientation="horizontal">
         <LinearLayout
+            android:id="@+id/cny_column"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -233,6 +237,7 @@
         android:baselineAligned="false"
         android:orientation="horizontal">
         <LinearLayout
+            android:id="@+id/gram_column"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -286,6 +291,7 @@
         android:baselineAligned="false"
         android:orientation="horizontal">
         <LinearLayout
+            android:id="@+id/mnt_column"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -339,6 +345,7 @@
         android:baselineAligned="false"
         android:orientation="horizontal">
         <LinearLayout
+            android:id="@+id/btc_column"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -392,6 +399,7 @@
         android:baselineAligned="false"
         android:orientation="horizontal">
         <LinearLayout
+            android:id="@+id/eth_column"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -431,6 +439,116 @@
             android:textSize="18sp"
             android:gravity="end" />
             <ImageView android:id="@+id/eth_value_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
+                android:tint="@color/widget_text_primary" android:scaleType="fitEnd" />
+        </FrameLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/divider_7" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" android:visibility="gone" />
+    <LinearLayout
+        android:id="@+id/row_bnb"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/bnb_column"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp"
+            android:paddingBottom="3dp"
+            android:orientation="vertical">
+            <FrameLayout android:id="@+id/bnb_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
+                <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+                android:id="@+id/bnb_label"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:text="BNB / USDT"
+                android:textColor="@color/widget_text_primary"
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
+                <ImageView android:id="@+id/bnb_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
+                    android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
+            </FrameLayout>
+            <ImageView
+                android:id="@+id/bnb_chart"
+                android:layout_width="100dp"
+                android:layout_height="1dp"
+                android:contentDescription="@string/rates_chart_bnb"
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
+        </LinearLayout>
+        <FrameLayout android:id="@+id/bnb_value_box" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+            android:id="@+id/bnb_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="—"
+            android:textColor="@color/widget_text_primary"
+            android:textSize="18sp"
+            android:gravity="end" />
+            <ImageView android:id="@+id/bnb_value_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
+                android:tint="@color/widget_text_primary" android:scaleType="fitEnd" />
+        </FrameLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/divider_8" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" android:visibility="gone" />
+    <LinearLayout
+        android:id="@+id/row_sol"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/sol_column"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp"
+            android:paddingBottom="3dp"
+            android:orientation="vertical">
+            <FrameLayout android:id="@+id/sol_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
+                <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+                android:id="@+id/sol_label"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:text="SOL / USDT"
+                android:textColor="@color/widget_text_primary"
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
+                <ImageView android:id="@+id/sol_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
+                    android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
+            </FrameLayout>
+            <ImageView
+                android:id="@+id/sol_chart"
+                android:layout_width="100dp"
+                android:layout_height="1dp"
+                android:contentDescription="@string/rates_chart_sol"
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
+        </LinearLayout>
+        <FrameLayout android:id="@+id/sol_value_box" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+            android:id="@+id/sol_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="—"
+            android:textColor="@color/widget_text_primary"
+            android:textSize="18sp"
+            android:gravity="end" />
+            <ImageView android:id="@+id/sol_value_ink" android:layout_width="match_parent" android:layout_height="match_parent"
                 android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
                 android:tint="@color/widget_text_primary" android:scaleType="fitEnd" />
         </FrameLayout>
