@@ -26,7 +26,7 @@ object WidgetPreviews {
                 try {
                     if (manager.setWidgetPreview(ComponentName(context, provider),
                             AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN,
-                            WidgetTypography.apply(context, RemoteViews(context.packageName, layout), preview = true))) {
+                            RemoteViews(context.packageName, layout))) {
                         prefs.edit().putLong(key, version).putString("$key.language", language).apply()
                     }
                 } catch (_: RuntimeException) {

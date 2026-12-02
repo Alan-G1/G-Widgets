@@ -10,4 +10,5 @@
     <string name="analog_face_orbits">Орбиты</string>
     <string name="analog_face_discs">Диски</string>
     <string name="disc_exact_updates">Включить точное обновление «Дисков»</string>
+    <string name="clock_exact_updates">Включить точные обновления часов для Google Sans</string>
 </resources>
