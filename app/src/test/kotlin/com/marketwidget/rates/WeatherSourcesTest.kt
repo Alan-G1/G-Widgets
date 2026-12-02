@@ -1,9 +1,7 @@
 package com.marketwidget.rates
 
-import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
-import java.time.Instant
 
 class WeatherSourcesTest {
     @Test fun modelKeysAreStable() {
@@ -18,23 +16,12 @@ class WeatherSourcesTest {
         assertEquals("ncep_gfs_seamless", WeatherSource.NOAA_GFS.apiModel)
     }
 
-    @Test fun metSymbolMapping() {
-        assertEquals(0, MetNorwayForecast.code("clearsky_night"))
-        assertEquals(2, MetNorwayForecast.code("partlycloudy_day"))
-        assertEquals(95, MetNorwayForecast.code("heavysnowshowersandthunder_night"))
-        assertEquals(66, MetNorwayForecast.code("sleetshowers_day"))
-        assertEquals(75, MetNorwayForecast.code("snow"))
-        assertEquals(-1, MetNorwayForecast.code("unknown"))
-    }
-
-    @Test fun metForecastUsesOnlyValidCachedHour() {
-        val body = JSONObject("""{"properties":{"timeseries":[
-            {"time":"2026-12-02T10:00:00Z","data":{"instant":{"details":{"air_temperature":-4.3}},"next_1_hours":{"summary":{"symbol_code":"clearsky_night"}}}},
-            {"time":"2026-12-02T11:00:00Z","data":{"instant":{"details":{"air_temperature":-2}},"next_1_hours":{"summary":{"symbol_code":"cloudy"}}}}
-        ]}}""")
-        val snapshot = MetNorwayForecast.parse(body, Instant.parse("2026-12-02T10:30:00Z"))
-        assertEquals(WeatherSnapshot("-4°", 0, false), snapshot)
-        assertNull(MetNorwayForecast.parse(body, Instant.parse("2026-12-02T09:59:00Z")))
-        assertNull(MetNorwayForecast.parse(body, Instant.parse("2026-12-02T12:00:00Z")))
+    @Test fun exactlyFiveOpenMeteoModelsAreAvailable() {
+        assertEquals(listOf("Best Match", "ECMWF IFS", "ECMWF AIFS", "DWD ICON", "NOAA GFS"),
+            WeatherSource.entries.map { it.label })
+        for (model in WeatherSource.entries) {
+            assertTrue(WeatherApi.forecastUrl(WeatherCity("Moscow", 55.75, 37.61), model)
+                .startsWith("https://api.open-meteo.com/v1/forecast?"))
+        }
     }
 }

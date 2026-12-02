@@ -55,9 +55,7 @@ internal object WeatherSourceSettings {
     }
 }
 
-/** Single entry point for weather retrieval. MET Norway remains disabled until its
- * foreground-only/proxy/cache requirements and developer acceptance are resolved.
- */
+/** Single entry point for weather retrieval through Open-Meteo. */
 internal object WeatherRepository {
     fun forecast(city: WeatherCity, source: WeatherSource): WeatherSnapshot =
         WeatherApi.forecast(city, source)
