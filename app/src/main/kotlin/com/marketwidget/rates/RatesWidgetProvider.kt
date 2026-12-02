@@ -9,7 +9,7 @@ class RatesWidgetProvider : AppWidgetProvider() {
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
         RefreshScheduler.schedulePeriodic(context)
-        RatesStore.setStatus(context, "Получаем первые котировки…")
+        RatesStore.setStatus(context, QuoteStatus.LOADING)
         RefreshScheduler.refreshNow(context)
     }
 

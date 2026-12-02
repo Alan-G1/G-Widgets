@@ -13,20 +13,21 @@ object WidgetPreviews {
         val manager = AppWidgetManager.getInstance(context)
         val prefs = context.getSharedPreferences("widget_preview_state", Context.MODE_PRIVATE)
         val version = context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode
+        val language = context.getString(R.string.app_content_language)
         val items = listOf(
             RatesWidgetProvider::class.java to R.layout.widget_rates_preview,
             ClockWidgetProvider::class.java to R.layout.widget_clock_preview,
-            AnalogClockWidgetProvider::class.java to R.layout.widget_analog_ticks,
+            AnalogClockWidgetProvider::class.java to R.layout.widget_analog_preview,
             WeatherWidgetProvider::class.java to R.layout.widget_weather_preview
         )
         items.forEach { (provider, layout) ->
             val key = provider.name
-            if (prefs.getLong(key, -1) != version) {
+            if (prefs.getLong(key, -1) != version || prefs.getString("$key.language", null) != language) {
                 try {
                     if (manager.setWidgetPreview(ComponentName(context, provider),
                             AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN,
-                            RemoteViews(context.packageName, layout))) {
-                        prefs.edit().putLong(key, version).apply()
+                            WidgetTypography.apply(context, RemoteViews(context.packageName, layout), preview = true))) {
+                        prefs.edit().putLong(key, version).putString("$key.language", language).apply()
                     }
                 } catch (_: RuntimeException) {
                     // Android 12+ XML preview remains available when the launcher rejects generated previews.

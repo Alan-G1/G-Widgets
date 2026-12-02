@@ -12,16 +12,25 @@
             android:layout_marginEnd="8dp" android:src="@drawable/weather_cloud"
             android:tint="@color/widget_text_secondary" android:scaleType="fitCenter"
             android:contentDescription="@string/weather_preview_condition" />
-        <TextView android:id="@+id/weather_temp"
+        <FrameLayout android:id="@+id/weather_temp_box" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500" android:id="@+id/weather_temp"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="-4°" android:textSize="36sp" android:fontFamily="sans-serif-medium"
+            android:text="-4°" android:textSize="36sp"
             android:includeFontPadding="false" android:gravity="center"
-            android:textColor="@color/widget_text_primary" android:maxLines="1" />
+            android:textColor="@android:color/transparent" android:maxLines="1" />
+            <ImageView android:id="@+id/weather_temp_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_weather_temp"
+                android:tint="@color/widget_text_primary" android:scaleType="centerInside" />
+        </FrameLayout>
     </LinearLayout>
-    <TextView android:id="@+id/weather_city"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="2dp" android:includeFontPadding="false" android:gravity="center"
+    <FrameLayout android:id="@+id/weather_city_box" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp">
+        <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500" android:id="@+id/weather_city"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:includeFontPadding="false" android:gravity="center"
         android:text="@string/weather_preview_city" android:textSize="11sp"
-        android:textColor="@color/widget_text_secondary" android:fontFamily="sans-serif-medium"
+        android:textColor="@android:color/transparent"
         android:maxLines="1" android:ellipsize="end" />
+        <ImageView android:id="@+id/weather_city_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_weather_city"
+            android:tint="@color/widget_text_secondary" android:scaleType="centerInside" />
+    </FrameLayout>
 </LinearLayout>

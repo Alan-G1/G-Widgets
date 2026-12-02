@@ -17,7 +17,7 @@
         android:orientation="vertical"
         android:paddingBottom="18dp">
 
-        <TextView
+        <TextView android:fontFamily="@font/google_sans"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
@@ -26,7 +26,7 @@
             android:paddingTop="7dp"
             android:paddingEnd="13dp"
             android:paddingBottom="7dp"
-            android:text="MATERIAL YOU • WIDGETS"
+            android:text="@string/material_widgets"
             android:textColor="@color/widget_text_secondary"
             android:textSize="10sp"
             android:textStyle="bold"
@@ -47,18 +47,17 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/header_logo" />
 
-            <TextView
+            <TextView android:fontFamily="@font/google_sans"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/app_name"
                 android:textColor="@color/widget_text_primary"
                 android:textSize="30sp"
-                android:fontFamily="sans"
                 android:letterSpacing="0"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <TextView
+        <TextView android:fontFamily="@font/google_sans"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="9dp"
@@ -75,25 +74,25 @@
             android:orientation="vertical"
             android:padding="20dp">
 
-            <TextView
+            <TextView android:fontFamily="@font/google_sans"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="G•Rates — НАСТРОЙКИ"
+                android:text="@string/rates_settings_eyebrow"
                 android:textColor="@color/widget_hero_on"
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.08" />
 
-            <TextView
+            <TextView android:fontFamily="@font/google_sans"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Выбери, что важно именно тебе"
+                android:text="@string/rates_settings_title"
                 android:textColor="@color/widget_hero_on"
                 android:textSize="21sp"
                 android:textStyle="bold" />
 
-            <TextView
+            <TextView android:fontFamily="@font/google_sans"
                 android:id="@+id/selection_count"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -103,18 +102,18 @@
                 android:paddingTop="6dp"
                 android:paddingEnd="12dp"
                 android:paddingBottom="6dp"
-                android:text="7 из 7 выбрано"
+                android:text=""
                 android:textColor="@color/widget_hero_on"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <TextView
+        <TextView android:fontFamily="@font/google_sans"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="30dp"
             android:layout_marginBottom="12dp"
-            android:text="ИНСТРУМЕНТЫ"
+            android:text="@string/rates_instruments"
             android:textColor="@color/widget_text_secondary"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -145,7 +144,7 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <TextView
+                <TextView android:fontFamily="@font/google_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="USD / RUB"
@@ -153,20 +152,20 @@
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
-                <TextView
+                <TextView android:fontFamily="@font/google_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:text="Доллар США · ЦБ РФ"
+                    android:text="@string/rates_instrument_usd"
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <Switch
+            <Switch android:fontFamily="@font/google_sans"
                 android:id="@+id/show_usd"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:contentDescription="Показывать USD / RUB"
+                android:contentDescription="@string/rates_show_usd"
                 android:showText="false"
                 android:thumbTint="@color/widget_switch_thumb"
                 android:trackTint="@color/widget_switch_track" />
@@ -197,7 +196,7 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <TextView
+                <TextView android:fontFamily="@font/google_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="EUR / RUB"
@@ -205,20 +204,20 @@
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
-                <TextView
+                <TextView android:fontFamily="@font/google_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:text="Евро · ЦБ РФ"
+                    android:text="@string/rates_instrument_eur"
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <Switch
+            <Switch android:fontFamily="@font/google_sans"
                 android:id="@+id/show_eur"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:contentDescription="Показывать EUR / RUB"
+                android:contentDescription="@string/rates_show_eur"
                 android:showText="false"
                 android:thumbTint="@color/widget_switch_thumb"
                 android:trackTint="@color/widget_switch_track" />
@@ -249,7 +248,7 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <TextView
+                <TextView android:fontFamily="@font/google_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="CNY / RUB"
@@ -257,20 +256,20 @@
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
-                <TextView
+                <TextView android:fontFamily="@font/google_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:text="Китайский юань · ЦБ РФ"
+                    android:text="@string/rates_instrument_cny"
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <Switch
+            <Switch android:fontFamily="@font/google_sans"
                 android:id="@+id/show_cny"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:contentDescription="Показывать CNY / RUB"
+                android:contentDescription="@string/rates_show_cny"
                 android:showText="false"
                 android:thumbTint="@color/widget_switch_thumb"
                 android:trackTint="@color/widget_switch_track" />
@@ -301,7 +300,7 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <TextView
+                <TextView android:fontFamily="@font/google_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="GRAM / USDT"
@@ -309,7 +308,7 @@
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
-                <TextView
+                <TextView android:fontFamily="@font/google_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
@@ -318,11 +317,11 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <Switch
+            <Switch android:fontFamily="@font/google_sans"
                 android:id="@+id/show_gram"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:contentDescription="Показывать GRAM / USDT"
+                android:contentDescription="@string/rates_show_gram"
                 android:showText="false"
                 android:thumbTint="@color/widget_switch_thumb"
                 android:trackTint="@color/widget_switch_track" />
@@ -353,7 +352,7 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <TextView
+                <TextView android:fontFamily="@font/google_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="MNT / USDT"
@@ -361,7 +360,7 @@
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
-                <TextView
+                <TextView android:fontFamily="@font/google_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
@@ -370,11 +369,11 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <Switch
+            <Switch android:fontFamily="@font/google_sans"
                 android:id="@+id/show_mnt"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:contentDescription="Показывать MNT / USDT"
+                android:contentDescription="@string/rates_show_mnt"
                 android:showText="false"
                 android:thumbTint="@color/widget_switch_thumb"
                 android:trackTint="@color/widget_switch_track" />
@@ -405,7 +404,7 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <TextView
+                <TextView android:fontFamily="@font/google_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="BTC / USDT"
@@ -413,7 +412,7 @@
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
-                <TextView
+                <TextView android:fontFamily="@font/google_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
@@ -422,11 +421,11 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <Switch
+            <Switch android:fontFamily="@font/google_sans"
                 android:id="@+id/show_btc"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:contentDescription="Показывать BTC / USDT"
+                android:contentDescription="@string/rates_show_btc"
                 android:showText="false"
                 android:thumbTint="@color/widget_switch_thumb"
                 android:trackTint="@color/widget_switch_track" />
@@ -457,7 +456,7 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <TextView
+                <TextView android:fontFamily="@font/google_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="ETH / USDT"
@@ -465,7 +464,7 @@
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
-                <TextView
+                <TextView android:fontFamily="@font/google_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
@@ -474,17 +473,17 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <Switch
+            <Switch android:fontFamily="@font/google_sans"
                 android:id="@+id/show_eth"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:contentDescription="Показывать ETH / USDT"
+                android:contentDescription="@string/rates_show_eth"
                 android:showText="false"
                 android:thumbTint="@color/widget_switch_thumb"
                 android:trackTint="@color/widget_switch_track" />
         </LinearLayout>
 
-        <Button
+        <Button android:fontFamily="@font/google_sans"
             android:id="@+id/refresh_now"
             android:layout_width="match_parent"
             android:layout_height="58dp"
@@ -493,18 +492,18 @@
             android:backgroundTint="@null"
             android:elevation="0dp"
             android:stateListAnimator="@null"
-            android:text="Обновить котировки"
+            android:text="@string/rates_refresh"
             android:textAllCaps="false"
             android:textColor="@color/widget_button_text"
             android:textSize="15sp"
             android:textStyle="bold" />
 
-        <TextView
+        <TextView android:fontFamily="@font/google_sans"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:gravity="center"
-            android:text="Настройки сохраняются автоматически"
+            android:text="@string/rates_autosave"
             android:textColor="@color/widget_text_secondary"
             android:textSize="12sp" />
 

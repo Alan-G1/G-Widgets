@@ -41,17 +41,17 @@ internal object WidgetRenderer {
                 || updated == 0L || now - updated !in 0..45 * 60_000L)
             val value = format(raw, instrument.precision, if (instrument.cbrId != null) " ₽" else "")
             views.setTextViewText(instrument.valueId, if (stale) "$value *" else value)
-            views.setContentDescription(instrument.valueId, if (stale) "$value, устаревшие данные" else value)
+            views.setContentDescription(instrument.valueId, if (stale) context.getString(R.string.widget_stale_reading, value) else value)
             if (show) {
                 views.setImageViewBitmap(instrument.chartId, sparkline(context, RatesHistory.getValues(context, key)))
             }
         }
-        views.setTextViewText(R.id.widget_status, prefs.getString(RatesStore.STATUS, "Ожидание котировок"))
+        views.setTextViewText(R.id.widget_status, RatesStore.statusText(context))
         val intent = Intent(context, RatesWidgetProvider::class.java).setAction(RatesWidgetProvider.ACTION_REFRESH)
         val action = PendingIntent.getBroadcast(context, 1107, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         views.setOnClickPendingIntent(R.id.refresh_button, action)
-        return views
+        return WidgetTypography.apply(context, views)
     }
 
     internal fun format(raw: String?, precision: Int, suffix: String, locale: Locale = Locale.getDefault()): String {

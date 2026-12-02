@@ -28,7 +28,7 @@ class MainActivity : Activity() {
         bindSelection()
         requireViewById<View>(R.id.refresh_now).setOnClickListener {
             RefreshScheduler.manualRefresh(this)
-            Toast.makeText(this, "Обновление котировок запущено", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.rates_refresh_started, Toast.LENGTH_SHORT).show()
         }
 
         WidgetPreviews.publish(this)
@@ -51,14 +51,14 @@ class MainActivity : Activity() {
         }
         val count = requireViewById<TextView>(R.id.selection_count)
         fun updateCount() {
-            count.text = "${controls.values.count { it.isChecked }} из ${controls.size} выбрано"
+            count.text = getString(R.string.rates_selection_count, controls.values.count { it.isChecked }, controls.size)
         }
         updateCount()
         controls.forEach { (instrument, control) ->
             control.setOnCheckedChangeListener { button, checked ->
                 if (controls.values.none { it.isChecked }) {
                     button.isChecked = true
-                    Toast.makeText(this, "Выберите хотя бы один инструмент", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, R.string.rates_require_selection, Toast.LENGTH_SHORT).show()
                 } else {
                     prefs.edit().putBoolean(instrument.showKey, checked).apply()
                     updateCount()

@@ -76,6 +76,7 @@ class AnalogClockConfigActivity : Activity() {
         }
         root.requestApplyInsets()
         root.addView(TextView(this).apply {
+            typeface = resources.getFont(R.font.google_sans)
             setText(R.string.analog_choose_face)
             setTextColor(getColor(R.color.widget_text_primary))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 25f)
@@ -119,6 +120,7 @@ class AnalogClockConfigActivity : Activity() {
             }
             row.addView(host, LinearLayout.LayoutParams(dp(previewSide), dp(previewSide)))
             row.addView(TextView(this).apply {
+                typeface = resources.getFont(R.font.google_sans)
                 setText(face.label)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
                 setTextColor(getColor(R.color.widget_text_primary))
@@ -141,7 +143,7 @@ class AnalogClockConfigActivity : Activity() {
                         setText(R.string.disc_exact_updates)
                         setAllCaps(false)
                         setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-                        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                        typeface = Typeface.create(resources.getFont(R.font.google_sans), 500, false)
                         val labelColor = getColor(R.color.widget_button_text)
                         setTextColor(labelColor)
                         minHeight = dp(48)
