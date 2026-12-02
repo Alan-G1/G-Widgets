@@ -1,8 +1,6 @@
 package com.marketwidget.rates
 
 import android.app.Activity
-import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.os.Bundle
 import android.view.View
 import android.view.WindowInsets
@@ -22,9 +20,10 @@ class RatesSettingsActivity : Activity() {
         root.setOnApplyWindowInsetsListener { view, insets ->
             val bars = insets.getInsets(WindowInsets.Type.statusBars() or
                 WindowInsets.Type.navigationBars() or WindowInsets.Type.displayCutout())
-            view.setPadding(left, top + bars.top, right, bottom + bars.bottom)
+            view.setPadding(left + bars.left, top + bars.top, right + bars.right, bottom + bars.bottom)
             insets
         }
+        root.requestApplyInsets()
         requireViewById<View>(R.id.rates_back).setOnClickListener { finish() }
         bindSelection()
         requireViewById<View>(R.id.refresh_now).setOnClickListener {

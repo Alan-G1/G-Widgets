@@ -43,4 +43,17 @@ class SettingsUiTest {
         assertFalse(scroll.isVerticalScrollBarEnabled)
         assertTrue(scroll.clipToPadding)
     }
+    @Test fun ratesLayoutKeepsControlsWithoutOldHeaderOrScrollbar() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val scroll = activity.layoutInflater.inflate(R.layout.activity_main, null) as ScrollView
+        assertFalse(scroll.isVerticalScrollBarEnabled)
+        assertTrue(scroll.clipToPadding)
+        assertNotNull(scroll.findViewById<View>(R.id.rates_back))
+        assertNotNull(scroll.findViewById<View>(R.id.selection_count))
+        assertNotNull(scroll.findViewById<View>(R.id.refresh_now))
+        for (instrument in RateInstrument.entries) assertNotNull(scroll.findViewById<View>(instrument.switchId))
+        val root = scroll.getChildAt(0) as LinearLayout
+        assertEquals(R.id.rates_back, root.getChildAt(0).id)
+        assertNotNull(root.getChildAt(1).findViewById<View>(R.id.selection_count))
+    }
 }
