@@ -105,6 +105,22 @@ class WidgetLocaleTest {
         AnalogClockViews.delete(context, intArrayOf(id))
     }
 
+    @Test fun clockStyleNamesAreSharedAcrossLanguages() {
+        val expected = mapOf(
+            R.string.clock_face_classic to "Classic",
+            R.string.analog_face_numbers to "Classic",
+            R.string.analog_face_date to "Minimal",
+            R.string.analog_face_ticks to "Frame",
+            R.string.analog_face_square_numbers to "Index",
+            R.string.analog_face_orbits to "Orbit",
+            R.string.analog_face_discs to "Discs",
+            R.string.pulse_widget_name to "Pulse"
+        )
+        for (locale in listOf("en-US", "ru-RU", "de-DE")) {
+            for ((id, name) in expected) assertEquals(name, context(locale).getString(id))
+        }
+    }
+
     @Test fun clockFacesAndPickerPreviewsInflateWithBundledResources() {
         val context = context("ru-RU")
         assertNotNull(context.resources.getFont(R.font.google_sans))
