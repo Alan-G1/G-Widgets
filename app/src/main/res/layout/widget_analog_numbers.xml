@@ -12,8 +12,8 @@
             android:text="12" android:textColor="@color/widget_chart"
             android:maxLines="1" android:importantForAccessibility="no" />
             <ImageView android:id="@+id/analog_number_12_ink" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
-                android:tint="@color/widget_chart" android:scaleType="centerInside" />
+                android:importantForAccessibility="no" android:visibility="gone"
+                android:tint="@color/widget_chart" android:scaleType="fitXY" />
         </FrameLayout>
         <FrameLayout android:id="@+id/analog_number_3_box" android:layout_width="34dp" android:layout_height="34dp" android:layout_gravity="end|center_vertical" android:layout_marginEnd="2dp">
             <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500" android:id="@+id/analog_number_3"
@@ -22,8 +22,8 @@
             android:text="3" android:textColor="@color/widget_chart"
             android:maxLines="1" android:importantForAccessibility="no" />
             <ImageView android:id="@+id/analog_number_3_ink" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
-                android:tint="@color/widget_chart" android:scaleType="centerInside" />
+                android:importantForAccessibility="no" android:visibility="gone"
+                android:tint="@color/widget_chart" android:scaleType="fitXY" />
         </FrameLayout>
         <FrameLayout android:id="@+id/analog_number_6_box" android:layout_width="48dp" android:layout_height="34dp" android:layout_gravity="bottom|center_horizontal" android:layout_marginBottom="2dp">
             <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500" android:id="@+id/analog_number_6"
@@ -32,8 +32,8 @@
             android:text="6" android:textColor="@color/widget_chart"
             android:maxLines="1" android:importantForAccessibility="no" />
             <ImageView android:id="@+id/analog_number_6_ink" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
-                android:tint="@color/widget_chart" android:scaleType="centerInside" />
+                android:importantForAccessibility="no" android:visibility="gone"
+                android:tint="@color/widget_chart" android:scaleType="fitXY" />
         </FrameLayout>
         <FrameLayout android:id="@+id/analog_number_9_box" android:layout_width="34dp" android:layout_height="34dp" android:layout_gravity="start|center_vertical" android:layout_marginStart="2dp">
             <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500" android:id="@+id/analog_number_9"
@@ -42,8 +42,8 @@
             android:text="9" android:textColor="@color/widget_chart"
             android:maxLines="1" android:importantForAccessibility="no" />
             <ImageView android:id="@+id/analog_number_9_ink" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
-                android:tint="@color/widget_chart" android:scaleType="centerInside" />
+                android:importantForAccessibility="no" android:visibility="gone"
+                android:tint="@color/widget_chart" android:scaleType="fitXY" />
         </FrameLayout>
         <AnalogClock android:id="@+id/analog_clock"
             android:layout_width="match_parent" android:layout_height="match_parent"

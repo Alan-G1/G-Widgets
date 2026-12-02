@@ -133,7 +133,9 @@
             <ImageView
                 android:layout_width="46dp"
                 android:layout_height="46dp"
-                android:scaleType="fitCenter"
+                android:scaleType="centerCrop"
+                android:background="@drawable/bg_instrument_icon_circle"
+                android:clipToOutline="true"
                 android:contentDescription="USD / RUB"
                 android:src="@drawable/flag_us" />
 
@@ -185,7 +187,9 @@
             <ImageView
                 android:layout_width="46dp"
                 android:layout_height="46dp"
-                android:scaleType="fitCenter"
+                android:scaleType="centerCrop"
+                android:background="@drawable/bg_instrument_icon_circle"
+                android:clipToOutline="true"
                 android:contentDescription="EUR / RUB"
                 android:src="@drawable/flag_eu" />
 
@@ -238,6 +242,8 @@
                 android:layout_width="46dp"
                 android:layout_height="46dp"
                 android:scaleType="fitCenter"
+                android:background="@drawable/bg_flag_cn_circle"
+                android:clipToOutline="true"
                 android:contentDescription="CNY / RUB"
                 android:src="@drawable/flag_cn" />
 
@@ -290,6 +296,8 @@
                 android:layout_width="46dp"
                 android:layout_height="46dp"
                 android:scaleType="fitCenter"
+                android:background="@drawable/bg_instrument_icon_circle"
+                android:clipToOutline="true"
                 android:contentDescription="GRAM / USDT"
                 android:src="@drawable/logo_gram" />
 
@@ -394,6 +402,8 @@
                 android:layout_width="46dp"
                 android:layout_height="46dp"
                 android:scaleType="fitCenter"
+                android:background="@drawable/bg_instrument_icon_circle"
+                android:clipToOutline="true"
                 android:contentDescription="BTC / USDT"
                 android:src="@drawable/logo_btc" />
 
@@ -446,6 +456,8 @@
                 android:layout_width="46dp"
                 android:layout_height="46dp"
                 android:scaleType="fitCenter"
+                android:background="@drawable/bg_instrument_icon_circle"
+                android:clipToOutline="true"
                 android:contentDescription="ETH / USDT"
                 android:src="@drawable/logo_eth" />
 
