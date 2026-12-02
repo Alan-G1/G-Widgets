@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_background" android:layoutDirection="ltr">
+    <LinearLayout android:id="@+id/pulse_face" android:layout_width="120dp" android:layout_height="120dp"
+        android:layout_gravity="center" android:orientation="horizontal" android:padding="7dp"
+        android:clipChildren="false" android:clipToPadding="false" android:gravity="center_vertical">
+        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent"
+            android:layout_weight="61" android:clipChildren="false">
+                <TextClock android:id="@+id/pulse_hour"
+                    android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:gravity="center" android:fontFamily="google-sans" android:textFontWeight="700"
+                    android:textSize="100dp" android:textScaleX="0.53" android:scaleY="1.12"
+                    android:fontFeatureSettings="tnum" android:includeFontPadding="false" android:maxLines="1"
+                    android:textColor="@color/widget_text_primary" android:format12Hour="hh" android:format24Hour="HH" />
+        </FrameLayout>
+        <LinearLayout android:id="@+id/pulse_right" android:layout_width="0dp" android:layout_height="match_parent"
+            android:layout_weight="39" android:layout_marginStart="4dp" android:orientation="vertical">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="58">
+                <TextClock android:id="@+id/pulse_minute"
+                    android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:gravity="center" android:fontFamily="google-sans" android:textFontWeight="700"
+                    android:textSize="48dp" android:textScaleX="0.75" android:scaleY="1"
+                    android:fontFeatureSettings="tnum" android:includeFontPadding="false" android:maxLines="1"
+                    android:textColor="@color/widget_text_primary" android:format12Hour="mm" android:format24Hour="mm" />
+            </FrameLayout>
+            <FrameLayout android:id="@+id/pulse_seconds_box" android:layout_width="match_parent"
+                android:layout_height="0dp" android:layout_weight="42" android:layout_marginTop="4dp"
+                android:background="@drawable/analog_date_pill">
+                <TextClock android:id="@+id/pulse_second"
+                    android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:gravity="center" android:fontFamily="google-sans" android:textFontWeight="500"
+                    android:textSize="28dp" android:textScaleX="1" android:scaleY="1"
+                    android:fontFeatureSettings="tnum" android:includeFontPadding="false" android:maxLines="1"
+                    android:textColor="@color/widget_text_primary" android:format12Hour="ss" android:format24Hour="ss" />
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>
