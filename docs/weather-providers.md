@@ -1,4 +1,4 @@
-# G•Weather — providers (2.2.0 alpha05)
+# G•Weather — providers (2.2.0 alpha06)
 
 Open-Meteo remains the default; choose Best Match, ECMWF IFS, ECMWF AIFS, DWD ICON or NOAA GFS. The app default is inherited unless a widget overrides it. Old widget preferences are retained; changing location or effective model invalidates the displayed snapshot and revision. Requests for the same coordinates and model are shared within a worker run. Geocoding is unchanged.
 
@@ -32,3 +32,6 @@ Compact preference rows and single-choice dialogs use bundled Google Sans and dy
 
 ## UI corrections (alpha05)
 All home category cards share the maximum natural measured height at the current width and font scale, with narrower horizontal bounds and reduced padding. Weather settings end after the update interval; the existing attribution in city configuration links to the official Open-Meteo license page. Scrollbars are hidden while scrolling remains available. Content is clipped to the inset-safe viewport. [Android LinearLayout](https://developer.android.com/reference/android/widget/LinearLayout) · [Android View](https://developer.android.com/reference/android/view/View) · [Open-Meteo attribution](https://open-meteo.com/en/license).
+
+## Rates screen (alpha06)
+Removed the obsolete collection header and intro from the rates layout; retain the back button, selection summary, seven instrument switches and refresh button. Hide scrollbar without disabling scrolling, and clip content to inset-safe bounds. [Android View](https://developer.android.com/reference/android/view/View#attr_android:scrollbars) · [Edge-to-edge](https://developer.android.com/develop/ui/views/layout/edge-to-edge).

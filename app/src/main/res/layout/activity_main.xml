@@ -3,7 +3,8 @@
     android:id="@+id/main_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:clipToPadding="false"
+    android:clipToPadding="true"
+    android:scrollbars="none"
     android:fillViewport="true"
     android:background="@color/widget_bg"
     android:paddingStart="22dp"
@@ -21,59 +22,10 @@
             android:layout_height="48dp" android:background="?android:attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_settings_back" android:tint="@color/widget_text_primary"
             android:contentDescription="@string/weather_back" />
-        <TextView android:fontFamily="@font/google_sans"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:background="@drawable/bg_eyebrow"
-            android:paddingStart="13dp"
-            android:paddingTop="7dp"
-            android:paddingEnd="13dp"
-            android:paddingBottom="7dp"
-            android:text="@string/material_widgets"
-            android:textColor="@color/widget_text_secondary"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.08" />
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:layout_marginEnd="12dp"
-                android:contentDescription="@string/app_name"
-                android:scaleType="fitCenter"
-                android:src="@drawable/header_logo" />
-
-            <TextView android:fontFamily="@font/google_sans"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/app_name"
-                android:textColor="@color/widget_text_primary"
-                android:textSize="30sp"
-                android:letterSpacing="0"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <TextView android:fontFamily="@font/google_sans"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="9dp"
-            android:layout_marginEnd="12dp"
-            android:text="@string/widget_collection_hint"
-            android:textColor="@color/widget_text_secondary"
-            android:textSize="17sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="30dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/bg_settings_hero"
             android:orientation="vertical"
             android:padding="20dp">
