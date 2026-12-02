@@ -103,8 +103,7 @@ class AnalogClockConfigActivity : Activity() {
         val previewSide = (resources.configuration.screenWidthDp - 64).coerceIn(100, 220)
         // Null represents the existing digital time-and-date style. Preserve the legacy
         // Discs preference for analog instances, but never offer it to new analog widgets.
-        val choices: List<AnalogFace?> = if (digital) listOf(null, AnalogFace.DISCS)
-            else AnalogFace.entries.filter { it != AnalogFace.DISCS }
+        val choices = AnalogFace.pickerChoices(digital)
         choices.forEach { face ->
             val label = face?.label ?: R.string.clock_face_classic
             val previewViews = if (face == null) android.widget.RemoteViews(packageName, R.layout.widget_clock_preview)

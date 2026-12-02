@@ -21,6 +21,10 @@ internal enum class AnalogFace(val key: String, val layout: Int, val label: Int)
 
     companion object {
         fun fromKey(key: String?) = entries.firstOrNull { it.key == key } ?: NUMBERS
+        // The null option is the classic digital face. DISCS stays in this enum for
+        // compatibility with saved widget IDs, not as an analog picker choice.
+        fun pickerChoices(digital: Boolean): List<AnalogFace?> =
+            if (digital) listOf(null, DISCS) else entries.filter { it != DISCS }
     }
 }
 

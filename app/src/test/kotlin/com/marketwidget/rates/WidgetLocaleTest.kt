@@ -58,6 +58,48 @@ class WidgetLocaleTest {
         assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, image.importantForAccessibility)
     }
 
+    @Test fun dialInkHasEqualVisibleEdgeInsets() {
+        val top = android.graphics.Rect(1, -23, 31, 1)
+        val bottom = android.graphics.Rect(-1, -25, 16, 2)
+        val (tx, ty) = DialNumerals.origin(DialNumerals.Edge.TOP, 48, 34, 5f, top)
+        val (bx, by) = DialNumerals.origin(DialNumerals.Edge.BOTTOM, 48, 34, 5f, bottom)
+        assertEquals(5f, ty + top.top, .001f)
+        assertEquals(5f, 34f - (by + bottom.bottom), .001f)
+        assertEquals(24f, tx + top.exactCenterX(), .001f)
+        assertEquals(24f, bx + bottom.exactCenterX(), .001f)
+        val (lx, ly) = DialNumerals.origin(DialNumerals.Edge.LEFT, 34, 34, 5f, top)
+        val (rx, ry) = DialNumerals.origin(DialNumerals.Edge.RIGHT, 34, 34, 5f, bottom)
+        assertEquals(5f, lx + top.left, .001f)
+        assertEquals(5f, 34f - (rx + bottom.right), .001f)
+        assertEquals(17f, ly + top.exactCenterY(), .001f)
+        assertEquals(17f, ry + bottom.exactCenterY(), .001f)
+    }
+
+    @Test fun dateWindowsAreBelowTheHandsInWidgetsAndPreview() {
+        val context = context("en-US")
+        for (layout in listOf(R.layout.widget_analog_date, R.layout.widget_analog_ticks,
+                R.layout.widget_analog_preview)) {
+            val root = RemoteViews(context.packageName, layout).apply(context, FrameLayout(context))
+            val face = root.findViewById<FrameLayout>(R.id.analog_face)
+            assertTrue(face.indexOfChild(face.findViewById<View>(R.id.analog_date_box)) <
+                face.indexOfChild(face.findViewById<View>(R.id.analog_clock)))
+            assertNotNull(face.background)
+        }
+    }
+
+    @Test fun discsAreOfferedOnlyByDigitalPickerWithoutInvalidatingLegacyKeys() {
+        assertEquals(listOf(null, AnalogFace.DISCS), AnalogFace.pickerChoices(true))
+        assertEquals(5, AnalogFace.pickerChoices(false).size)
+        assertFalse(AnalogFace.pickerChoices(false).contains(AnalogFace.DISCS))
+        assertEquals(AnalogFace.DISCS, AnalogFace.fromKey("digit_discs"))
+        val context = context("en-US")
+        val id = 9876
+        AnalogClockViews.save(context, id, AnalogFace.DISCS)
+        assertEquals(AnalogFace.DISCS, AnalogClockViews.face(context, id))
+        AnalogClockViews.delete(context, intArrayOf(id))
+        assertEquals(AnalogFace.NUMBERS, AnalogClockViews.face(context, id))
+    }
+
     @Test fun clockFacesAndPickerPreviewsInflateWithBundledResources() {
         val context = context("ru-RU")
         assertNotNull(context.resources.getFont(R.font.google_sans))
