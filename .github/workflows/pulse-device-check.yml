@@ -31,8 +31,8 @@ jobs:
           adb install -r app/build/outputs/apk/debug/app-debug.apk
           adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
           adb shell am instrument -w com.marketwidget.rates.test/androidx.test.runner.AndroidJUnitRunner | tee pulse-results.txt
-          adb logcat -d -t 8000 | rg -i 'remotecompose|remote compose|drawinstructions|PulseDeviceTest|RemoteCompose|remote HOUR' | tail -160 || true
-          rg -q '^OK \(1 test\)' pulse-results.txt
+          adb logcat -d -t 8000 | grep -Ei 'remotecompose|remote compose|drawinstructions|PulseDeviceTest|RemoteCompose|remote HOUR' | tail -160 || true
+          grep -Fq 'OK (1 test)' pulse-results.txt
           SCRIPT
       - name: Enable emulator acceleration
         run: |
