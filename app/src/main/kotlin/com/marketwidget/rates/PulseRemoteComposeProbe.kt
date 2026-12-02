@@ -15,16 +15,17 @@ import android.os.Bundle
 import android.text.format.DateFormat
 import android.util.Log
 import android.widget.RemoteViews
+import androidx.compose.remote.core.RemoteContext
+import androidx.compose.remote.core.operations.RootContentBehavior
 import androidx.compose.remote.creation.ExperimentalRemoteCreationApi
-import androidx.compose.remote.creation.compose.ExperimentalRemoteCreationComposeApi
-import androidx.compose.remote.creation.compose.capture.captureSingleRemoteDocument
-import androidx.compose.remote.creation.compose.capture.createCreationDisplayInfo
-import androidx.compose.remote.creation.compose.layout.*
-import androidx.compose.remote.creation.compose.modifier.*
-import androidx.compose.remote.creation.compose.state.*
-import androidx.compose.remote.creation.profile.RcPlatformProfiles
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.remote.creation.RemoteComposeWriterAndroid
+import androidx.compose.remote.creation.Rc.FloatExpression.ADD
+import androidx.compose.remote.creation.Rc.FloatExpression.DIV
+import androidx.compose.remote.creation.Rc.FloatExpression.FLOOR
+import androidx.compose.remote.creation.Rc.FloatExpression.MOD
+import androidx.compose.remote.creation.Rc.FloatExpression.MUL
+import androidx.compose.remote.creation.Rc.FloatExpression.SUB
+import androidx.compose.remote.creation.platform.AndroidxRcPlatformServices
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -103,7 +104,7 @@ internal object PulseRemoteDigits {
 }
 
 @TargetApi(36)
-@OptIn(ExperimentalRemoteCreationComposeApi::class, ExperimentalRemoteCreationApi::class)
+@OptIn(ExperimentalRemoteCreationApi::class)
 @Suppress("RestrictedApiAndroidX")
 internal object PulseRemoteDocument {
     // A native square constrains the player even when the launcher offers a tall 2×2 cell.
@@ -127,45 +128,35 @@ internal object PulseRemoteDocument {
         val seconds = PulseViews.Part.SECOND
         pill.setBounds(seconds.x, seconds.y, seconds.x + seconds.width, seconds.y + seconds.height)
         pill.draw(canvas)
-        val plate = face.asImageBitmap().rb
-        val strips = PulseViews.Part.entries.associateWith { part ->
+        // A flat protocol-6 document uses the framework's own fit-and-center transform.
+        val doc = RemoteComposeWriterAndroid(units, units, "Pulse", 6, 0, AndroidxRcPlatformServices())
+        doc.setRootContentBehavior(RootContentBehavior.NONE, RootContentBehavior.ALIGNMENT_CENTER,
+            RootContentBehavior.SIZING_SCALE, RootContentBehavior.SCALE_FIT)
+        doc.drawBitmap(face, 0f, 0f, units.toFloat(), units.toFloat(), null)
+        val hour = RemoteContext.FLOAT_TIME_IN_HR
+        val h = if (DateFormat.is24HourFormat(context)) hour
+            else doc.floatExpression(hour, 11f, ADD, 12f, MOD, 1f, ADD)
+        val m = doc.floatExpression(RemoteContext.FLOAT_TIME_IN_MIN, 60f, MOD)
+        val s = doc.floatExpression(RemoteContext.FLOAT_TIME_IN_SEC, 60f, MOD)
+        for ((part, value) in PulseViews.Part.entries.zip(listOf(h, m, s))) {
             val color = if (part == seconds) R.color.widget_button_text else R.color.widget_text_primary
-            PulseRemoteDigits.strip(context, part, context.getColor(color)).asImageBitmap().rb
-        }
-        val is24 = DateFormat.is24HourFormat(context)
-        val document = captureSingleRemoteDocument(
-            context = context,
-            creationDisplayInfo = createCreationDisplayInfo(context, Size(units.toFloat(), units.toFloat())),
-            profile = RcPlatformProfiles.WIDGETS_V6
-        ) {
-            val hour = RemoteTimeVariables.hourOfDay
-            val h = if (is24) hour else (hour + 11) % 12 + 1
-            val m = RemoteTimeVariables.minuteOfDay % 60
-            val s = RemoteTimeVariables.secondOfHour % 60
-            RemoteCanvas(modifier = RemoteModifier.fillMaxSize()) {
-                val factor = width.min(height) / units.toFloat().rf
-                scale(factor, factor, RemoteOffset.Zero) {
-                    drawImage(plate)
-                    drawPair(PulseViews.Part.HOUR, strips.getValue(PulseViews.Part.HOUR), h)
-                    drawPair(PulseViews.Part.MINUTE, strips.getValue(PulseViews.Part.MINUTE), m)
-                    drawPair(seconds, strips.getValue(seconds), s)
-                }
+            val strip = PulseRemoteDigits.strip(context, part, context.getColor(color))
+            val cell = part.width / 2f
+            val y = part.y.toFloat()
+            for (index in 0..1) {
+                val digit = if (index == 0) doc.floatExpression(value, 10f, DIV, FLOOR)
+                    else doc.floatExpression(value, 10f, MOD)
+                val x = part.x + index * cell
+                val left = doc.floatExpression(x, digit, cell, MUL, SUB)
+                val right = doc.floatExpression(left, strip.width.toFloat(), ADD)
+                doc.save()
+                doc.clipRect(x, y, x + cell, y + part.height)
+                doc.drawBitmap(strip, left, y, right, y + part.height, null)
+                doc.restore()
             }
         }
-        require(document.bytes.size in 1..900_000) { "Unexpected document size" }
-        return document.bytes
-    }
-
-    private fun RemoteDrawScope.drawPair(part: PulseViews.Part, strip: RemoteImageBitmap, value: RemoteInt) {
-        val cell = part.width / 2
-        for (index in 0..1) {
-            val digit = if (index == 0) value / 10 else value % 10
-            val x = part.x + index * cell
-            val left = x.toFloat().rf
-            val top = part.y.toFloat().rf
-            clipRect(left, top, (x + cell).toFloat().rf, (part.y + part.height).toFloat().rf) {
-                drawImage(strip, RemoteOffset(left - digit.toRemoteFloat() * cell.toFloat().rf, top))
-            }
-        }
+        val count = doc.bufferSize()
+        require(count in 1..900_000) { "Unexpected document size: $count" }
+        return doc.buffer().copyOf(count)
     }
 }
