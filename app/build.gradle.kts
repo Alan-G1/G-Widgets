@@ -23,8 +23,8 @@ android {
         applicationId = "com.marketwidget.rates"
         minSdk = 31
         targetSdk = 35
-        versionCode = 28
-        versionName = "2.1.0-alpha08"
+        versionCode = 29
+        versionName = "2.1.0-alpha09"
     }
 
     signingConfigs {
@@ -55,6 +55,8 @@ android {
 dependencies {
     implementation("androidx.work:work-runtime:2.10.1")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("net.sf.kxml:kxml2:2.3.0")
+    testImplementation("org.json:json:20240303")
 }
 
 kotlin { jvmToolchain(17) }
