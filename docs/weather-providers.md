@@ -1,4 +1,4 @@
-# G•Weather — providers (2.2.0 alpha07)
+# G•Weather — providers (2.2.0 alpha08)
 
 Open-Meteo remains the default; choose Best Match, ECMWF IFS, ECMWF AIFS, DWD ICON or NOAA GFS. The app default is inherited unless a widget overrides it. Old widget preferences are retained; changing location or effective model invalidates the displayed snapshot and revision. Requests for the same coordinates and model are shared within a worker run. Geocoding is unchanged.
 
@@ -43,3 +43,6 @@ Replace the fixed 240 dpi text/dial limit and 300 px Discs layers with native-de
 - [Flexible widget layouts](https://developer.android.com/develop/ui/views/appwidgets/layouts)
 - [Advanced widgets and full updates](https://developer.android.com/develop/ui/views/appwidgets/advanced)
 - [Paint flags](https://developer.android.com/reference/android/graphics/Paint)
+
+## Raster CI regression (alpha08)
+The weather glyph-width test now explicitly uses Robolectric native graphics and checks measured bundled-font width, physical density, and nontransparent glyph pixels. The separate disc geometry and budget tests remain enabled. Production rendering is unchanged from the successful alpha07 raster-budget commit. [Robolectric native graphics simulator](https://robolectric.org/simulator/) · [Android Paint](https://developer.android.com/reference/android/graphics/Paint) · [Android Bitmap](https://developer.android.com/reference/android/graphics/Bitmap).

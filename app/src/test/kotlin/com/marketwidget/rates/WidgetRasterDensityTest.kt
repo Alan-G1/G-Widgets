@@ -12,6 +12,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.time.LocalTime
 import kotlin.math.roundToInt
 
@@ -22,15 +23,33 @@ class WidgetRasterDensityTest {
     private fun bitmap(root: android.view.View, id: Int): Bitmap =
         (root.findViewById<ImageView>(id).drawable as BitmapDrawable).bitmap
 
-    @Test fun weatherCityUsesNativeDensity() {
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun weatherCityUsesNativeDensity() {
         val views = RemoteViews(context.packageName, R.layout.widget_weather).apply {
             setTextViewText(R.id.weather_city, "Nizhny Tagil")
             setTextViewTextSize(R.id.weather_city, TypedValue.COMPLEX_UNIT_SP, 20f)
         }
         WidgetTypography.apply(context, views, 220f, imageCount = 2)
         val root = views.apply(context, FrameLayout(context))
-        assertEquals(context.resources.displayMetrics.densityDpi, bitmap(root, R.id.weather_city_ink).density)
-        assertTrue(bitmap(root, R.id.weather_city_ink).width > 100)
+        val ink = bitmap(root, R.id.weather_city_ink)
+        assertEquals(480, context.resources.displayMetrics.densityDpi)
+        assertEquals(context.resources.displayMetrics.densityDpi, ink.density)
+        // Compare with actual bundled-font measurement at physical text size,
+        // not an arbitrary width threshold or the legacy graphics shadow.
+        val label = root.findViewById<android.widget.TextView>(R.id.weather_city)
+        val paint = android.text.TextPaint(label.paint).apply {
+            typeface = android.graphics.Typeface.create(context.resources.getFont(R.font.google_sans), 500, false)
+            isAntiAlias = true
+            isSubpixelText = true
+        }
+        val measured = kotlin.math.ceil(android.text.Layout.getDesiredWidth(label.text, paint)).toInt()
+        assertTrue("Native font measurement must be nontrivial: $measured", measured > 100)
+        assertEquals((measured + 2).coerceAtMost(660), ink.width)
+        val pixels = IntArray(ink.width * ink.height)
+        ink.getPixels(pixels, 0, ink.width, 0, 0, ink.width, ink.height)
+        assertTrue("Rendered mask must contain visible glyph pixels",
+            pixels.any { android.graphics.Color.alpha(it) > 0 })
     }
 
     @Test fun discsFollowRequestedSideAndPreserveSharedResolution() {
