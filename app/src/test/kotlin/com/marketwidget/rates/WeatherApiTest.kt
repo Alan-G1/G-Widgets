@@ -4,10 +4,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class WeatherApiTest {
-    @Test fun clearWeather() = assertEquals("Ясно", WeatherApi.weatherDescription(0))
+    @Test fun clearWeather() = assertEquals(R.string.weather_condition_clear, WeatherApi.weatherDescription(0))
     @Test fun rainAndSnow() {
-        assertEquals("Дождь", WeatherApi.weatherDescription(63))
-        assertEquals("Снег", WeatherApi.weatherDescription(75))
+        assertEquals(R.string.weather_condition_rain, WeatherApi.weatherDescription(63))
+        assertEquals(R.string.weather_condition_snow, WeatherApi.weatherDescription(75))
     }
     @Test fun iconCategories() {
         assertEquals("sun", WeatherApi.iconKind(0, true))
@@ -25,5 +25,5 @@ class WeatherApiTest {
         assertEquals(2, WeatherApi.legacyCode("Переменная облачность · ощущается -6°"))
         assertEquals("Нижний Тагил", WeatherCity("Нижний Тагил, Свердловская область, Россия", 57.9, 59.9).name)
     }
-    @Test fun unknownCodeIsNotInvented() = assertEquals("Погода неизвестна", WeatherApi.weatherDescription(-1))
+    @Test fun unknownCodeIsNotInvented() = assertEquals(R.string.weather_condition_unknown, WeatherApi.weatherDescription(-1))
 }
