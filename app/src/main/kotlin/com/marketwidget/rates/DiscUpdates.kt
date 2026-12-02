@@ -36,7 +36,8 @@ internal object DiscUpdates {
     }
 
     private fun ids(context: Context, manager: AppWidgetManager): List<Int> =
-        manager.getAppWidgetIds(ComponentName(context, AnalogClockWidgetProvider::class.java)).filter {
+        (manager.getAppWidgetIds(ComponentName(context, AnalogClockWidgetProvider::class.java)) +
+            manager.getAppWidgetIds(ComponentName(context, ClockWidgetProvider::class.java))).filter {
             AnalogClockViews.face(context, it) == AnalogFace.DISCS
         }
 

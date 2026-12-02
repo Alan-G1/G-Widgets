@@ -57,8 +57,10 @@ class AnalogClockConfigActivity : Activity() {
         setResult(RESULT_CANCELED, result)
         val manager = AppWidgetManager.getInstance(this)
         val provider = manager.getAppWidgetInfo(id)?.provider
+        val digital = provider?.className == ClockWidgetProvider::class.java.name
         if (id == AppWidgetManager.INVALID_APPWIDGET_ID ||
-            provider?.packageName != packageName || provider.className != AnalogClockWidgetProvider::class.java.name) {
+            provider?.packageName != packageName ||
+            (!digital && provider.className != AnalogClockWidgetProvider::class.java.name)) {
             finish()
             return
         }
@@ -99,29 +101,36 @@ class AnalogClockConfigActivity : Activity() {
         scroll.addView(list, FrameLayout.LayoutParams(-1, -2))
         // Same RemoteViews and graphics as the home-screen widget, not a screenshot.
         val previewSide = (resources.configuration.screenWidthDp - 64).coerceIn(100, 220)
-        AnalogFace.entries.forEach { face ->
+        // Null represents the existing digital time-and-date style. Preserve the legacy
+        // Discs preference for analog instances, but never offer it to new analog widgets.
+        val choices: List<AnalogFace?> = if (digital) listOf(null, AnalogFace.DISCS)
+            else AnalogFace.entries.filter { it != AnalogFace.DISCS }
+        choices.forEach { face ->
+            val label = face?.label ?: R.string.clock_face_classic
+            val previewViews = if (face == null) android.widget.RemoteViews(packageName, R.layout.widget_clock_preview)
+                else AnalogClockViews.views(this, face, previewSide.toFloat())
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
                 setPadding(0, dp(16), 0, dp(16))
                 isFocusable = true
                 isClickable = true
-                contentDescription = getString(face.label)
+                contentDescription = getString(label)
                 background = RippleDrawable(
                     ColorStateList.valueOf(getColor(R.color.widget_divider)), null,
                     GradientDrawable().apply { setColor(android.graphics.Color.WHITE); cornerRadius = dp(16).toFloat() })
             }
             val host = FrameLayout(this)
-            val preview = AnalogClockViews.views(this, face, previewSide.toFloat()).apply(this, host)
+            val preview = previewViews.apply(this, host)
             preview.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             host.addView(preview, FrameLayout.LayoutParams(-1, -1))
             if (face == AnalogFace.DISCS) {
                 refreshDiscs = { AnalogClockViews.views(this, face, previewSide.toFloat()).reapply(this, preview) }
             }
-            row.addView(host, LinearLayout.LayoutParams(dp(previewSide), dp(previewSide)))
+            row.addView(host, LinearLayout.LayoutParams(dp(previewSide), dp(if (face == null) (previewSide * .65f).roundToInt() else previewSide)))
             row.addView(TextView(this).apply {
                 typeface = resources.getFont(R.font.google_sans)
-                setText(face.label)
+                setText(label)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
                 setTextColor(getColor(R.color.widget_text_primary))
                 gravity = Gravity.CENTER
@@ -129,14 +138,16 @@ class AnalogClockConfigActivity : Activity() {
                 setPadding(0, dp(14), 0, 0)
             }, LinearLayout.LayoutParams(-1, -2))
             row.setOnClickListener {
-                AnalogClockViews.save(this, id, face)
-                AnalogClockViews.render(this, manager, id, manager.getAppWidgetOptions(id))
+                if (face == null) AnalogClockViews.delete(this, intArrayOf(id))
+                else AnalogClockViews.save(this, id, face)
+                if (digital) ClockWidgetProvider().render(this, manager, id, manager.getAppWidgetOptions(id))
+                else AnalogClockViews.render(this, manager, id, manager.getAppWidgetOptions(id))
                 DiscUpdates.schedule(this)
                 setResult(RESULT_OK, result)
                 finish()
             }
             list.addView(row, LinearLayout.LayoutParams(-1, -2))
-            if (face == AnalogFace.DISCS) {
+            if (face == AnalogFace.DISCS || (!digital && face == choices.last() && !WidgetTypography.systemHasFont)) {
                 val settings = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName"))
                 if (settings.resolveActivity(packageManager) != null) {
                     exactButton = Button(this).apply {

@@ -25,7 +25,27 @@ class ClockWidgetProvider : AppWidgetProvider() {
         render(context, manager, id, newOptions ?: manager.getAppWidgetOptions(id))
     }
 
+    override fun onDeleted(context: Context, ids: IntArray) {
+        AnalogClockViews.delete(context, ids)
+        DiscUpdates.schedule(context)
+        super.onDeleted(context, ids)
+    }
+
+    override fun onRestored(context: Context, oldIds: IntArray, newIds: IntArray) {
+        val discs = oldIds.map { AnalogClockViews.face(context, it) == AnalogFace.DISCS }
+        AnalogClockViews.delete(context, oldIds)
+        newIds.zip(discs).forEach { (id, selected) ->
+            if (selected) AnalogClockViews.save(context, id, AnalogFace.DISCS)
+            else AnalogClockViews.delete(context, intArrayOf(id))
+        }
+        super.onRestored(context, oldIds, newIds)
+    }
+
     internal fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
+        if (AnalogClockViews.face(context, id) == AnalogFace.DISCS) {
+            AnalogClockViews.render(context, manager, id, options)
+            return
+        }
         val views = AdaptiveWidgetViews.build(options, SizeF(140f, 100f)) { size ->
             val metrics = WidgetSizing.clock(size.width, size.height, context.resources.configuration.fontScale)
             RemoteViews(context.packageName, if (metrics.tall) R.layout.widget_clock_tall else R.layout.widget_clock).apply {
