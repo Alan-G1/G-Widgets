@@ -26,6 +26,24 @@ class WidgetSizingTest {
         assertTrue(tall.temperatureSp > compact.temperatureSp)
         assertTrue(tall.iconDp > compact.iconDp)
     }
+    @Test fun weatherSharesClassicTypographyAtTheSameSize() {
+        for ((w, h) in listOf(140f to 100f, 220f to 210f)) {
+            for (fontScale in listOf(1f, 1.5f)) {
+                val classic = WidgetSizing.clock(w, h, fontScale)
+                val weather = WidgetSizing.weather(w, h, "-4°", fontScale)
+                assertEquals(classic.timeSp, weather.temperatureSp, .001f)
+                assertEquals(classic.dateSp, weather.citySp, .001f)
+            }
+        }
+        val classic = WidgetSizing.clock(140f, 100f)
+        val weather = WidgetSizing.weather(140f, 100f, "-16°")
+        assertEquals(classic.timeSp, weather.temperatureSp, .001f)
+        val tallClock = WidgetSizing.clock(140f, 300f)
+        val tallWeather = WidgetSizing.weather(140f, 300f, "-16°")
+        assertEquals(tallClock.dateSp, tallWeather.citySp, .001f)
+        assertTrue(tallWeather.temperatureSp in 1f..tallClock.timeSp)
+    }
+
     @Test fun longerTemperatureFitsWithinWidth() {
         val short = WidgetSizing.weather(140f, 100f, "4°")
         val long = WidgetSizing.weather(140f, 100f, "-40°*")

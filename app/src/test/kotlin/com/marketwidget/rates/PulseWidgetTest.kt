@@ -112,30 +112,28 @@ class PulseWidgetTest {
         assertEquals(ImageView.ScaleType.FIT_CENTER, ink.scaleType)
     }
 
-    @Test fun landscapeContentHasEqualOpticalInsetsWithoutLargerType() {
+    @Test fun largerNaturalContentFollowsAlpha19ReferenceWithoutChangingBackground() {
         val font = Typeface.create(context.resources.getFont(R.font.google_sans), 700, false)
-        for ((w, h) in listOf(120 to 80, 140 to 96, 172 to 115, 232 to 160)) {
+        for ((w, h) in listOf(120 to 80, 140 to 96, 172 to 115, 232 to 160, 100 to 48, 120 to 172)) {
             val face = PulseViews.face(w.toFloat(), h.toFloat())
-            val before = PulseViews.previousGeometry(context, face, font)
+            val before = PulseViews.alpha19Geometry(context, face, font)
             val after = PulseViews.geometry(context, face, font)
-            val hour = after.fields.getValue(PulseViews.Part.HOUR)
-            val second = after.fields.getValue(PulseViews.Part.SECOND)
-            val paint = android.graphics.Paint().apply {
-                typeface = font
-                textSize = hour.sizePx
-                fontFeatureSettings = "tnum"
+            val factor = after.fields.getValue(PulseViews.Part.HOUR).sizePx /
+                before.fields.getValue(PulseViews.Part.HOUR).sizePx
+            assertTrue(factor >= 1f && factor <= PulseViews.CONTENT_GROWTH + .001f)
+            // Normal landscape hosts must receive the requested increase, not
+            // merely preserve the small alpha19 composition.
+            if (w >= 120 && h in (w * .65f).toInt()..(w * .72f).toInt())
+                assertEquals("$w x $h growth", 1.45f, factor, .015f)
+            for (part in PulseViews.Part.entries) {
+                val a = after.fields.getValue(part)
+                val b = before.fields.getValue(part)
+                assertEquals(b.sizePx * factor, a.sizePx, .01f)
+                assertTrue(a.x >= 0 && a.x + a.width <= w)
             }
-            val left = hour.x + PulseViews.leftInkInset(paint, PulseViews.Part.HOUR, hour.width)
-            val right = w - second.x - second.width
-            val top = after.inkTop
-            val bottom = h - after.inkBottom
-            assertEquals("$w x $h horizontal insets", left, right.toFloat(), 2f)
-            assertEquals("$w x $h top inset", left, top.toFloat(), 3f)
-            assertEquals("$w x $h bottom inset", right.toFloat(), bottom.toFloat(), 3f)
             assertEquals(w, after.width)
             assertEquals(h, after.height)
-            for (part in PulseViews.Part.entries)
-                assertTrue(after.fields.getValue(part).sizePx <= before.fields.getValue(part).sizePx + .001f)
+            assertTrue(after.inkTop >= 0 && after.inkBottom <= h)
         }
     }
 
