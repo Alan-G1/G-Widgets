@@ -63,4 +63,9 @@
     <string name="preview_value_btc">92 540,00</string>
     <string name="preview_value_eth">3 245,80</string>
     <string name="pulse_widget_description">Цифровые часы с секундами</string>
+    <string name="pulse_rc_name">Pulse (RC тест)</string>
+    <string name="pulse_rc_description">Экспериментальные часы Remote Compose; тест только для Android 16+</string>
+    <string name="pulse_rc_initial">Подготовка теста Pulse…</string>
+    <string name="pulse_rc_unsupported">Тест Remote Compose недоступен</string>
+    <string name="pulse_rc_failed">Ошибка создания Remote Compose</string>
 </resources>
