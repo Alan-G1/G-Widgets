@@ -8,7 +8,7 @@ application. Signing policy and app ID are unchanged.
 - DrawInstructions exists from API 35 but may be flagged or unavailable. The first
   experiment deliberately gates on Android 16/API 36 and uses WIDGETS_V6. A positive
   getSupportedVersion is not proof of launcher compatibility.
-- Host-side discrete wall-clock variables select digit images from two sets of ten
+- Host-side discrete wall-clock variables select two cells per field from horizontal strips of ten
   pre-rendered Google Sans glyphs (700/500). No repeating app timer, network access,
   alarm, wake lock or foreground service. The system host must be tested separately
   for actual redraw cadence, off-screen scheduling and power use.
@@ -19,7 +19,7 @@ application. Signing policy and app ID are unchanged.
   The original Pulse TextClock prototype remains available, but its cross-device
   font guarantee is unresolved. The experiment reports an unavailable/failed status
   rather than silently pretending to be the Remote Compose clock.
-- The signed alpha13 test APK is built on the private repository’s approved alpha branch.
+- The signed alpha14 test APK is built on the private repository’s approved alpha branch.
   Install it over the existing G•Widgets app and select Pulse (RC test) in the widget picker.
   Physical Pixel and Samsung launcher tests are still needed.
 
@@ -39,6 +39,8 @@ application. Signing policy and app ID are unchanged.
 
 ## Sources
 
+- https://developer.android.com/develop/ui/views/appwidgets/layouts
+- https://developer.android.com/reference/kotlin/androidx/compose/remote/creation/compose/layout/RemoteDrawScope
 - https://developer.android.com/develop/ui/compose/system/remote-compose
 - https://developer.android.com/jetpack/androidx/releases/compose-remote
 - https://developer.android.com/reference/android/widget/RemoteViews.DrawInstructions

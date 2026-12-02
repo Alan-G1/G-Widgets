@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.util.SizeF
 import android.util.TypedValue
 import android.widget.RemoteViews
-import kotlin.math.roundToInt
 
 /** A clock hosted by the launcher: no timer, service or alarm in the app process. */
 class PulseWidgetProvider : AppWidgetProvider() {
@@ -30,13 +29,21 @@ class PulseWidgetProvider : AppWidgetProvider() {
 }
 
 internal object PulseViews {
-    internal data class Metrics(val side: Float, val hour: Float, val minute: Float,
-        val second: Float, val inset: Float, val gap: Float)
+    const val UNITS = 240
+    enum class Part(val id: Int, val x: Int, val y: Int, val width: Int, val height: Int,
+                    val fontSize: Int, val weight: Int) {
+        HOUR(R.id.pulse_hour, 6, 58, 128, 124, 90, 700),
+        MINUTE(R.id.pulse_minute, 136, 50, 96, 84, 63, 700),
+        SECOND(R.id.pulse_second, 140, 136, 88, 54, 37, 500)
+    }
 
-    fun metrics(width: Float, height: Float): Metrics {
-        val side = if (width.isFinite() && height.isFinite() && width > 0 && height > 0)
-            minOf(width, height) else 120f
-        return Metrics(side, side * .83f, side * .40f, side * .235f, side * .055f, side * .035f)
+    fun side(width: Float, height: Float): Float =
+        if (width.isFinite() && height.isFinite() && width > 0 && height > 0) minOf(width, height)
+        else 120f
+
+    fun square(views: RemoteViews, side: Float) = views.apply {
+        setViewLayoutWidth(android.R.id.background, side, TypedValue.COMPLEX_UNIT_DIP)
+        setViewLayoutHeight(android.R.id.background, side, TypedValue.COMPLEX_UNIT_DIP)
     }
 
     fun live(context: Context, width: Float, height: Float, id: Int? = null): RemoteViews {
@@ -45,7 +52,17 @@ internal object PulseViews {
         // is experimental until verified in a separate launcher process.
         val layout = if (WidgetTypography.systemHasFont) R.layout.widget_pulse
             else R.layout.widget_pulse_bundled
-        return sized(context, layout, metrics(width, height)).apply {
+        val side = side(width, height)
+        val unit = side / UNITS
+        val dp = TypedValue.COMPLEX_UNIT_DIP
+        return square(RemoteViews(context.packageName, layout), side).apply {
+            for (part in Part.entries) {
+                setViewLayoutWidth(part.id, part.width * unit, dp)
+                setViewLayoutHeight(part.id, part.height * unit, dp)
+                setViewLayoutMargin(part.id, RemoteViews.MARGIN_LEFT, part.x * unit, dp)
+                setViewLayoutMargin(part.id, RemoteViews.MARGIN_TOP, part.y * unit, dp)
+                setTextViewTextSize(part.id, dp, part.fontSize * unit)
+            }
             if (id != null) {
                 val action = WidgetActionActivity.pending(context, id, WidgetActionActivity.CLOCK)
                 setOnClickPendingIntent(android.R.id.background, action)
@@ -56,21 +73,5 @@ internal object PulseViews {
         }
     }
 
-    fun preview(context: Context): RemoteViews =
-        WidgetTypography.apply(context, sized(context, R.layout.widget_pulse_preview,
-            metrics(120f, 120f)), 120f, preview = true)
-
-    private fun sized(context: Context, layout: Int, m: Metrics) =
-        RemoteViews(context.packageName, layout).apply {
-            val dp = TypedValue.COMPLEX_UNIT_DIP
-            setViewLayoutWidth(R.id.pulse_face, m.side, dp)
-            setViewLayoutHeight(R.id.pulse_face, m.side, dp)
-            val pad = (m.inset * context.resources.displayMetrics.density).roundToInt()
-            setViewPadding(R.id.pulse_face, pad, pad, pad, pad)
-            setViewLayoutMargin(R.id.pulse_right, RemoteViews.MARGIN_START, m.gap, dp)
-            setViewLayoutMargin(R.id.pulse_seconds_box, RemoteViews.MARGIN_TOP, m.gap, dp)
-            setTextViewTextSize(R.id.pulse_hour, dp, m.hour)
-            setTextViewTextSize(R.id.pulse_minute, dp, m.minute)
-            setTextViewTextSize(R.id.pulse_second, dp, m.second)
-        }
+    fun preview(context: Context) = RemoteViews(context.packageName, R.layout.widget_pulse_preview)
 }
