@@ -3,13 +3,8 @@
     android:layout_width="match_parent" android:layout_height="match_parent">
     <FrameLayout android:id="@+id/analog_face"
         android:layout_width="120dp" android:layout_height="120dp"
-        android:layout_gravity="center" android:layoutDirection="ltr">
-        <AnalogClock android:id="@+id/analog_clock"
-            android:layout_width="match_parent" android:layout_height="match_parent"
-            android:dial="@drawable/analog_dial_ticks"
-            android:hand_hour="@drawable/analog_hand_hour"
-            android:hand_minute="@drawable/analog_hand_minute"
-            android:hand_second="@drawable/analog_hand_second" />
+        android:layout_gravity="center" android:layoutDirection="ltr"
+        android:background="@drawable/analog_dial_ticks">
         <FrameLayout android:id="@+id/analog_date_box" android:layout_width="27dp" android:layout_height="18dp" android:layout_gravity="end|center_vertical" android:layout_marginEnd="7dp">
             <TextView android:fontFamily="@font/google_sans" android:text="01.12" android:id="@+id/analog_date"
             android:layout_width="match_parent" android:layout_height="match_parent"
@@ -21,5 +16,11 @@
                 android:tag="w700" android:importantForAccessibility="no" android:src="@drawable/ink_analog_date"
                 android:tint="@color/widget_button_text" android:scaleType="centerInside" />
         </FrameLayout>
+        <AnalogClock android:id="@+id/analog_clock"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:dial="@drawable/analog_dial_clear"
+            android:hand_hour="@drawable/analog_hand_hour"
+            android:hand_minute="@drawable/analog_hand_minute"
+            android:hand_second="@drawable/analog_hand_second" />
     </FrameLayout>
 </FrameLayout>

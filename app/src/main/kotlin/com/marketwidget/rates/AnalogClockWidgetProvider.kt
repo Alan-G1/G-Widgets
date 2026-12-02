@@ -5,9 +5,6 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
-import android.graphics.Paint
-import android.graphics.Rect
-import android.graphics.Typeface
 import android.os.Bundle
 import android.util.SizeF
 import android.util.TypedValue
@@ -49,7 +46,6 @@ internal object AnalogClockViews {
     fun views(context: Context, face: AnalogFace, side: Float, id: Int? = null, frame: DiscFrame? = null): RemoteViews =
         RemoteViews(context.packageName, face.layout).apply {
             val dp = TypedValue.COMPLEX_UNIT_DIP
-            val density = context.resources.displayMetrics.density
             setViewLayoutWidth(R.id.analog_face, side, dp)
             setViewLayoutHeight(R.id.analog_face, side, dp)
             if (id != null) {
@@ -59,45 +55,7 @@ internal object AnalogClockViews {
             if (face == AnalogFace.NUMBERS || face == AnalogFace.SQUARE_NUMBERS) {
                 val square = face == AnalogFace.SQUARE_NUMBERS
                 val textSize = side * if (square) .255f else .21f
-                val paint = if (square) Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    typeface = Typeface.create(context.resources.getFont(R.font.google_sans), 500, false)
-                    this.textSize = textSize * density
-                } else null
-                val metrics = paint?.fontMetricsInt
-                val bounds = Rect()
-                paint?.getTextBounds("0", 0, 1, bounds)
-                val capHeight = bounds.height()
-                val numerals = listOf(
-                    Triple("12", R.id.analog_number_12, RemoteViews.MARGIN_TOP),
-                    Triple("3", R.id.analog_number_3, RemoteViews.MARGIN_END),
-                    Triple("6", R.id.analog_number_6, RemoteViews.MARGIN_BOTTOM),
-                    Triple("9", R.id.analog_number_9, RemoteViews.MARGIN_START)
-                )
-                numerals.forEach { (number, numberId, margin) ->
-                    val boxId = when (numberId) {
-                        R.id.analog_number_12 -> R.id.analog_number_12_box
-                        R.id.analog_number_3 -> R.id.analog_number_3_box
-                        R.id.analog_number_6 -> R.id.analog_number_6_box
-                        else -> R.id.analog_number_9_box
-                    }
-                    val vertical = margin == RemoteViews.MARGIN_TOP || margin == RemoteViews.MARGIN_BOTTOM
-                    setViewLayoutWidth(boxId, side * if (vertical) .40f else .28f, dp)
-                    setViewLayoutHeight(boxId, side * .28f, dp)
-                    setTextViewTextSize(numberId, dp, textSize)
-                    var inset = side * .02f
-                    if (paint != null && metrics != null) {
-                        // TextView centers the font line. Center the numeral's visible bounds on the dial.
-                        paint.getTextBounds(number, 0, number.length, bounds)
-                        val shiftY = ((metrics.ascent + metrics.descent) / 2f - bounds.exactCenterY()) / density
-                        val heightCorrection = (bounds.height() - capHeight) / (2f * density)
-                        when (margin) {
-                            RemoteViews.MARGIN_TOP -> inset += shiftY + heightCorrection
-                            RemoteViews.MARGIN_BOTTOM -> inset += -shiftY + heightCorrection
-                            else -> setViewLayoutMargin(boxId, RemoteViews.MARGIN_TOP, shiftY, dp)
-                        }
-                    }
-                    setViewLayoutMargin(boxId, margin, inset, dp)
-                }
+                DialNumerals.apply(context, this, side, textSize)
             }
             if (face == AnalogFace.ORBITS) setTextViewTextSize(R.id.orbit_time, dp, side * .17f)
             if (face == AnalogFace.DISCS) (frame ?: DiscFrame(context, LocalTime.now())).apply(this, side)
