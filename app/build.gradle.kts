@@ -23,6 +23,7 @@ android {
 
     defaultConfig {
         applicationId = "com.marketwidget.rates"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = 31
         targetSdk = 35
         versionCode = 34
@@ -57,6 +58,8 @@ android {
 }
 
 dependencies {
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
     implementation("androidx.work:work-runtime:2.10.1")
     implementation("androidx.compose.remote:remote-creation-compose:1.0.0-alpha24")
     implementation("androidx.compose.remote:remote-creation-android:1.0.0-alpha24")
