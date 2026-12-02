@@ -25,9 +25,9 @@ class WidgetBackgroundTest {
         val expected = context.resources.getDimension(android.R.dimen.system_app_widget_background_radius)
         for (layout in layouts) {
             val root = RemoteViews(context.packageName, layout).apply(context, FrameLayout(context))
-            assertEquals(android.R.id.background, root.id)
-            assertTrue(root.background is GradientDrawable)
-            assertEquals(expected, (root.background as GradientDrawable).cornerRadius, .01f)
+            val background = root.findViewById<android.view.View>(android.R.id.background)
+            assertTrue(background.background is GradientDrawable)
+            assertEquals(expected, (background.background as GradientDrawable).cornerRadius, .01f)
         }
     }
 }

@@ -8,6 +8,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.util.SizeF
 import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
@@ -22,7 +23,6 @@ import androidx.compose.remote.creation.compose.layout.*
 import androidx.compose.remote.creation.compose.modifier.*
 import androidx.compose.remote.creation.compose.state.*
 import androidx.compose.remote.creation.profile.RcPlatformProfiles
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.CancellationException
@@ -50,10 +50,15 @@ class PulseRemoteComposeProbe : AppWidgetProvider() {
         CoroutineScope(Dispatchers.Main).launch {
             try {
                 // The Android 15 API is flagged; start with the platform-16 widget profile.
-                val views = if (Build.VERSION.SDK_INT >= 36) {
-                    withTimeout(7000L) { PulseRemoteDocument.create(app) }
-                } else status(app, R.string.pulse_rc_unsupported)
-                manager.updateAppWidget(ids, views)
+                if (Build.VERSION.SDK_INT >= 36) {
+                    val bytes = withTimeout(7000L) { PulseRemoteDocument.capture(app) }
+                    for (id in ids) {
+                        val options = manager.getAppWidgetOptions(id)
+                        manager.updateAppWidget(id, AdaptiveWidgetViews.build(options, SizeF(120f, 120f)) { size ->
+                            PulseRemoteDocument.views(app, bytes, PulseViews.side(size.width, size.height))
+                        })
+                    }
+                } else manager.updateAppWidget(ids, status(app, R.string.pulse_rc_unsupported))
             } catch (e: Exception) {
                 Log.w("PulseRC", "Capture or publication failed", e)
                 manager.updateAppWidget(ids, status(app, R.string.pulse_rc_failed))
@@ -75,27 +80,23 @@ class PulseRemoteComposeProbe : AppWidgetProvider() {
 
 /** App-owned digit rasterization avoids the launcher's font resource restrictions. */
 internal object PulseRemoteDigits {
-    const val WIDTH = 64
-    const val HEIGHT = 112
-
-    fun create(context: Context, weight: Int, color: Int): List<Bitmap> {
-        require(weight == 500 || weight == 700)
+    /** Ten cells per strip, all on the same baseline. The player selects a cell by clipping. */
+    fun strip(context: Context, part: PulseViews.Part, color: Int): Bitmap {
+        val cell = part.width / 2
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.create(context.resources.getFont(R.font.google_sans), weight, false)
-            textSize = 100f
+            typeface = Typeface.create(context.resources.getFont(R.font.google_sans), part.weight, false)
+            textSize = part.fontSize.toFloat()
             this.color = color
         }
-        // One scale for all digits of a weight; center visible ink in equal cells.
-        val bounds = (0..9).map { value -> Rect().also { paint.getTextBounds(value.toString(), 0, 1, it) } }
-        val scale = minOf((WIDTH - 4f) / bounds.maxOf { it.width() }.coerceAtLeast(1),
-            (HEIGHT - 4f) / bounds.maxOf { it.height() }.coerceAtLeast(1))
-        paint.textSize *= scale
-        return (0..9).map { value ->
-            val text = value.toString()
-            val ink = Rect().also { paint.getTextBounds(text, 0, 1, it) }
-            Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888).also { bitmap ->
-                Canvas(bitmap).drawText(text, WIDTH / 2f - ink.exactCenterX(),
-                    HEIGHT / 2f - ink.exactCenterY(), paint)
+        val bounds = Rect()
+        paint.getTextBounds("0", 0, 1, bounds)
+        val baseline = part.height / 2f - bounds.exactCenterY()
+        return Bitmap.createBitmap(cell * 10, part.height, Bitmap.Config.ARGB_8888).also { bitmap ->
+            val canvas = Canvas(bitmap)
+            for (digit in 0..9) {
+                val text = digit.toString()
+                paint.getTextBounds(text, 0, 1, bounds)
+                canvas.drawText(text, (digit + .5f) * cell - bounds.exactCenterX(), baseline, paint)
             }
         }
     }
@@ -105,74 +106,66 @@ internal object PulseRemoteDigits {
 @OptIn(ExperimentalRemoteCreationComposeApi::class, ExperimentalRemoteCreationApi::class)
 @Suppress("RestrictedApiAndroidX")
 internal object PulseRemoteDocument {
-    suspend fun create(context: Context): RemoteViews {
-        val reported = RemoteViews.DrawInstructions.getSupportedVersion()
-        Log.i("PulseRC", "Host draw-instructions version: $reported")
-        if (reported <= 0L) error("No draw-instructions support reported")
-        val color = context.getColor(R.color.widget_text_primary)
-        val bold = PulseRemoteDigits.create(context, 700, color).map { it.asImageBitmap().rb }
-        val medium = PulseRemoteDigits.create(context, 500, color).map { it.asImageBitmap().rb }
-        val background = drawableBitmap(context, R.drawable.widget_background, 240, 240).asImageBitmap().rb
-        val pill = drawableBitmap(context, R.drawable.analog_date_pill, 96, 80).asImageBitmap().rb
+    // A native square constrains the player even when the launcher offers a tall 2×2 cell.
+    fun views(context: Context, bytes: ByteArray, side: Float): RemoteViews {
+        val player = RemoteViews(RemoteViews.DrawInstructions.Builder(listOf(bytes)).build())
+        return PulseViews.square(RemoteViews(context.packageName, R.layout.widget_pulse_rc), side).apply {
+            removeAllViews(android.R.id.background)
+            addView(android.R.id.background, player)
+        }
+    }
+
+    suspend fun capture(context: Context): ByteArray {
+        check(RemoteViews.DrawInstructions.getSupportedVersion() > 0) { "Draw instructions unavailable" }
+        val units = PulseViews.UNITS
+        val face = Bitmap.createBitmap(units, units, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(face)
+        val background = requireNotNull(context.getDrawable(R.drawable.widget_background)).mutate()
+        background.setBounds(0, 0, units, units)
+        background.draw(canvas)
+        val pill = requireNotNull(context.getDrawable(R.drawable.analog_date_pill)).mutate()
+        val seconds = PulseViews.Part.SECOND
+        pill.setBounds(seconds.x, seconds.y, seconds.x + seconds.width, seconds.y + seconds.height)
+        pill.draw(canvas)
+        val plate = face.asImageBitmap().rb
+        val strips = PulseViews.Part.entries.associateWith { part ->
+            val color = if (part == seconds) R.color.widget_button_text else R.color.widget_text_primary
+            PulseRemoteDigits.strip(context, part, context.getColor(color)).asImageBitmap().rb
+        }
         val is24 = DateFormat.is24HourFormat(context)
-        val density = context.resources.displayMetrics.density
         val document = captureSingleRemoteDocument(
             context = context,
-            creationDisplayInfo = createCreationDisplayInfo(context, Size(120f * density, 120f * density)),
+            creationDisplayInfo = createCreationDisplayInfo(context, Size(units.toFloat(), units.toFloat())),
             profile = RcPlatformProfiles.WIDGETS_V6
         ) {
             val hour = RemoteTimeVariables.hourOfDay
             val h = if (is24) hour else (hour + 11) % 12 + 1
-            val minute = RemoteTimeVariables.minuteOfDay % 60
-            val second = RemoteTimeVariables.secondOfHour % 60
-            RemoteBox(modifier = RemoteModifier.fillMaxSize(), contentAlignment = RemoteAlignment.Center) {
-                RemoteImage(background, null, RemoteModifier.fillMaxSize(), contentScale = RemoteContentScale.FillBounds)
-                RemoteRow(horizontalArrangement = RemoteArrangement.spacedBy(3.rdp),
-                    verticalAlignment = RemoteAlignment.CenterVertically) {
-                    pair(h, bold, 29, 94)
-                    RemoteColumn(verticalArrangement = RemoteArrangement.spacedBy(3.rdp),
-                        horizontalAlignment = RemoteAlignment.CenterHorizontally) {
-                        pair(minute, bold, 20, 45)
-                        RemoteBox(modifier = RemoteModifier.width(42.rdp).height(36.rdp),
-                            contentAlignment = RemoteAlignment.Center) {
-                            RemoteImage(pill, null, RemoteModifier.fillMaxSize(), contentScale = RemoteContentScale.FillBounds)
-                            pair(second, medium, 13, 25)
-                        }
-                    }
+            val m = RemoteTimeVariables.minuteOfDay % 60
+            val s = RemoteTimeVariables.secondOfHour % 60
+            RemoteCanvas(modifier = RemoteModifier.fillMaxSize()) {
+                val factor = width.min(height) / units.toFloat().rf
+                scale(factor, factor, RemoteOffset.Zero) {
+                    drawImage(plate)
+                    drawPair(PulseViews.Part.HOUR, strips.getValue(PulseViews.Part.HOUR), h)
+                    drawPair(PulseViews.Part.MINUTE, strips.getValue(PulseViews.Part.MINUTE), m)
+                    drawPair(seconds, strips.getValue(seconds), s)
                 }
             }
         }
-        // Keep the experiment's transaction small. A host may reject unsupported operations
-        // asynchronously; successful publication does not prove that the launcher drew it.
         require(document.bytes.size in 1..900_000) { "Unexpected document size" }
-        Log.i("PulseRC", "Published document bytes: ${document.bytes.size}")
-        return RemoteViews(RemoteViews.DrawInstructions.Builder(listOf(document.bytes)).build())
+        return document.bytes
     }
 
-    private fun drawableBitmap(context: Context, id: Int, width: Int, height: Int): Bitmap {
-        val d = requireNotNull(context.getDrawable(id)).mutate()
-        return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
-            d.setBounds(0, 0, width, height)
-            d.draw(Canvas(it))
-        }
-    }
-
-    @Composable
-    @RemoteComposable
-    private fun pair(value: RemoteInt, glyphs: List<RemoteImageBitmap>, width: Int, height: Int) {
-        RemoteRow {
-            digit(value / 10, glyphs, width, height)
-            digit(value % 10, glyphs, width, height)
-        }
-    }
-
-    @Composable
-    @RemoteComposable
-    private fun digit(value: RemoteInt, glyphs: List<RemoteImageBitmap>, width: Int, height: Int) {
-        RemoteStateLayout(value, *(0..9).toList().toIntArray(),
-            modifier = RemoteModifier.width(width.rdp).height(height.rdp)) { index ->
-            RemoteImage(glyphs[index], index.toString().rs, RemoteModifier.fillMaxSize(),
-                contentScale = RemoteContentScale.FillBounds)
+    private fun RemoteDrawScope.drawPair(part: PulseViews.Part, strip: RemoteImageBitmap, value: RemoteInt) {
+        val cell = part.width / 2
+        for (index in 0..1) {
+            val digit = if (index == 0) value / 10 else value % 10
+            val x = part.x + index * cell
+            val left = x.toFloat().rf
+            val top = part.y.toFloat().rf
+            clipRect(left, top, (x + cell).toFloat().rf, (part.y + part.height).toFloat().rf) {
+                drawImage(strip, RemoteOffset(left - digit.toRemoteFloat() * cell.toFloat().rf, top))
+            }
         }
     }
 }
