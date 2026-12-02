@@ -1,0 +1,21 @@
+# G•Weather — providers (2.2.0 alpha01)
+
+Open-Meteo remains the default; choose Best Match, ECMWF IFS, ECMWF AIFS, DWD ICON or NOAA GFS. The app default is inherited unless a widget overrides it. Old widget preferences are retained; changing location or effective model invalidates the displayed snapshot and revision. Requests for the same coordinates and model are shared within a worker run. Geocoding is unchanged.
+
+## MET Norway (independent provider, not active)
+The offline Locationforecast 2.0 parser is implemented and unit-tested with fixtures only. No live requests are issued. The provider is clearly marked unavailable in this alpha. Before enabling network access, the owner must read and accept the current terms, decide on a compliant proxy/contact setup, and implement local caching, Expires, If-Modified-Since, compression and request intervals. The 5 November 2026 terms prohibit fetching when the mobile app is not in use. A foreground fetch and subsequent offline rendering from a timestamped forecast cache must not be presented as live observations. The MET Norway service name and attribution must not imply endorsement by Yr.
+
+## References
+- [Open-Meteo models](https://open-meteo.com/en/docs)
+- [Open-Meteo OpenAPI](https://github.com/open-meteo/open-meteo/blob/main/openapi/forecast.yml)
+- [MET Norway terms](https://docs.api.met.no/doc/TermsOfService)
+- [Locationforecast](https://api.met.no/weatherapi/locationforecast/2.0/documentation)
+- [Android widgets: configuration](https://developer.android.com/develop/ui/views/appwidgets/configuration)
+- [Android widgets: advanced](https://developer.android.com/develop/ui/views/appwidgets/advanced)
+- [WorkManager periodic work](https://developer.android.com/develop/background-work/background-tasks/persistent/getting-started/define-work)
+- [Android shared preferences](https://developer.android.com/training/data-storage/shared-preferences)
+
+## Alpha acceptance
+- Install the signed alpha over 2.1.0; no package ID or signature changes.
+- Test default and per-widget models, existing widgets, city changes, offline states and resizing.
+- Check dark/light themes and EN/RU locales. Validate API responses in Russia/CIS separately.

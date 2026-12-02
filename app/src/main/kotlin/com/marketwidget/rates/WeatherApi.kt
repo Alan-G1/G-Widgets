@@ -51,11 +51,13 @@ internal object WeatherApi {
         }
     }
 
-    fun forecast(city: WeatherCity): WeatherSnapshot {
-        val url = "https://api.open-meteo.com/v1/forecast?latitude=" + city.latitude +
+    internal fun forecastUrl(city: WeatherCity, source: WeatherSource): String =
+        "https://api.open-meteo.com/v1/forecast?latitude=" + city.latitude +
             "&longitude=" + city.longitude + "&current=temperature_2m,weather_code,is_day" +
-            "&temperature_unit=celsius&timezone=auto"
-        val current = getJson(url).getJSONObject("current")
+            "&temperature_unit=celsius&timezone=auto&models=" + source.apiModel
+
+    fun forecast(city: WeatherCity, source: WeatherSource = WeatherSource.BEST_MATCH): WeatherSnapshot {
+        val current = getJson(forecastUrl(city, source)).getJSONObject("current")
         val temp = current.getDouble("temperature_2m")
         require(temp.isFinite())
         return WeatherSnapshot(temp.roundToInt().toString() + "°",

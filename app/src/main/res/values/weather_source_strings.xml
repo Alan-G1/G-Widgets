@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_settings_hint">Customize your widgets</string>
+    <string name="home_rates">Rates</string>
+    <string name="home_rates_hint">Currencies, cryptocurrencies and other assets</string>
+    <string name="home_weather">Weather</string>
+    <string name="home_weather_hint">Weather source and model</string>
+    <string name="home_clocks">Clocks</string>
+    <string name="home_clocks_hint">Digital and analog styles</string>
+    <string name="home_clocks_info">Choose a clock style when adding a widget, or reconfigure the clock from the launcher.</string>
+    <string name="weather_provider_heading">WEATHER PROVIDER</string>
+    <string name="weather_model_heading">Weather model</string>
+    <string name="weather_use_default">App default (%1$s)</string>
+    <string name="weather_default_hint">Choose the model used by widgets that follow the app default.</string>
+    <string name="weather_met_pending">Independent provider · not enabled in this alpha. MET Norway requires foreground-only requests, caching and a proxy design.</string>
+    <string name="weather_met_terms">MET Norway terms of service</string>
+    <string name="weather_save">Save settings</string>
+    <string name="weather_saved">Weather settings saved</string>
+    <string name="weather_update_interval">Open-Meteo updates approximately every 30 minutes, subject to Android scheduling.</string>
+    <string name="weather_data_license">Weather data license · CC BY 4.0</string>
+</resources>

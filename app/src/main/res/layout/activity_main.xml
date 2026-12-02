@@ -17,6 +17,10 @@
         android:orientation="vertical"
         android:paddingBottom="18dp">
 
+        <ImageButton android:id="@+id/rates_back" android:layout_width="48dp"
+            android:layout_height="48dp" android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_settings_back" android:tint="@color/widget_text_primary"
+            android:contentDescription="@string/weather_back" />
         <TextView android:fontFamily="@font/google_sans"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

@@ -9,7 +9,15 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.2.21-7F52FF)
 ![JDK](https://img.shields.io/badge/JDK-17-437291)
 
-> **Версия 2.1.0.** Основана на alpha20, одобренной владельцем после проверки на смартфоне. [Сборки и тесты](https://github.com/alan140503-hub/G-Widgets/actions).
+> **Версия 2.1.0.** Основана на alpha20, одобренной владельцем после проверки на смартфоне. [Сборки и тесты](https://github.com/Alan-G1/G-Widgets/actions).
+
+## В разработке: 2.2.0-alpha01
+
+- Главный экран с категориями «Котировки», «Погода» и «Часы».
+- G•Weather: общая модель Open-Meteo и индивидуальная настройка каждого экземпляра. Best Match, ECMWF IFS, ECMWF AIFS, DWD ICON и NOAA GFS.
+- При изменении города или модели старое показание не выдаётся за данные нового источника. Одинаковые запросы объединяются в рамках одного обновления.
+- MET Norway: подготовлен офлайн-парсер и обозначена будущая интеграция; сетевой доступ пока не включён из-за требований API. [Подробности](docs/weather-providers.md).
+- Стабильный выпуск остаётся 2.1.0; alpha01 использует versionCode 42.
 
 ## Что нового в 2.1.0
 
@@ -47,7 +55,7 @@
 
 ## Установка и использование
 
-1. Скачай APK из [GitHub Releases](https://github.com/alan140503-hub/G-Widgets/releases) и установи на Android 12 или новее. Тестовые сборки доступны в [GitHub Actions](https://github.com/alan140503-hub/G-Widgets/actions).
+1. Скачай APK из [GitHub Releases](https://github.com/Alan-G1/G-Widgets/releases) и установи на Android 12 или новее. Тестовые сборки доступны в [GitHub Actions](https://github.com/Alan-G1/G-Widgets/actions).
 2. Открой G•Widgets хотя бы один раз.
 3. Нажми и удерживай свободное место на рабочем столе → **Виджеты** → **G•Widgets**.
 4. Выбери G•Rates, G•Clock, G•Clock Analog или G•Weather и перетащи на экран.
@@ -133,7 +141,7 @@ gradle testDebugUnitTest assembleDebug --no-daemon
 
 APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
-GitHub Actions проверяет сборки при push. Подписанные alpha и стабильные APK из согласованных веток используют исходный сертификат и applicationId. Для установки скачивать **G-Widgets-compatible-apk**; отдельного DEV-приложения нет. [Порядок alpha-сборок](docs/alpha-builds.md). [Все сборки](https://github.com/alan140503-hub/G-Widgets/actions).
+GitHub Actions проверяет сборки при push. Подписанные alpha и стабильные APK из согласованных веток используют исходный сертификат и applicationId. Для установки скачивать **G-Widgets-compatible-apk**; отдельного DEV-приложения нет. [Порядок alpha-сборок](docs/alpha-builds.md). [Все сборки](https://github.com/Alan-G1/G-Widgets/actions).
 
 ## План разработки
 
@@ -157,7 +165,7 @@ GitHub Actions проверяет сборки при push. Подписанны
 
 - `main` — актуальный код G•Widgets.
 - Временные ветки используются для отдельных задач, после проверки объединяются в `main`.
-- [Releases](https://github.com/alan140503-hub/G-Widgets/releases) — опубликованные APK и история версий.
-- [v1.1.4](https://github.com/alan140503-hub/G-Widgets/releases/tag/v1.1.4) — предыдущий выпуск ALAN G • RATES.
+- [Releases](https://github.com/Alan-G1/G-Widgets/releases) — опубликованные APK и история версий.
+- [v1.1.4](https://github.com/Alan-G1/G-Widgets/releases/tag/v1.1.4) — предыдущий выпуск ALAN G • RATES.
 
 Правила разработки: [AGENTS.md](AGENTS.md). Сохраняется прежний applicationId и совместимая подпись APK; миграция ключа подписи описана в [инструкции](docs/signing-migration.md). G•Widgets распространяется как подписанный debug APK через GitHub Releases, не как релиз Google Play.
