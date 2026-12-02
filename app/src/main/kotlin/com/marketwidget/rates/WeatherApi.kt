@@ -7,7 +7,8 @@ import java.net.URLEncoder
 import kotlin.math.roundToInt
 
 internal data class WeatherCity(val label: String, val latitude: Double, val longitude: Double, val name: String = label.substringBefore(',').trim())
-internal data class WeatherSnapshot(val temperature: String, val code: Int, val isDay: Boolean)
+internal data class WeatherSnapshot(val temperature: String, val code: Int, val isDay: Boolean,
+    val celsius: Double? = null)
 
 internal object WeatherApi {
     private const val MAX_BYTES = 512 * 1024
@@ -61,7 +62,7 @@ internal object WeatherApi {
         val temp = current.getDouble("temperature_2m")
         require(temp.isFinite())
         return WeatherSnapshot(temp.roundToInt().toString() + "°",
-            current.optInt("weather_code", -1), current.optInt("is_day", 1) == 1)
+            current.optInt("weather_code", -1), current.optInt("is_day", 1) == 1, temp)
     }
 
     // Compatibility with the previous version's cached condition strings.

@@ -34,7 +34,7 @@ internal object WeatherWidgets {
         return WeatherCity(label, lat, lon, p.getString("city_name", null) ?: label.substringBefore(',').trim())
     }
     internal fun invalidateReading(edit: android.content.SharedPreferences.Editor) = edit
-        .remove("temp").remove("weather_code").remove("is_day").remove("updated")
+        .remove("temp").remove("temp_celsius").remove("weather_code").remove("is_day").remove("updated")
         .remove("failed").remove("condition").remove("forecast")
         .putString("revision", java.util.UUID.randomUUID().toString())
 
@@ -72,7 +72,11 @@ internal object WeatherWidgets {
             "thunder" -> R.drawable.weather_thunder
             else -> R.drawable.weather_unknown
         }
-        val temperature = p.getString("temp", "—°") ?: "—°"
+        val unit = WeatherSourceSettings.temperature(context)
+        val raw = p.getString("temp_celsius", null)
+        val legacy = p.getString("temp", null)
+        val temperature = unit.format(raw, legacy)
+        val accessibleTemperature = unit.format(raw, legacy, explicitUnit = true)
         val displayed = if (stale) temperature + "*" else temperature
         val manager = AppWidgetManager.getInstance(context)
         val views = AdaptiveWidgetViews.build(options ?: manager.getAppWidgetOptions(id), SizeF(140f, 100f)) { size ->
@@ -87,7 +91,8 @@ internal object WeatherWidgets {
             views.setTextViewText(R.id.weather_temp, displayed)
             views.setImageViewResource(R.id.weather_icon, icon)
             val condition = context.getString(WeatherApi.weatherDescription(code))
-            val reading = if (stale) context.getString(R.string.widget_stale_reading, temperature) else temperature
+            val reading = if (stale) context.getString(R.string.widget_stale_reading, accessibleTemperature)
+                else accessibleTemperature
             views.setContentDescription(R.id.weather_icon, condition)
             views.setContentDescription(R.id.weather_reading, context.getString(R.string.weather_reading_description,
                 condition, reading, context.getString(R.string.widget_action_weather)))
