@@ -18,8 +18,8 @@
             android:textSize="26dp" android:textColor="@color/widget_text_primary"
             android:format12Hour="mm" android:format24Hour="mm" />
         <TextClock android:id="@+id/pulse_second"
-            android:layout_width="42dp" android:layout_height="29dp"
-            android:layout_gravity="top|left" android:layout_marginLeft="72dp" android:layout_marginTop="43dp"
+            android:layout_width="42dp" android:layout_height="32dp"
+            android:layout_gravity="top|left" android:layout_marginLeft="72dp" android:layout_marginTop="40dp"
             android:background="@drawable/analog_date_pill"
             android:gravity="center" android:fontFamily="google-sans" android:textFontWeight="500"
             android:fontFeatureSettings="tnum" android:includeFontPadding="false" android:singleLine="true"

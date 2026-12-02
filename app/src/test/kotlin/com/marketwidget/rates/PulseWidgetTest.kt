@@ -1,6 +1,7 @@
 package com.marketwidget.rates
 
 import android.view.View
+import android.graphics.Rect
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.RemoteViews
@@ -55,6 +56,27 @@ class PulseWidgetTest {
                     clock.paint.descent() - clock.paint.ascent() <= clock.height)
                 assertTrue(clock.left >= 0 && clock.right <= w)
                 assertTrue(clock.top >= 0 && clock.bottom <= height)
+                if (part != PulseViews.Part.SECOND) {
+                    val ink = PulseViews.digitEnvelope(clock, part)
+                    val targetTop = height * PulseViews.INK_TOP / PulseViews.HEIGHT.toFloat()
+                    val targetBottom = height * (if (part == PulseViews.Part.HOUR)
+                        PulseViews.INK_BOTTOM else PulseViews.MINUTE_INK_BOTTOM) / PulseViews.HEIGHT.toFloat()
+                    fun edge(y: Int) = clock.top + clock.translationY +
+                        (clock.baseline + y - clock.pivotY) * clock.scaleY + clock.pivotY
+                    assertEquals("${part.name} ink top ${w}x$h", targetTop, edge(ink.top), 2f)
+                    assertEquals("${part.name} ink bottom ${w}x$h", targetBottom, edge(ink.bottom), 2f)
+                    for (value in 0..limit) {
+                        val pair = value.toString().padStart(2, '0')
+                        val bounds = Rect()
+                        clock.paint.getTextBounds(pair, 0, pair.length, bounds)
+                        val tolerance = maxOf(3f, (targetBottom - targetTop) * .10f)
+                        assertTrue("$pair: top ink", abs(edge(bounds.top) - targetTop) <= tolerance)
+                        assertTrue("$pair: bottom ink", abs(edge(bounds.bottom) - targetBottom) <= tolerance)
+                    }
+                } else {
+                    assertEquals(height * PulseViews.INK_BOTTOM / PulseViews.HEIGHT.toFloat(),
+                        clock.bottom.toFloat(), 2f)
+                }
             }
         }
     }

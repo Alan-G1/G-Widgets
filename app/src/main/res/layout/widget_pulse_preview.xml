@@ -6,18 +6,18 @@
         <ImageView android:id="@+id/pulse_hour"
             android:layout_width="67dp" android:layout_height="72dp"
             android:layout_gravity="top|left" android:layout_marginLeft="3dp" android:layout_marginTop="4dp"
-            android:src="@drawable/pulse_sample_hour" android:scaleType="fitCenter"
+            android:src="@drawable/pulse_sample_hour" android:scaleType="fitXY"
             android:tint="@color/widget_text_primary" android:contentDescription="03" />
         <ImageView android:id="@+id/pulse_minute"
             android:layout_width="46dp" android:layout_height="38dp"
             android:layout_gravity="top|left" android:layout_marginLeft="70dp" android:layout_marginTop="4dp"
-            android:src="@drawable/pulse_sample_minute" android:scaleType="fitCenter"
+            android:src="@drawable/pulse_sample_minute" android:scaleType="fitXY"
             android:tint="@color/widget_text_primary" android:contentDescription="40" />
         <ImageView android:id="@+id/pulse_second"
-            android:layout_width="42dp" android:layout_height="29dp"
-            android:layout_gravity="top|left" android:layout_marginLeft="72dp" android:layout_marginTop="43dp"
+            android:layout_width="42dp" android:layout_height="32dp"
+            android:layout_gravity="top|left" android:layout_marginLeft="72dp" android:layout_marginTop="40dp"
             android:background="@drawable/analog_date_pill"
-            android:src="@drawable/pulse_sample_second" android:scaleType="fitCenter"
+            android:src="@drawable/pulse_sample_second" android:scaleType="fitXY"
             android:tint="@color/widget_button_text" android:contentDescription="27" />
     </FrameLayout>
 </FrameLayout>
