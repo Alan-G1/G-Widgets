@@ -12,8 +12,6 @@
     <string name="weather_model_heading">Weather model</string>
     <string name="weather_use_default">App default (%1$s)</string>
     <string name="weather_default_hint">Choose the model used by widgets that follow the app default.</string>
-    <string name="weather_met_pending">Independent provider · not enabled in this alpha. MET Norway requires foreground-only requests, caching and a proxy design.</string>
-    <string name="weather_met_terms">MET Norway terms of service</string>
     <string name="weather_save">Save settings</string>
     <string name="weather_saved">Weather settings saved</string>
     <string name="weather_update_interval">Open-Meteo updates approximately every 30 minutes, subject to Android scheduling.</string>

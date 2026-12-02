@@ -56,4 +56,20 @@ class SettingsUiTest {
         assertEquals(R.id.rates_back, root.getChildAt(0).id)
         assertNotNull(root.getChildAt(1).findViewById<View>(R.id.selection_count))
     }
+
+    @Test fun onlyOpenMeteoIsShownAndModelRemainsSelectable() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        for (allowDefault in listOf(false, true)) {
+            val root = LinearLayout(activity)
+            val picker = WeatherSourcePicker(activity, root, WeatherSource.DWD_ICON, allowDefault)
+            assertEquals(2, root.childCount)
+            val provider = root.getChildAt(0) as LinearLayout
+            assertFalse(provider.isClickable)
+            assertEquals(1, provider.childCount)
+            val labels = provider.getChildAt(0) as LinearLayout
+            assertEquals("Open-Meteo", (labels.getChildAt(1) as android.widget.TextView).text.toString())
+            assertTrue(root.getChildAt(1).isClickable)
+            assertEquals(WeatherSource.DWD_ICON, picker.selected())
+        }
+    }
 }

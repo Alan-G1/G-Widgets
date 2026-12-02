@@ -1,15 +1,10 @@
-# G•Weather — providers (2.2.0 alpha08)
+# G•Weather — providers (2.2.0 alpha12)
 
-Open-Meteo remains the default; choose Best Match, ECMWF IFS, ECMWF AIFS, DWD ICON or NOAA GFS. The app default is inherited unless a widget overrides it. Old widget preferences are retained; changing location or effective model invalidates the displayed snapshot and revision. Requests for the same coordinates and model are shared within a worker run. Geocoding is unchanged.
-
-## MET Norway (independent provider, not active)
-The offline Locationforecast 2.0 parser is implemented and unit-tested with fixtures only. No live requests are issued. The provider is clearly marked unavailable in this alpha. Before enabling network access, the owner must read and accept the current terms, decide on a compliant proxy/contact setup, and implement local caching, Expires, If-Modified-Since, compression and request intervals. The 5 November 2026 terms prohibit fetching when the mobile app is not in use. A foreground fetch and subsequent offline rendering from a timestamped forecast cache must not be presented as live observations. The MET Norway service name and attribution must not imply endorsement by Yr.
+Open-Meteo is the sole weather provider; choose Best Match, ECMWF IFS, ECMWF AIFS, DWD ICON or NOAA GFS. The app default is inherited unless a widget overrides it. Old widget preferences are retained; changing location or effective model invalidates the displayed snapshot and revision. Requests for the same coordinates and model are shared within a worker run. Geocoding is unchanged.
 
 ## References
 - [Open-Meteo models](https://open-meteo.com/en/docs)
 - [Open-Meteo OpenAPI](https://github.com/open-meteo/open-meteo/blob/main/openapi/forecast.yml)
-- [MET Norway terms](https://docs.api.met.no/doc/TermsOfService)
-- [Locationforecast](https://api.met.no/weatherapi/locationforecast/2.0/documentation)
 - [Android widgets: configuration](https://developer.android.com/develop/ui/views/appwidgets/configuration)
 - [Android widgets: advanced](https://developer.android.com/develop/ui/views/appwidgets/advanced)
 - [WorkManager periodic work](https://developer.android.com/develop/background-work/background-tasks/persistent/getting-started/define-work)
@@ -28,7 +23,7 @@ The offline Locationforecast 2.0 parser is implemented and unit-tested with fixt
 Compact horizontal category cards with dynamic palette icon containers, Google Sans labels and trailing chevrons. Existing weather artwork is reused without altering widget resources. [Android ImageView](https://developer.android.com/reference/android/widget/ImageView) · [LinearLayout](https://developer.android.com/reference/android/widget/LinearLayout).
 
 ## Weather settings (alpha04)
-Compact preference rows and single-choice dialogs use bundled Google Sans and dynamic palette colors. Global model and temperature changes save immediately. Per-widget model selection is staged until city selection or Save settings. Celsius is the default; Fahrenheit is explicitly marked. The worker stores original Celsius precision separately from the legacy rounded cache. Unit changes only re-render widgets, without invalidating the cache or scheduling network work. Legacy cache values can be converted approximately until the next successful fetch. MET Norway remains disabled. [Android dialogs](https://developer.android.com/develop/ui/views/components/dialogs) · [RadioButton](https://developer.android.com/reference/android/widget/RadioButton) · [Widget updates](https://developer.android.com/develop/ui/views/appwidgets/advanced).
+Compact preference rows and single-choice dialogs use bundled Google Sans and dynamic palette colors. Global model and temperature changes save immediately. Per-widget model selection is staged until city selection or Save settings. Celsius is the default; Fahrenheit is explicitly marked. The worker stores original Celsius precision separately from the legacy rounded cache. Unit changes only re-render widgets, without invalidating the cache or scheduling network work. Legacy cache values can be converted approximately until the next successful fetch. [Android dialogs](https://developer.android.com/develop/ui/views/components/dialogs) · [RadioButton](https://developer.android.com/reference/android/widget/RadioButton) · [Widget updates](https://developer.android.com/develop/ui/views/appwidgets/advanced).
 
 ## UI corrections (alpha05)
 All home category cards share the maximum natural measured height at the current width and font scale, with narrower horizontal bounds and reduced padding. Weather settings end after the update interval; the existing attribution in city configuration links to the official Open-Meteo license page. Scrollbars are hidden while scrolling remains available. Content is clipped to the inset-safe viewport. [Android LinearLayout](https://developer.android.com/reference/android/widget/LinearLayout) · [Android View](https://developer.android.com/reference/android/view/View) · [Open-Meteo attribution](https://open-meteo.com/en/license).
@@ -46,3 +41,6 @@ Replace the fixed 240 dpi text/dial limit and 300 px Discs layers with native-de
 
 ## Raster CI regression (alpha08)
 The weather glyph-width test now explicitly uses Robolectric native graphics and checks measured bundled-font width, physical density, and nontransparent glyph pixels. The separate disc geometry and budget tests remain enabled. Production rendering is unchanged from the successful alpha07 raster-budget commit. [Robolectric native graphics simulator](https://robolectric.org/simulator/) · [Android Paint](https://developer.android.com/reference/android/graphics/Paint) · [Android Bitmap](https://developer.android.com/reference/android/graphics/Bitmap).
+
+## Single provider (alpha12)
+Only Open-Meteo is supported. Provider name is informational, with no chooser or arrow; model and temperature selection remain interactive. The unused second-provider parser, resources and parser-specific tests are removed. A regression test verifies the provider row is non-clickable in both settings modes, and the five existing model identifiers and preference keys remain unchanged. [Android settings components and attributes](https://developer.android.com/develop/ui/views/components/settings/components-and-attributes).

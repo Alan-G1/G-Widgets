@@ -12,12 +12,8 @@ internal class WeatherSourcePicker(
     private var selection: WeatherSource? = if (allowDefault) initial else initial ?: WeatherSource.BEST_MATCH
 
     init {
-        SettingsUi.preference(activity, root, R.string.weather_provider_title, "Open-Meteo") {
-            WeatherChoiceDialog.show(activity, R.string.weather_provider_title, listOf(
-                WeatherChoiceDialog.Option("Open-Meteo"),
-                WeatherChoiceDialog.Option("MET Norway (Yr)", activity.getString(R.string.weather_met_pending), false)
-            ), 0) {}
-        }
+        // A single provider is informational, not a clickable choice.
+        SettingsUi.preference(activity, root, R.string.weather_provider_title, "Open-Meteo")
         lateinit var summary: android.widget.TextView
         summary = SettingsUi.preference(activity, root, R.string.weather_model_heading, selectionLabel()) {
             val options = (if (allowDefault) listOf(WeatherChoiceDialog.Option(defaultLabel())) else emptyList()) +
