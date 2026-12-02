@@ -350,6 +350,8 @@
                 android:layout_width="46dp"
                 android:layout_height="46dp"
                 android:scaleType="fitCenter"
+                android:background="@drawable/bg_instrument_icon_circle"
+                android:clipToOutline="true"
                 android:contentDescription="MNT / USDT"
                 android:src="@drawable/logo_mnt" />
 
@@ -459,7 +461,7 @@
                 android:background="@drawable/bg_instrument_icon_circle"
                 android:clipToOutline="true"
                 android:contentDescription="ETH / USDT"
-                android:src="@drawable/logo_eth" />
+                android:src="@drawable/logo_eth_supplied" />
 
             <LinearLayout
                 android:layout_width="0dp"

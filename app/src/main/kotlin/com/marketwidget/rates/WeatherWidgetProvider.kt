@@ -88,7 +88,7 @@ internal object WeatherWidgets {
             views.setOnClickPendingIntent(R.id.weather_reading, openWeather)
             views.setOnClickPendingIntent(R.id.weather_icon, openWeather)
             views.setOnClickPendingIntent(R.id.weather_temp, openWeather)
-            WidgetTypography.apply(context, views, (size.width - 24f).coerceAtLeast(24f))
+            WidgetTypography.apply(context, views, (size.width - 20f).coerceAtLeast(24f))
         }
         manager.updateAppWidget(id, views)
     }

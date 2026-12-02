@@ -75,7 +75,56 @@ internal object PulseViews {
 
     /** The font is never transformed. Solve for a common visible height, then
      * derive both column widths from the natural advances of the widest pairs. */
+    const val CONTENT_GROWTH = 1.45f
+
     internal fun geometry(context: Context, face: Face, font: Typeface): Geometry {
+        val old = alpha19Geometry(context, face, font)
+        val hour = old.fields.getValue(Part.HOUR)
+        val minute = old.fields.getValue(Part.MINUTE)
+        val second = old.fields.getValue(Part.SECOND)
+        val w = old.width
+        val h = old.height
+        val oldColumnGap = minute.x - hour.x - hour.width
+        val oldRowGap = second.y - old.minuteBottom
+        // Grow natural text sizes and geometry together, never transform a view.
+        // Reduce the requested growth only when an unusual host size cannot fit it.
+        for (percent in (CONTENT_GROWTH * 100).roundToInt() downTo 101) {
+            val factor = percent / 100f
+            val hourSize = hour.sizePx * factor
+            val minuteSize = minute.sizePx * factor
+            val secondSize = second.sizePx * factor
+            val hourPaint = paint(font, hourSize)
+            val hourInk = digitEnvelope(hourPaint, Part.HOUR).height()
+            val minuteInk = digitEnvelope(paint(font, minuteSize), Part.MINUTE).height()
+            val hourW = ceil(hour.width * factor).toInt()
+            val rightW = ceil(maxOf(minute.width, second.width) * factor).toInt()
+            val gapX = (oldColumnGap * factor).roundToInt().coerceAtLeast(1)
+            val totalW = hourW + gapX + rightW
+            val margin = (w * .035f).roundToInt().coerceAtLeast(1)
+            if (totalW + 2 * margin > w || hourInk > h - 4) continue
+            val minimumPill = (second.height * factor).roundToInt().coerceAtLeast(3)
+            val gapY = minOf((oldRowGap * factor).roundToInt().coerceAtLeast(1),
+                hourInk - minuteInk - minimumPill + 2).coerceAtLeast(1)
+            val pillH = hourInk - minuteInk - gapY
+            val secondPaint = paint(font, secondSize)
+            if (pillH < ceil(secondPaint.descent() - secondPaint.ascent()).toInt() + 1 ||
+                pillH < minimumPill - 2) continue
+            val leftBearing = leftInkInset(hourPaint, Part.HOUR, hourW)
+            val x = ((w - totalW - leftBearing) / 2f).roundToInt().coerceAtLeast(margin)
+            if (x + totalW > w - margin) continue
+            val rightX = x + hourW + gapX
+            val top = (h - hourInk) / 2
+            val minuteBottom = top + minuteInk
+            return Geometry(w, h, top, top + hourInk, minuteBottom, mapOf(
+                Part.HOUR to Field(x, 0, hourW, maxOf(h, ceil(hour.height * factor).toInt()), hourSize),
+                Part.MINUTE to Field(rightX, 0, rightW, maxOf(h, ceil(minute.height * factor).toInt()), minuteSize),
+                Part.SECOND to Field(rightX, minuteBottom + gapY, rightW, pillH, secondSize)))
+        }
+        return old
+    }
+
+    /** Reference geometry from alpha19, retained for exact comparison of font sizes. */
+    internal fun alpha19Geometry(context: Context, face: Face, font: Typeface): Geometry {
         // Equal visible margins are attainable on ordinary landscape cells.
         // On tall or nearly square cells keep a readable, centered composition.
         return if (face.width >= face.height * 1.25f)

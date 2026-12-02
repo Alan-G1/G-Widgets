@@ -1,7 +1,6 @@
 package com.marketwidget.rates
 
 import kotlin.math.min
-import kotlin.math.max
 
 /** Size calculations in dp, with conservative allowances for text, padding and font scale. */
 internal object WidgetSizing {
@@ -28,15 +27,27 @@ internal object WidgetSizing {
         val w = valid(width, 140f)
         val h = valid(height, 100f)
         val scale = valid(fontScale, 1f).coerceAtLeast(1f)
-        val tall = h >= 170f && h / w >= 1.35f
-        val availableW = (w - 24f).coerceAtLeast(28f)
-        val availableH = (h - 24f).coerceAtLeast(28f)
-        val cityDp = min(availableW / 10.5f, availableH * .16f).coerceIn(9f, 17f)
-        val textFactor = max(1.8f, temperature.length * .65f)
+        val classic = clock(w, h, fontScale)
+        val availableW = (w - 20f).coerceAtLeast(24f)
+        val availableH = (h - 12f).coerceAtLeast(28f)
+        val cityDp = classic.dateSp * scale
+        val target = classic.timeSp * scale
+        // The degree mark and minus are narrower than digits. Keep a natural
+        // Classic-sized temperature; give the icon less space before reducing text.
+        val textFactor = temperature.sumOf { c ->
+            when (c) {
+                '°' -> .40
+                '-', '−' -> .48
+                '*' -> .50
+                else -> .64
+            }
+        }.toFloat().coerceAtLeast(1f)
         val readingH = (availableH - cityDp * 1.4f - 3f).coerceAtLeast(12f)
-        val temperatureDp = if (tall) min(availableW / textFactor, readingH / 2.30f)
-            else min((availableW - 8f) / max(3.0f, textFactor + 1.05f), readingH / 1.30f)
-        val size = temperatureDp.coerceIn(12f, 120f)
-        return Weather(tall, size / scale, size * 1.05f, cityDp / scale)
+        val maxSize = if (classic.tall) min(availableW / textFactor, readingH / 1.80f)
+            else min((availableW - 8f) / (textFactor + .50f), readingH / 1.30f)
+        val size = min(target, maxSize).coerceAtLeast(1f)
+        val icon = if (classic.tall) min(size * 1.05f, (readingH - size * 1.25f - 2f).coerceAtLeast(1f))
+            else min(size * 1.05f, (availableW - 8f - size * textFactor).coerceAtLeast(1f))
+        return Weather(classic.tall, size / scale, icon, classic.dateSp)
     }
 }

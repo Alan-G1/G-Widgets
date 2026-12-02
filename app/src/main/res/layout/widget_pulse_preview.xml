@@ -20,7 +20,7 @@
         <TextView android:id="@+id/pulse_second"
             android:layout_width="39dp" android:layout_height="22dp"
             android:layout_gravity="top|left" android:layout_marginLeft="77dp" android:layout_marginTop="35dp"
-            android:background="@drawable/analog_date_pill"
+            android:background="@drawable/pulse_seconds_background"
             android:gravity="center" android:fontFamily="@font/google_sans" android:textFontWeight="700"
             android:fontFeatureSettings="tnum" android:includeFontPadding="false" android:singleLine="true"
             android:textSize="16dp" android:textColor="@color/widget_button_text"
