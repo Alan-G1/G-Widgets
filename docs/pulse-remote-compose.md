@@ -19,8 +19,9 @@ application. Signing policy and app ID are unchanged.
   The original Pulse TextClock prototype remains available, but its cross-device
   font guarantee is unresolved. The experiment reports an unavailable/failed status
   rather than silently pretending to be the Remote Compose clock.
-- No signed APK is published by this branch. Existing CI first checks compilation
-  and tests; physical Pixel and Samsung launcher tests are mandatory.
+- The signed alpha13 test APK is built on the private repository’s approved alpha branch.
+  Install it over the existing G•Widgets app and select Pulse (RC test) in the widget picker.
+  Physical Pixel and Samsung launcher tests are still needed.
 
 ## Device test gate
 
