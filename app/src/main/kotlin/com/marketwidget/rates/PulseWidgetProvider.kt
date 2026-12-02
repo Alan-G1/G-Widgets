@@ -3,20 +3,23 @@ package com.marketwidget.rates
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
-import android.os.Bundle
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
-import android.view.View
-import android.widget.FrameLayout
-import android.widget.TextClock
-import kotlin.math.roundToInt
 import android.graphics.Typeface
-import kotlin.math.floor
+import android.os.Bundle
 import android.util.SizeF
 import android.util.TypedValue
+import android.view.View
+import android.widget.FrameLayout
 import android.widget.RemoteViews
+import android.widget.TextView
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 
-/** The launcher updates the time, including seconds, without app timers or services. */
+/** Native launcher time updates, including seconds. No app-side recurring work. */
 class PulseWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { render(context, manager, it, manager.getAppWidgetOptions(it)) }
@@ -30,132 +33,193 @@ class PulseWidgetProvider : AppWidgetProvider() {
     }
 
     private fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
-        manager.updateAppWidget(id, AdaptiveWidgetViews.build(options, SizeF(120f, 80f)) { size ->
+        manager.updateAppWidget(id, AdaptiveWidgetViews.build(options, SizeF(120f, 66f)) { size ->
             PulseViews.live(context, size.width, size.height, id)
         })
     }
 }
 
 internal object PulseViews {
-    const val WIDTH = 240
-    const val HEIGHT = 160
-    const val INK_TOP = 16
-    const val INK_BOTTOM = 144
-    const val MINUTE_INK_BOTTOM = 68
-    enum class Part(val id: Int, val x: Int, val y: Int, val width: Int, val height: Int,
-                    val fontSize: Int, val weight: Int) {
-        HOUR(R.id.pulse_hour, 6, 8, 134, 144, 100, 700),
-        MINUTE(R.id.pulse_minute, 140, 8, 92, 76, 62, 700),
-        SECOND(R.id.pulse_second, 144, 80, 84, 64, 38, 500)
+    const val WEIGHT = 700
+    enum class Part(val id: Int, val limit: Int, val sample: String) {
+        HOUR(R.id.pulse_hour, 23, "03"),
+        MINUTE(R.id.pulse_minute, 59, "40"),
+        SECOND(R.id.pulse_second, 59, "27")
     }
 
-    data class Face(val width: Float, val height: Float) {
-        val xScale get() = width / WIDTH
-        val yScale get() = height / HEIGHT
-        val fontScale get() = minOf(xScale, yScale)
-    }
+    data class Face(val width: Float, val height: Float)
+    data class Field(val x: Int, val y: Int, val width: Int, val height: Int, val sizePx: Float)
+    data class Geometry(val width: Int, val height: Int, val inkTop: Int, val inkBottom: Int,
+        val minuteBottom: Int, val fields: Map<Part, Field>)
 
-    // Fill the available width; never expand vertically to a square. Existing
-    // 2x2 instances retain their launcher cell until removed/re-added as 2x1.
     fun face(width: Float, height: Float): Face {
-        if (!width.isFinite() || !height.isFinite() || width <= 0 || height <= 0)
-            return Face(120f, 80f)
-        return Face(width, minOf(height, width * HEIGHT / WIDTH))
+        if (!width.isFinite() || !height.isFinite() || width < 24f || height < 16f)
+            return Face(120f, 66f)
+        // The horizontal 2x1 face never grows into a square in a tall launcher cell.
+        return Face(width, minOf(height, width * .55f))
     }
 
-    // Measure the actual bundled font and the possible launcher font fallbacks.
-    // The full line metrics, not just the visible digit outline, must fit a TextClock.
-    private fun fittedFontSizes(context: Context, face: Face): Map<Part, Float> {
-        val density = context.resources.displayMetrics.density
-        val families = listOf(context.resources.getFont(R.font.google_sans),
-            Typeface.create("google-sans", Typeface.NORMAL), Typeface.DEFAULT)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { fontFeatureSettings = "tnum" }
-        return Part.entries.associateWith { part ->
-            val nominalPx = part.fontSize * face.fontScale * density
-            val availableWidth = (floor(part.width * face.xScale * density) - 2f).coerceAtLeast(1f)
-            val availableHeight = (floor(part.height * face.yScale * density) - 2f).coerceAtLeast(1f)
-            var ratio = 1f
-            for (family in families) {
-                paint.typeface = Typeface.create(family, part.weight, false)
-                paint.textSize = nominalPx
-                val lineHeight = paint.descent() - paint.ascent()
-                val maxWidth = (0..(if (part == Part.HOUR) 23 else 59)).maxOf {
-                    paint.measureText(it.toString().padStart(2, '0'))
-                }
-                ratio = minOf(ratio, availableHeight / lineHeight.coerceAtLeast(1f),
-                    availableWidth / maxWidth.coerceAtLeast(1f))
-            }
-            // Round down in physical pixels, leaving room for launcher layout rounding.
-            floor(nominalPx * ratio).coerceAtLeast(1f) / density
-        }
+    private fun bold(font: Typeface) = Typeface.create(font, WEIGHT, false)
+    private fun paint(font: Typeface, size: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = font
+        textSize = size
+        fontFeatureSettings = "tnum"
     }
 
-    private fun sized(context: Context, views: RemoteViews, face: Face) = views.apply {
-        val sizes = fittedFontSizes(context, face)
-        val dp = TypedValue.COMPLEX_UNIT_DIP
-        setViewLayoutWidth(android.R.id.background, face.width, dp)
-        setViewLayoutHeight(android.R.id.background, face.height, dp)
-        for (part in Part.entries) {
-            setViewLayoutWidth(part.id, part.width * face.xScale, dp)
-            setViewLayoutHeight(part.id, part.height * face.yScale, dp)
-            setViewLayoutMargin(part.id, RemoteViews.MARGIN_LEFT, part.x * face.xScale, dp)
-            setViewLayoutMargin(part.id, RemoteViews.MARGIN_TOP, part.y * face.yScale, dp)
-            setTextViewTextSize(part.id, dp, sizes.getValue(part))
-        }
-    }
-
-    internal fun digitEnvelope(clock: TextClock, part: Part): Rect {
-        val union = Rect()
-        val limit = if (part == Part.HOUR) 23 else 59
-        for (value in 0..limit) {
+    /** Union of actual outlines, with a fixed font size for every two-digit value. */
+    internal fun digitEnvelope(paint: Paint, part: Part): Rect {
+        val result = Rect()
+        for (value in 0..part.limit) {
             val text = value.toString().padStart(2, '0')
-            val bounds = Rect()
-            clock.paint.getTextBounds(text, 0, text.length, bounds)
-            union.union(bounds)
+            val rect = Rect()
+            paint.getTextBounds(text, 0, text.length, rect)
+            result.union(rect)
         }
-        return union
+        return result
     }
 
-    // Fit the untransformed line first, then align actual ink to the shared guides.
-    // These are static view transforms, applied only when publishing/resizing.
-    private fun alignInk(context: Context, views: RemoteViews, face: Face) {
+    private data class FontMetrics(val ink: Float, val advance: Float, val line: Float)
+    private fun metrics(font: Typeface, alternatives: List<Typeface>, part: Part): FontMetrics {
+        val reference = 100f
+        val actual = paint(font, reference)
+        val ink = digitEnvelope(actual, part).height().coerceAtLeast(1) / reference
+        var advance = 0f
+        var line = 0f
+        for (family in listOf(font) + alternatives) {
+            val p = paint(family, reference)
+            line = maxOf(line, (p.descent() - p.ascent()) / reference)
+            for (value in 0..part.limit) {
+                advance = maxOf(advance, p.measureText(value.toString().padStart(2, '0')) / reference)
+            }
+        }
+        return FontMetrics(ink, advance, line)
+    }
+
+    /** The font is never transformed. Solve for a common visible height, then
+     * derive both column widths from the natural advances of the widest pairs. */
+    internal fun geometry(context: Context, face: Face, font: Typeface): Geometry {
         val density = context.resources.displayMetrics.density
+        val w = (face.width * density).roundToInt().coerceAtLeast(24)
+        val h = (face.height * density).roundToInt().coerceAtLeast(16)
+        val alternatives = listOf(bold(context.resources.getFont(R.font.google_sans)),
+            bold(Typeface.create("google-sans", Typeface.NORMAL)), bold(Typeface.DEFAULT))
+        val m = Part.entries.associateWith { metrics(font, alternatives, it) }
+        val outer = (w * .045f).roundToInt().coerceAtLeast(2)
+        val columnGap = (w * .035f).roundToInt().coerceAtLeast(2)
+        val pillPad = (w * .025f).roundToInt().coerceAtLeast(2)
+        fun naturalSize(part: Part, targetInk: Float) = targetInk / m.getValue(part).ink
+        fun advance(part: Part, size: Float) = ceil(size * m.getValue(part).advance).toInt() + 2
+        fun line(part: Part, size: Float) = ceil(size * m.getValue(part).line).toInt() + 4
+        fun bounds(part: Part, size: Float) = digitEnvelope(paint(font, size), part)
+        // The hour's natural ink determines the actual vertical span. The right
+        // column occupies precisely this span: minutes + gap + seconds pill.
+        for (target in (h * .84f).roundToInt() downTo 2) {
+            val hourSize = naturalSize(Part.HOUR, target.toFloat())
+            val hourInk = bounds(Part.HOUR, hourSize).height()
+            val minuteSize = naturalSize(Part.MINUTE, hourInk * .49f)
+            val minuteInk = bounds(Part.MINUTE, minuteSize).height()
+            val gap = (hourInk * .10f).roundToInt().coerceAtLeast(1)
+            val pillH = hourInk - minuteInk - gap
+            if (pillH < 4 || hourInk > h - 2 || minuteInk <= 0) continue
+            val secondSize = minOf(naturalSize(Part.SECOND, pillH * .66f),
+                (pillH - 2f) / m.getValue(Part.SECOND).line)
+            if (secondSize <= 0f) continue
+            val hourW = advance(Part.HOUR, hourSize)
+            val rightW = maxOf(advance(Part.MINUTE, minuteSize),
+                advance(Part.SECOND, secondSize) + pillPad * 2)
+            val totalW = hourW + columnGap + rightW
+            if (totalW + outer * 2 > w) continue
+            val x = (w - totalW) / 2
+            val top = (h - hourInk) / 2
+            val minuteBottom = top + minuteInk
+            val rightX = x + hourW + columnGap
+            val fields = mapOf(
+                Part.HOUR to Field(x, 0, hourW, maxOf(h, line(Part.HOUR, hourSize)), hourSize),
+                Part.MINUTE to Field(rightX, 0, rightW, maxOf(h, line(Part.MINUTE, minuteSize)), minuteSize),
+                Part.SECOND to Field(rightX, minuteBottom + gap, rightW, pillH, secondSize)
+            )
+            return Geometry(w, h, top, top + hourInk, minuteBottom, fields)
+        }
+        // Only pathological, sub-cell host sizes reach this conservative fallback.
+        val leftW = (w * .56f).toInt()
+        val rightW = (w - leftW - 4).coerceAtLeast(1)
+        val pillH = (h / 4).coerceAtLeast(2)
+        val top = h / 4
+        val bottom = h - top
+        return Geometry(w, h, top, bottom, top + 1, mapOf(
+            Part.HOUR to Field(1, 0, leftW, h, 1f),
+            Part.MINUTE to Field(leftW + 2, 0, rightW, h, 1f),
+            Part.SECOND to Field(leftW + 2, bottom - pillH, rightW, pillH, 1f)))
+    }
+
+    private fun applyGeometry(views: RemoteViews, g: Geometry) = views.apply {
+        val px = TypedValue.COMPLEX_UNIT_PX
+        setViewLayoutWidth(android.R.id.background, g.width.toFloat(), px)
+        setViewLayoutHeight(android.R.id.background, g.height.toFloat(), px)
+        for ((part, field) in g.fields) {
+            setViewLayoutWidth(part.id, field.width.toFloat(), px)
+            setViewLayoutHeight(part.id, field.height.toFloat(), px)
+            setViewLayoutMargin(part.id, RemoteViews.MARGIN_LEFT, field.x.toFloat(), px)
+            setViewLayoutMargin(part.id, RemoteViews.MARGIN_TOP, field.y.toFloat(), px)
+            setTextViewTextSize(part.id, px, field.sizePx)
+        }
+    }
+
+    private fun alignInk(context: Context, views: RemoteViews, g: Geometry) {
         val root = views.apply(context, FrameLayout(context))
-        val widthPx = (face.width * density).roundToInt().coerceAtLeast(1)
-        val heightPx = (face.height * density).roundToInt().coerceAtLeast(1)
-        root.measure(View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(heightPx, View.MeasureSpec.EXACTLY))
-        root.layout(0, 0, widthPx, heightPx)
+        root.measure(View.MeasureSpec.makeMeasureSpec(g.width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(g.height, View.MeasureSpec.EXACTLY))
+        root.layout(0, 0, g.width, g.height)
         for (part in listOf(Part.HOUR, Part.MINUTE)) {
-            val clock = root.findViewById<TextClock>(part.id)
-            val ink = digitEnvelope(clock, part)
-            if (ink.height() <= 0 || clock.baseline < 0) continue
-            val top = INK_TOP * face.yScale * density
-            val bottom = (if (part == Part.HOUR) INK_BOTTOM else MINUTE_INK_BOTTOM) *
-                face.yScale * density
-            val scale = (bottom - top) / ink.height()
-            val translation = top - clock.top - (clock.baseline + ink.top) * scale
-            views.setFloat(part.id, "setPivotY", 0f)
-            views.setFloat(part.id, "setScaleY", scale)
-            views.setFloat(part.id, "setTranslationY", translation)
+            val label = root.findViewById<TextView>(part.id)
+            val ink = digitEnvelope(label.paint, part)
+            // Translation changes position only. The glyph proportions remain natural.
+            views.setFloat(part.id, "setTranslationY",
+                (g.inkTop - label.top - label.baseline - ink.top).toFloat())
         }
     }
 
     fun live(context: Context, width: Float, height: Float, id: Int? = null): RemoteViews {
-        // RemoteViews may reject bundled font resources in another process.
-        // Prefer system Google Sans where installed, request the bundled family elsewhere.
         val layout = if (WidgetTypography.systemHasFont) R.layout.widget_pulse
             else R.layout.widget_pulse_bundled
-        val face = face(width, height)
-        return sized(context, RemoteViews(context.packageName, layout), face).apply {
-            alignInk(context, this, face)
-            if (id != null) {
-                val action = WidgetActionActivity.pending(context, id, WidgetActionActivity.CLOCK)
-                setOnClickPendingIntent(android.R.id.background, action)
-                Part.entries.forEach { setOnClickPendingIntent(it.id, action) }
-            }
+        val views = RemoteViews(context.packageName, layout)
+        val root = views.apply(context, FrameLayout(context))
+        val font = root.findViewById<TextView>(Part.HOUR.id).typeface
+        val g = geometry(context, face(width, height), font)
+        applyGeometry(views, g)
+        alignInk(context, views, g)
+        if (id != null) {
+            val action = WidgetActionActivity.pending(context, id, WidgetActionActivity.CLOCK)
+            views.setOnClickPendingIntent(android.R.id.background, action)
+            Part.entries.forEach { views.setOnClickPendingIntent(it.id, action) }
         }
+        return views
     }
 
-    fun preview(context: Context) = RemoteViews(context.packageName, R.layout.widget_pulse_preview)
+    /** Generated picker preview uses the same natural metrics and the bundled font.
+     * The static XML is a normal untransformed TextView fallback on older hosts. */
+    fun preview(context: Context): RemoteViews {
+        val font = bold(context.resources.getFont(R.font.google_sans))
+        val g = geometry(context, face(120f, 66f), font)
+        val views = applyGeometry(RemoteViews(context.packageName, R.layout.widget_pulse_preview), g)
+        val image = Bitmap.createBitmap(g.width, g.height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(image)
+        for ((part, field) in g.fields) {
+            val p = paint(font, field.sizePx).apply {
+                color = context.getColor(if (part == Part.SECOND) R.color.widget_button_text
+                    else R.color.widget_text_primary)
+                textAlign = Paint.Align.CENTER
+            }
+            // Bounds are independent of text alignment for the vertical axis.
+            val ink = digitEnvelope(p, part)
+            val baseline = if (part == Part.SECOND)
+                field.y + field.height / 2f - ink.exactCenterY()
+            else g.inkTop - ink.top.toFloat()
+            canvas.drawText(part.sample, field.x + field.width / 2f, baseline, p)
+            views.setTextColor(part.id, Color.TRANSPARENT)
+        }
+        views.setImageViewBitmap(R.id.pulse_preview_ink, image)
+        views.setViewVisibility(R.id.pulse_preview_ink, View.VISIBLE)
+        return views
+    }
 }

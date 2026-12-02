@@ -6,33 +6,33 @@
         <ViewFlipper android:id="@+id/disc_hour_tens" android:layout_width="match_parent" android:layout_height="match_parent"
             android:animateFirstView="false" android:inAnimation="@anim/disc_turn_60" android:importantForAccessibility="noHideDescendants">
             <ImageView android:id="@+id/disc_hour_tens_a" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:scaleType="fitXY" android:tint="@color/disc_inactive" />
+                android:scaleType="fitCenter" android:tint="@color/disc_inactive" />
             <ImageView android:id="@+id/disc_hour_tens_b" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:scaleType="fitXY" android:tint="@color/disc_inactive" />
+                android:scaleType="fitCenter" android:tint="@color/disc_inactive" />
         </ViewFlipper>
         <ViewFlipper android:id="@+id/disc_hour_units" android:layout_width="match_parent" android:layout_height="match_parent"
             android:animateFirstView="false" android:inAnimation="@anim/disc_turn_minus_36" android:importantForAccessibility="noHideDescendants">
             <ImageView android:id="@+id/disc_hour_units_a" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:scaleType="fitXY" android:tint="@color/disc_inactive" />
+                android:scaleType="fitCenter" android:tint="@color/disc_inactive" />
             <ImageView android:id="@+id/disc_hour_units_b" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:scaleType="fitXY" android:tint="@color/disc_inactive" />
+                android:scaleType="fitCenter" android:tint="@color/disc_inactive" />
         </ViewFlipper>
         <ViewFlipper android:id="@+id/disc_minute_tens" android:layout_width="match_parent" android:layout_height="match_parent"
             android:animateFirstView="false" android:inAnimation="@anim/disc_turn_24" android:importantForAccessibility="noHideDescendants">
             <ImageView android:id="@+id/disc_minute_tens_a" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:scaleType="fitXY" android:tint="@color/disc_inactive" />
+                android:scaleType="fitCenter" android:tint="@color/disc_inactive" />
             <ImageView android:id="@+id/disc_minute_tens_b" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:scaleType="fitXY" android:tint="@color/disc_inactive" />
+                android:scaleType="fitCenter" android:tint="@color/disc_inactive" />
         </ViewFlipper>
         <ViewFlipper android:id="@+id/disc_minute_units" android:layout_width="match_parent" android:layout_height="match_parent"
             android:animateFirstView="false" android:inAnimation="@anim/disc_turn_21" android:importantForAccessibility="noHideDescendants">
             <ImageView android:id="@+id/disc_minute_units_a" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:scaleType="fitXY" android:tint="@color/disc_inactive" />
+                android:scaleType="fitCenter" android:tint="@color/disc_inactive" />
             <ImageView android:id="@+id/disc_minute_units_b" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:scaleType="fitXY" android:tint="@color/disc_inactive" />
+                android:scaleType="fitCenter" android:tint="@color/disc_inactive" />
         </ViewFlipper>
         <ImageView android:id="@+id/disc_window" android:layout_width="52.8dp" android:layout_height="18dp"
             android:layout_gravity="end|center_vertical" android:layout_marginEnd="3.12dp"
-            android:scaleType="fitXY" android:background="@drawable/disc_window" android:tint="@color/widget_button_text" />
+            android:scaleType="fitCenter" android:background="@drawable/disc_window" android:tint="@color/widget_button_text" />
     </FrameLayout>
 </FrameLayout>

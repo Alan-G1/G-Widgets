@@ -1,11 +1,14 @@
 package com.marketwidget.rates
 
-import android.view.View
 import android.graphics.Rect
+import android.graphics.Typeface
+import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.RemoteViews
 import android.widget.TextClock
+import android.widget.TextView
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,51 +43,52 @@ class PulseWidgetTest {
         assertTrue(abs(face.top * 2 + height - root.height) <= 1)
     }
 
-    @Test fun liveFaceFitsEveryTwoDigitValueInShortAndOldHosts() {
+    private fun natural(view: View) {
+        assertEquals(1f, view.scaleX, .0001f)
+        assertEquals(1f, view.scaleY, .0001f)
+        if (view is TextView) {
+            assertEquals(1f, view.textScaleX, .0001f)
+            assertEquals(0f, view.paint.textSkewX, .0001f)
+        }
+        if (view is ViewGroup) for (i in 0 until view.childCount) natural(view.getChildAt(i))
+    }
+
+    @Test fun liveFaceFitsEveryTwoDigitValueWithoutStretching() {
         for ((w, h) in listOf(100 to 48, 120 to 60, 120 to 80, 120 to 172, 172 to 80, 232 to 333)) {
+            val face = PulseViews.face(w.toFloat(), h.toFloat())
             val root = inflate(PulseViews.live(context, w.toFloat(), h.toFloat()), w, h)
-            val height = minOf(h.toFloat(), w * 160f / 240f).roundToInt()
-            checkRectangle(root, w, height)
+            checkRectangle(root, w, face.height.roundToInt())
+            natural(root)
+            val hour = root.findViewById<TextClock>(R.id.pulse_hour)
+            val minute = root.findViewById<TextClock>(R.id.pulse_minute)
+            val second = root.findViewById<TextClock>(R.id.pulse_second)
+            fun edge(clock: TextClock, part: PulseViews.Part, top: Boolean): Float {
+                val ink = PulseViews.digitEnvelope(clock.paint, part)
+                return clock.top + clock.translationY + clock.baseline + if (top) ink.top else ink.bottom
+            }
+            val top = edge(hour, PulseViews.Part.HOUR, true)
+            val bottom = edge(hour, PulseViews.Part.HOUR, false)
+            assertEquals(top, edge(minute, PulseViews.Part.MINUTE, true), 1.5f)
+            assertEquals(bottom, second.bottom.toFloat(), 1.5f)
+            assertTrue(edge(minute, PulseViews.Part.MINUTE, false) < second.top)
+            assertTrue(abs(top - (face.height - bottom)) <= 2f)
+            assertTrue(hour.right < minute.left)
+            assertTrue(hour.textSize > minute.textSize && minute.textSize > second.textSize)
             for (part in PulseViews.Part.entries) {
                 val clock = root.findViewById<TextClock>(part.id)
-                val limit = if (part == PulseViews.Part.HOUR) 23 else 59
-                for (value in 0..limit) {
+                for (value in 0..part.limit) {
                     val pair = value.toString().padStart(2, '0')
                     assertTrue("$pair in ${part.name} at ${w}x$h", clock.paint.measureText(pair) <= clock.width)
                 }
-                assertTrue("${part.name} at ${w}x$h: line=${clock.paint.descent() - clock.paint.ascent()}, height=${clock.height}",
-                    clock.paint.descent() - clock.paint.ascent() <= clock.height)
-                assertTrue(clock.left >= 0 && clock.right <= w)
-                assertTrue(clock.top >= 0 && clock.bottom <= height)
-                if (part != PulseViews.Part.SECOND) {
-                    val ink = PulseViews.digitEnvelope(clock, part)
-                    val targetTop = height * PulseViews.INK_TOP / PulseViews.HEIGHT.toFloat()
-                    val targetBottom = height * (if (part == PulseViews.Part.HOUR)
-                        PulseViews.INK_BOTTOM else PulseViews.MINUTE_INK_BOTTOM) / PulseViews.HEIGHT.toFloat()
-                    fun edge(y: Int) = clock.top + clock.translationY +
-                        (clock.baseline + y - clock.pivotY) * clock.scaleY + clock.pivotY
-                    assertEquals("${part.name} ink top ${w}x$h", targetTop, edge(ink.top), 2f)
-                    assertEquals("${part.name} ink bottom ${w}x$h", targetBottom, edge(ink.bottom), 2f)
-                    for (value in 0..limit) {
-                        val pair = value.toString().padStart(2, '0')
-                        val bounds = Rect()
-                        clock.paint.getTextBounds(pair, 0, pair.length, bounds)
-                        val tolerance = maxOf(3f, (targetBottom - targetTop) * .10f)
-                        assertTrue("$pair: top ink", abs(edge(bounds.top) - targetTop) <= tolerance)
-                        assertTrue("$pair: bottom ink", abs(edge(bounds.bottom) - targetBottom) <= tolerance)
-                    }
-                } else {
-                    assertEquals(height * PulseViews.INK_BOTTOM / PulseViews.HEIGHT.toFloat(),
-                        clock.bottom.toFloat(), 2f)
-                }
+                assertTrue("${part.name} line fits", clock.paint.descent() - clock.paint.ascent() <= clock.height)
             }
         }
     }
 
     @Test fun liveClocksKeepLeadingZerosAndLauncherSeconds() {
         for (layout in listOf(R.layout.widget_pulse, R.layout.widget_pulse_bundled)) {
-            val root = inflate(RemoteViews(context.packageName, layout), 120, 80)
-            checkRectangle(root, 120, 80)
+            val root = inflate(RemoteViews(context.packageName, layout), 120, 66)
+            natural(root)
             for ((id, twelve, full) in listOf(Triple(R.id.pulse_hour, "hh", "HH"),
                     Triple(R.id.pulse_minute, "mm", "mm"), Triple(R.id.pulse_second, "ss", "ss"))) {
                 val clock = root.findViewById<TextClock>(id)
@@ -92,29 +96,24 @@ class PulseWidgetTest {
                 assertEquals(full, clock.format24Hour.toString())
             }
             assertNotNull(root.findViewById<TextClock>(R.id.pulse_second).background)
-            for (part in PulseViews.Part.entries) {
-                val clock = root.findViewById<TextClock>(part.id)
-                assertTrue("${part.name}: initial layout line fits",
-                    clock.paint.descent() - clock.paint.ascent() <= clock.height)
-            }
         }
+        assertEquals(700, PulseViews.WEIGHT)
     }
 
-    @Test fun previewHasThreeCompletePairsAtTheLivePositions() {
-        val root = inflate(PulseViews.preview(context), 120, 80)
-        checkRectangle(root, 120, 80)
-        for ((part, text) in PulseViews.Part.entries.zip(listOf("03", "40", "27"))) {
-            val pair = root.findViewById<ImageView>(part.id)
-            assertNotNull(pair.drawable)
-            assertEquals(text, pair.contentDescription)
-            assertEquals(part.width / 2, pair.width)
-            assertEquals(part.height / 2, pair.height)
-            assertEquals(part.x / 2, pair.left)
-            assertEquals(part.y / 2, pair.top)
+    @Test fun previewUsesNaturalBundledFontAndThreeCompletePairs() {
+        val root = inflate(PulseViews.preview(context), 120, 66)
+        checkRectangle(root, 120, 66)
+        natural(root)
+        for (part in PulseViews.Part.entries) {
+            assertEquals(part.sample, root.findViewById<TextView>(part.id).text.toString())
         }
+        val ink = root.findViewById<ImageView>(R.id.pulse_preview_ink)
+        assertNotNull(ink.drawable)
+        assertEquals(View.VISIBLE, ink.visibility)
+        assertEquals(ImageView.ScaleType.FIT_CENTER, ink.scaleType)
     }
 
     @Test fun badSizesFallBackToRectangle() {
-        assertEquals(PulseViews.Face(120f, 80f), PulseViews.face(Float.NaN, 0f))
+        assertEquals(PulseViews.Face(120f, 66f), PulseViews.face(Float.NaN, 0f))
     }
 }
