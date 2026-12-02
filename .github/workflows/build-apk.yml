@@ -143,7 +143,9 @@ jobs:
 
   cleanup-2-1-0:
     # One-time, owner-approved cleanup. Never delete a branch that has moved.
-    if: github.repository_id == '1474014962' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'release: 2.1.0'
+    if: >-
+      github.repository_id == '1474014962' && github.ref == 'refs/heads/main' &&
+      github.event.head_commit.message == 'release: 2.1.0'
     needs: release
     runs-on: ubuntu-latest
     timeout-minutes: 5
