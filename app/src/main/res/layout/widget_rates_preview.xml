@@ -71,10 +71,11 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:gravity="center_vertical"
+        android:baselineAligned="false"
         android:orientation="horizontal">
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center_vertical"
             android:paddingTop="1dp"
@@ -95,7 +96,7 @@
             <ImageView
                 android:id="@+id/usd_chart" android:src="@drawable/preview_sparkline"
                 android:layout_width="100dp"
-                android:layout_height="wrap_content"
+                android:layout_height="8dp"
                 android:contentDescription="@string/rates_chart_usd"
                 android:scaleType="fitXY"
                 android:tint="@color/widget_chart" />
@@ -121,10 +122,11 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:gravity="center_vertical"
+        android:baselineAligned="false"
         android:orientation="horizontal">
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center_vertical"
             android:paddingTop="1dp"
@@ -145,7 +147,7 @@
             <ImageView
                 android:id="@+id/eur_chart" android:src="@drawable/preview_sparkline"
                 android:layout_width="100dp"
-                android:layout_height="wrap_content"
+                android:layout_height="8dp"
                 android:contentDescription="@string/rates_chart_eur"
                 android:scaleType="fitXY"
                 android:tint="@color/widget_chart" />
@@ -171,10 +173,11 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:gravity="center_vertical"
+        android:baselineAligned="false"
         android:orientation="horizontal">
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center_vertical"
             android:paddingTop="1dp"
@@ -195,7 +198,7 @@
             <ImageView
                 android:id="@+id/cny_chart" android:src="@drawable/preview_sparkline"
                 android:layout_width="100dp"
-                android:layout_height="wrap_content"
+                android:layout_height="8dp"
                 android:contentDescription="@string/rates_chart_cny"
                 android:scaleType="fitXY"
                 android:tint="@color/widget_chart" />
@@ -221,10 +224,11 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:gravity="center_vertical"
+        android:baselineAligned="false"
         android:orientation="horizontal">
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center_vertical"
             android:paddingTop="1dp"
@@ -245,7 +249,7 @@
             <ImageView
                 android:id="@+id/gram_chart" android:src="@drawable/preview_sparkline"
                 android:layout_width="100dp"
-                android:layout_height="wrap_content"
+                android:layout_height="8dp"
                 android:contentDescription="@string/rates_chart_gram"
                 android:scaleType="fitXY"
                 android:tint="@color/widget_chart" />
@@ -271,10 +275,11 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:gravity="center_vertical"
+        android:baselineAligned="false"
         android:orientation="horizontal">
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center_vertical"
             android:paddingTop="1dp"
@@ -295,7 +300,7 @@
             <ImageView
                 android:id="@+id/mnt_chart" android:src="@drawable/preview_sparkline"
                 android:layout_width="100dp"
-                android:layout_height="wrap_content"
+                android:layout_height="8dp"
                 android:contentDescription="@string/rates_chart_mnt"
                 android:scaleType="fitXY"
                 android:tint="@color/widget_chart" />
@@ -321,10 +326,11 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:gravity="center_vertical"
+        android:baselineAligned="false"
         android:orientation="horizontal">
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center_vertical"
             android:paddingTop="1dp"
@@ -345,7 +351,7 @@
             <ImageView
                 android:id="@+id/btc_chart" android:src="@drawable/preview_sparkline"
                 android:layout_width="100dp"
-                android:layout_height="wrap_content"
+                android:layout_height="8dp"
                 android:contentDescription="@string/rates_chart_btc"
                 android:scaleType="fitXY"
                 android:tint="@color/widget_chart" />
@@ -371,10 +377,11 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:gravity="center_vertical"
+        android:baselineAligned="false"
         android:orientation="horizontal">
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center_vertical"
             android:paddingTop="1dp"
@@ -395,7 +402,7 @@
             <ImageView
                 android:id="@+id/eth_chart" android:src="@drawable/preview_sparkline"
                 android:layout_width="100dp"
-                android:layout_height="wrap_content"
+                android:layout_height="8dp"
                 android:contentDescription="@string/rates_chart_eth"
                 android:scaleType="fitXY"
                 android:tint="@color/widget_chart" />

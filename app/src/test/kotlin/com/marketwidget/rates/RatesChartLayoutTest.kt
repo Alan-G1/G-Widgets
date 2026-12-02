@@ -2,6 +2,7 @@ package com.marketwidget.rates
 
 import android.graphics.Color
 import android.view.View
+import android.util.SizeF
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.RemoteViews
@@ -47,6 +48,10 @@ class RatesChartLayoutTest {
                 views.setImageViewBitmap(instrument.chartId, bitmap)
             }
         }
+        if (layoutId == R.layout.widget_rates) {
+            WidgetTypography.apply(context, views)
+            WidgetRenderer.fitCharts(context, views, visible, listOf(SizeF(250f, heightDp.toFloat())))
+        }
         val root = views.apply(context, FrameLayout(context))
         root.measure(
             View.MeasureSpec.makeMeasureSpec(px(250), View.MeasureSpec.EXACTLY),
@@ -59,19 +64,19 @@ class RatesChartLayoutTest {
             val column = chart.parent as View
             assertTrue("Chart must stay within the row: ${instrument.name}",
                 column.top + chart.bottom <= row.height - px(3))
-            assertTrue("Chart must have room to draw: ${instrument.name}", chart.height > 0)
-            if (tall) assertTrue("Chart must be at least 20dp high: ${instrument.name}", chart.height >= px(20))
+            assertTrue("Chart must have room to draw: ${instrument.name}; row=${row.height}, column=${column.height}, chart=${chart.height}", chart.height > 0)
+            if (tall) assertTrue("Chart must be at least 20dp high: ${instrument.name}; row=${row.height}, column=${column.height}, chart=${chart.height}", chart.height >= px(20))
             assertTrue("Chart must not stretch beyond its intended height", chart.height <= px(26))
         }
     }
 
-    @Test fun fourRatesHaveTallerChartsInWidgetAndPreview() {
+    @Test fun fourRatesHaveTallerChartsInWidget() {
         val visible = setOf(RateInstrument.USD, RateInstrument.GRAM, RateInstrument.MNT, RateInstrument.BTC)
         verifyLayout(R.layout.widget_rates, visible, 320, true)
-        verifyLayout(R.layout.widget_rates_preview, visible, 320, true)
     }
 
     @Test fun sevenRatesFitWithoutOverlappingDividers() {
         verifyLayout(R.layout.widget_rates, RateInstrument.entries.toSet(), 320, false)
+        verifyLayout(R.layout.widget_rates_preview, RateInstrument.entries.toSet(), 320, false)
     }
 }

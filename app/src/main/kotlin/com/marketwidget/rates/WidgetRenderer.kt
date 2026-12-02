@@ -6,6 +6,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.view.View
+import android.view.ViewGroup
+import android.util.SizeF
+import android.util.TypedValue
+import android.widget.FrameLayout
+import kotlin.math.roundToInt
 import android.widget.RemoteViews
 import java.math.RoundingMode
 import java.text.DecimalFormat
@@ -19,10 +24,13 @@ internal object WidgetRenderer {
     }
 
     fun update(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        if (ids.isNotEmpty()) manager.updateAppWidget(ids, build(context))
+        for (id in ids) {
+            val sizes = AdaptiveWidgetViews.sizes(manager.getAppWidgetOptions(id), SizeF(250f, 320f))
+            manager.updateAppWidget(id, build(context, sizes))
+        }
     }
 
-    private fun build(context: Context): RemoteViews {
+    private fun build(context: Context, sizes: List<SizeF>): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_rates)
         val prefs = RatesStore.prefs(context)
         val visible = RateInstrument.entries.filter { prefs.getBoolean(it.showKey, true) }.toSet()
@@ -51,7 +59,38 @@ internal object WidgetRenderer {
         val action = PendingIntent.getBroadcast(context, 1107, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         views.setOnClickPendingIntent(R.id.refresh_button, action)
-        return WidgetTypography.apply(context, views)
+        WidgetTypography.apply(context, views)
+        fitCharts(context, views, visible, sizes)
+        return views
+    }
+
+    /** Measure actual text and available row height before assigning an explicit chart size.
+     * A 1dp probe avoids the circular match-parent/weight measurement in launcher layouts. */
+    internal fun fitCharts(context: Context, views: RemoteViews, visible: Set<RateInstrument>, sizes: List<SizeF>) {
+        if (visible.isEmpty()) return
+        val density = context.resources.displayMetrics.density
+        val maxHeight = (26f * density).roundToInt().coerceAtLeast(1)
+        val root = views.apply(context, FrameLayout(context))
+        var chartHeight = maxHeight
+        for (size in sizes) {
+            root.measure(
+                View.MeasureSpec.makeMeasureSpec((size.width * density).roundToInt().coerceAtLeast(1), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec((size.height * density).roundToInt().coerceAtLeast(1), View.MeasureSpec.EXACTLY)
+            )
+            root.layout(0, 0, root.measuredWidth, root.measuredHeight)
+            for (instrument in visible) {
+                val row = root.findViewById<View>(instrument.rowId)
+                val chart = root.findViewById<View>(instrument.chartId)
+                val column = chart.parent as ViewGroup
+                val label = column.getChildAt(0)
+                val available = row.measuredHeight - label.measuredHeight -
+                    column.paddingTop - column.paddingBottom
+                chartHeight = minOf(chartHeight, available.coerceAtLeast(0))
+            }
+        }
+        for (instrument in visible) {
+            views.setViewLayoutHeight(instrument.chartId, chartHeight.toFloat(), TypedValue.COMPLEX_UNIT_PX)
+        }
     }
 
     internal fun format(raw: String?, precision: Int, suffix: String, locale: Locale = Locale.getDefault()): String {

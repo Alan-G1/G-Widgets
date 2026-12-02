@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 
 class RatesWidgetProvider : AppWidgetProvider() {
     override fun onEnabled(context: Context) {
@@ -18,6 +19,11 @@ class RatesWidgetProvider : AppWidgetProvider() {
         WidgetRenderer.update(context, manager, ids)
         RefreshScheduler.schedulePeriodic(context)
         RefreshScheduler.refreshNow(context)
+    }
+
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, newOptions: Bundle?) {
+        super.onAppWidgetOptionsChanged(context, manager, id, newOptions)
+        WidgetRenderer.update(context, manager, intArrayOf(id))
     }
 
     override fun onReceive(context: Context, intent: Intent) {
