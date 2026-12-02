@@ -1,7 +1,6 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
-    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 // Signing material is supplied locally or by a trusted CI job, never by Git.
@@ -19,15 +18,13 @@ require(System.getenv("GW_REQUIRE_COMPATIBLE_SIGNING") != "true" || compatibleSi
 android {
     namespace = "com.marketwidget.rates"
     compileSdk = 36
-    buildFeatures { compose = true }
 
     defaultConfig {
         applicationId = "com.marketwidget.rates"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = 31
         targetSdk = 35
-        versionCode = 34
-        versionName = "2.1.0-alpha14"
+        versionCode = 35
+        versionName = "2.1.0-alpha15"
     }
 
     signingConfigs {
@@ -58,11 +55,7 @@ android {
 }
 
 dependencies {
-    androidTestImplementation("androidx.test:runner:1.6.2")
-    androidTestImplementation("androidx.test.ext:junit:1.2.1")
     implementation("androidx.work:work-runtime:2.10.1")
-    implementation("androidx.compose.remote:remote-creation-compose:1.0.0-alpha24")
-    implementation("androidx.compose.remote:remote-creation-android:1.0.0-alpha24")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.15.1")
     testImplementation("net.sf.kxml:kxml2:2.3.0")
