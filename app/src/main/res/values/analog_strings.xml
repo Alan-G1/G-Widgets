@@ -3,12 +3,12 @@
     <string name="analog_clock_name">G•Clock Analog</string>
     <string name="analog_clock_description">Analog clock with a choice of faces</string>
     <string name="analog_choose_face">Choose a clock face</string>
-    <string name="analog_face_numbers">Large numerals</string>
-    <string name="analog_face_date">Date</string>
-    <string name="analog_face_ticks">Marks and date</string>
-    <string name="analog_face_square_numbers">Numerals and dots</string>
-    <string name="analog_face_orbits">Orbits</string>
-    <string name="analog_face_discs">Discs</string>
+    <string name="analog_face_numbers" translatable="false">Classic</string>
+    <string name="analog_face_date" translatable="false">Minimal</string>
+    <string name="analog_face_ticks" translatable="false">Frame</string>
+    <string name="analog_face_square_numbers" translatable="false">Index</string>
+    <string name="analog_face_orbits" translatable="false">Orbit</string>
+    <string name="analog_face_discs" translatable="false">Discs</string>
     <string name="disc_exact_updates">Enable precise updates for Discs</string>
     <string name="clock_exact_updates">Enable precise clock updates for Google Sans</string>
 </resources>
