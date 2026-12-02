@@ -83,7 +83,18 @@ class PulseDeviceTest {
                     File(directory, "$label.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
                     return bmp
                 }
+                fun dump(v: View) {
+                    android.util.Log.i("PulseDeviceTest", "$name ${v.javaClass.name} ${v.width}x${v.height} at ${v.x},${v.y}")
+                    if (v is android.view.ViewGroup) for (i in 0 until v.childCount) dump(v.getChildAt(i))
+                }
+                instrumentation.runOnMainSync { dump(root) }
                 val first = shot(name)
+                val colors = mutableMapOf<Int, Int>()
+                for (y in 0 until first.height) for (x in 0 until first.width) {
+                    val pixel = first.getPixel(x,y)
+                    colors[pixel] = (colors[pixel] ?: 0) + 1
+                }
+                android.util.Log.i("PulseDeviceTest", "$name colors: ${colors.entries.sortedByDescending { it.value }.take(8)}")
                 val size = first.width
                 val top = (first.height - size) / 2
                 assertEquals("$name filled the tall host", Color.MAGENTA, first.getPixel(size / 2, 1))
