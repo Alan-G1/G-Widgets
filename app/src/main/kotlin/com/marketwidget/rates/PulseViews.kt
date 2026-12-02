@@ -12,6 +12,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.RemoteViews
 import android.widget.TextView
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -75,6 +76,14 @@ internal object PulseViews {
     /** The font is never transformed. Solve for a common visible height, then
      * derive both column widths from the natural advances of the widest pairs. */
     internal fun geometry(context: Context, face: Face, font: Typeface): Geometry {
+        // Equal visible margins are attainable on ordinary landscape cells.
+        // On tall or nearly square cells keep a readable, centered composition.
+        return if (face.width >= face.height * 1.25f)
+            contentGeometry(context, face, font, equalInsets = true)
+        else previousGeometry(context, face, font)
+    }
+
+    internal fun previousGeometry(context: Context, face: Face, font: Typeface): Geometry {
         // Preserve the exact alpha17 typography at the same width and original
         // content height. Extra height changes only background and vertical position.
         val content = Face(face.width, minOf(face.height, face.width * .55f))
@@ -86,7 +95,7 @@ internal object PulseViews {
             fields = old.fields.mapValues { (_, field) -> field.copy(y = field.y + offset) })
     }
 
-    private fun contentGeometry(context: Context, face: Face, font: Typeface): Geometry {
+    private fun contentGeometry(context: Context, face: Face, font: Typeface, equalInsets: Boolean = false): Geometry {
         val density = context.resources.displayMetrics.density
         val w = (face.width * density).roundToInt().coerceAtLeast(24)
         val h = (face.height * density).roundToInt().coerceAtLeast(16)
@@ -102,7 +111,12 @@ internal object PulseViews {
         fun bounds(part: Part, size: Float) = digitEnvelope(paint(font, size), part)
         // The hour's natural ink determines the actual vertical span. The right
         // column occupies precisely this span: minutes + gap + seconds pill.
-        for (target in (h * .84f).roundToInt() downTo 2) {
+        // Keep the alpha18 maximum font size, even if the background is taller.
+        val maxTarget = if (equalInsets) (minOf(h.toFloat(), w * .55f).roundToInt() * .84f).roundToInt()
+            else (h * .84f).roundToInt()
+        var best: Geometry? = null
+        var bestError = Float.POSITIVE_INFINITY
+        for (target in maxTarget downTo 2) {
             val hourSize = naturalSize(Part.HOUR, target.toFloat())
             val hourInk = bounds(Part.HOUR, hourSize).height()
             val minuteSize = naturalSize(Part.MINUTE, hourInk * .49f)
@@ -118,7 +132,11 @@ internal object PulseViews {
                 advance(Part.SECOND, secondSize) + pillPad * 2)
             val totalW = hourW + columnGap + rightW
             if (totalW + outer * 2 > w) continue
-            val x = (w - totalW) / 2
+            val leftBearing = if (equalInsets)
+                leftInkInset(paint(font, hourSize), Part.HOUR, hourW) else 0f
+            val x = if (equalInsets) ((w - totalW - leftBearing) / 2f).roundToInt()
+                else (w - totalW) / 2
+            if (x < 0 || x + totalW > w) continue
             val top = (h - hourInk) / 2
             val minuteBottom = top + minuteInk
             val rightX = x + hourW + columnGap
@@ -127,8 +145,22 @@ internal object PulseViews {
                 Part.MINUTE to Field(rightX, 0, rightW, maxOf(h, line(Part.MINUTE, minuteSize)), minuteSize),
                 Part.SECOND to Field(rightX, minuteBottom + gap, rightW, pillH, secondSize)
             )
-            return Geometry(w, h, top, top + hourInk, minuteBottom, fields)
+            val candidate = Geometry(w, h, top, top + hourInk, minuteBottom, fields)
+            if (!equalInsets) return candidate
+            val left = x + leftBearing
+            val right = w - x - totalW
+            val bottom = h - top - hourInk
+            val error = maxOf(abs(left - top), abs(right - top), abs(left - bottom), abs(right - bottom))
+            // Scan largest first: equal errors favor the larger natural text.
+            if (error < bestError) {
+                best = candidate
+                bestError = error
+            }
+            if (bestError <= 1f) break
         }
+        if (best != null) return best
+        if (equalInsets) return previousGeometry(context, face, font)
+        // The loop above has completed without a fitting candidate.
         // Only pathological, sub-cell host sizes reach this conservative fallback.
         val leftW = (w * .56f).toInt()
         val rightW = (w - leftW - 4).coerceAtLeast(1)
@@ -139,6 +171,19 @@ internal object PulseViews {
             Part.HOUR to Field(1, 0, leftW, h, 1f),
             Part.MINUTE to Field(leftW + 2, 0, rightW, h, 1f),
             Part.SECOND to Field(leftW + 2, bottom - pillH, rightW, pillH, 1f)))
+    }
+
+    /** Leftmost visible ink across all centered, fixed-size two-digit values.
+     * TextView centers the advance, not the glyph outline. */
+    internal fun leftInkInset(paint: Paint, part: Part, fieldWidth: Int): Float {
+        var left = Float.POSITIVE_INFINITY
+        val rect = Rect()
+        for (value in 0..part.limit) {
+            val text = value.toString().padStart(2, '0')
+            paint.getTextBounds(text, 0, text.length, rect)
+            left = minOf(left, (fieldWidth - paint.measureText(text)) / 2f + rect.left)
+        }
+        return left
     }
 
     private fun applyGeometry(views: RemoteViews, g: Geometry) = views.apply {

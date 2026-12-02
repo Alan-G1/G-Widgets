@@ -37,13 +37,25 @@ internal enum class DigitDisc(val count: Int, val radius: Float, val pitch: Floa
     fun angle(digit: Int, active: Int) = (digit - active) * pitch
 }
 
-/** Use one font and size for all digits; let the launcher apply the Monet tints. */
+/** Natural Google Sans: Medium on the rotating rings, Bold in the time window. */
 internal class DiscFrame(context: Context, private val time: LocalTime, previousMinute: LocalTime? = null) {
+    companion object {
+        const val RING_WEIGHT = 500
+        const val READOUT_WEIGHT = 700
+    }
     private val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
-        typeface = android.graphics.Typeface.create(context.resources.getFont(R.font.google_sans), 500, false)
+        typeface = android.graphics.Typeface.create(context.resources.getFont(R.font.google_sans), RING_WEIGHT, false)
         textAlign = Paint.Align.CENTER
         textSize = DIAL_PIXELS * DIGIT_SIZE
+    }
+    private val readoutPen = Paint(pen).apply {
+        typeface = android.graphics.Typeface.create(context.resources.getFont(R.font.google_sans),
+            READOUT_WEIGHT, false)
+    }
+    private val readoutBaseline = Rect().let { digit ->
+        readoutPen.getTextBounds("0", 0, 1, digit)
+        -digit.exactCenterY()
     }
     private val baseline = Rect().let { digit ->
         pen.getTextBounds("0", 0, 1, digit)
@@ -62,7 +74,7 @@ internal class DiscFrame(context: Context, private val time: LocalTime, previous
         val windowStart = 1f - WINDOW_END_MARGIN - WINDOW_WIDTH
         canvas.translate((.5f - windowStart) * DIAL_PIXELS, bitmap.height / 2f)
         for ((disc, digit) in layers) {
-            canvas.drawText(digit.toString(), DIAL_PIXELS * disc.radius, baseline, pen)
+            canvas.drawText(digit.toString(), DIAL_PIXELS * disc.radius, readoutBaseline, readoutPen)
         }
     }
 

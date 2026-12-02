@@ -25,6 +25,11 @@ class AnalogClockTest {
         }
     }
 
+    @Test fun discsUseBoldOnlyForTheTimeWindow() {
+        assertEquals(500, DiscFrame.RING_WEIGHT)
+        assertEquals(700, DiscFrame.READOUT_WEIGHT)
+    }
+
     @Test fun dialStaysSquareAndBounded() {
         assertEquals(110f, AnalogClockViews.side(250f, 110f), 0f)
         assertEquals(110f, AnalogClockViews.side(110f, 250f), 0f)
