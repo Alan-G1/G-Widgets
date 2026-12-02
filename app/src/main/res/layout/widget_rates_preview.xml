@@ -75,20 +75,22 @@
         android:orientation="horizontal">
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center_vertical"
             android:paddingTop="1dp"
             android:paddingBottom="3dp"
             android:orientation="vertical">
-            <FrameLayout android:id="@+id/usd_label_box" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <FrameLayout android:id="@+id/usd_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
                 <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
                 android:id="@+id/usd_label"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:text="USD / RUB"
                 android:textColor="@android:color/transparent"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
                 <ImageView android:id="@+id/usd_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
                     android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_usd_label"
                     android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
@@ -96,7 +98,8 @@
             <ImageView
                 android:id="@+id/usd_chart" android:src="@drawable/preview_sparkline"
                 android:layout_width="100dp"
-                android:layout_height="8dp"
+                android:layout_height="0dp"
+                android:layout_weight="1"
                 android:contentDescription="@string/rates_chart_usd"
                 android:scaleType="fitXY"
                 android:tint="@color/widget_chart" />
@@ -126,20 +129,22 @@
         android:orientation="horizontal">
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center_vertical"
             android:paddingTop="1dp"
             android:paddingBottom="3dp"
             android:orientation="vertical">
-            <FrameLayout android:id="@+id/eur_label_box" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <FrameLayout android:id="@+id/eur_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
                 <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
                 android:id="@+id/eur_label"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:text="EUR / RUB"
                 android:textColor="@android:color/transparent"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
                 <ImageView android:id="@+id/eur_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
                     android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_eur_label"
                     android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
@@ -147,7 +152,8 @@
             <ImageView
                 android:id="@+id/eur_chart" android:src="@drawable/preview_sparkline"
                 android:layout_width="100dp"
-                android:layout_height="8dp"
+                android:layout_height="0dp"
+                android:layout_weight="1"
                 android:contentDescription="@string/rates_chart_eur"
                 android:scaleType="fitXY"
                 android:tint="@color/widget_chart" />
@@ -177,20 +183,22 @@
         android:orientation="horizontal">
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center_vertical"
             android:paddingTop="1dp"
             android:paddingBottom="3dp"
             android:orientation="vertical">
-            <FrameLayout android:id="@+id/cny_label_box" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <FrameLayout android:id="@+id/cny_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
                 <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
                 android:id="@+id/cny_label"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:text="CNY / RUB"
                 android:textColor="@android:color/transparent"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
                 <ImageView android:id="@+id/cny_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
                     android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_cny_label"
                     android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
@@ -198,7 +206,8 @@
             <ImageView
                 android:id="@+id/cny_chart" android:src="@drawable/preview_sparkline"
                 android:layout_width="100dp"
-                android:layout_height="8dp"
+                android:layout_height="0dp"
+                android:layout_weight="1"
                 android:contentDescription="@string/rates_chart_cny"
                 android:scaleType="fitXY"
                 android:tint="@color/widget_chart" />
@@ -228,20 +237,22 @@
         android:orientation="horizontal">
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center_vertical"
             android:paddingTop="1dp"
             android:paddingBottom="3dp"
             android:orientation="vertical">
-            <FrameLayout android:id="@+id/gram_label_box" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <FrameLayout android:id="@+id/gram_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
                 <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
                 android:id="@+id/gram_label"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:text="GRAM / USDT"
                 android:textColor="@android:color/transparent"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
                 <ImageView android:id="@+id/gram_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
                     android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_gram_label"
                     android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
@@ -249,7 +260,8 @@
             <ImageView
                 android:id="@+id/gram_chart" android:src="@drawable/preview_sparkline"
                 android:layout_width="100dp"
-                android:layout_height="8dp"
+                android:layout_height="0dp"
+                android:layout_weight="1"
                 android:contentDescription="@string/rates_chart_gram"
                 android:scaleType="fitXY"
                 android:tint="@color/widget_chart" />
@@ -279,20 +291,22 @@
         android:orientation="horizontal">
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center_vertical"
             android:paddingTop="1dp"
             android:paddingBottom="3dp"
             android:orientation="vertical">
-            <FrameLayout android:id="@+id/mnt_label_box" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <FrameLayout android:id="@+id/mnt_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
                 <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
                 android:id="@+id/mnt_label"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:text="MNT / USDT"
                 android:textColor="@android:color/transparent"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
                 <ImageView android:id="@+id/mnt_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
                     android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_mnt_label"
                     android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
@@ -300,7 +314,8 @@
             <ImageView
                 android:id="@+id/mnt_chart" android:src="@drawable/preview_sparkline"
                 android:layout_width="100dp"
-                android:layout_height="8dp"
+                android:layout_height="0dp"
+                android:layout_weight="1"
                 android:contentDescription="@string/rates_chart_mnt"
                 android:scaleType="fitXY"
                 android:tint="@color/widget_chart" />
@@ -330,20 +345,22 @@
         android:orientation="horizontal">
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center_vertical"
             android:paddingTop="1dp"
             android:paddingBottom="3dp"
             android:orientation="vertical">
-            <FrameLayout android:id="@+id/btc_label_box" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <FrameLayout android:id="@+id/btc_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
                 <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
                 android:id="@+id/btc_label"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:text="BTC / USDT"
                 android:textColor="@android:color/transparent"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
                 <ImageView android:id="@+id/btc_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
                     android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_btc_label"
                     android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
@@ -351,7 +368,8 @@
             <ImageView
                 android:id="@+id/btc_chart" android:src="@drawable/preview_sparkline"
                 android:layout_width="100dp"
-                android:layout_height="8dp"
+                android:layout_height="0dp"
+                android:layout_weight="1"
                 android:contentDescription="@string/rates_chart_btc"
                 android:scaleType="fitXY"
                 android:tint="@color/widget_chart" />
@@ -381,20 +399,22 @@
         android:orientation="horizontal">
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center_vertical"
             android:paddingTop="1dp"
             android:paddingBottom="3dp"
             android:orientation="vertical">
-            <FrameLayout android:id="@+id/eth_label_box" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <FrameLayout android:id="@+id/eth_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
                 <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
                 android:id="@+id/eth_label"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:text="ETH / USDT"
                 android:textColor="@android:color/transparent"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
                 <ImageView android:id="@+id/eth_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
                     android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_eth_label"
                     android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
@@ -402,7 +422,8 @@
             <ImageView
                 android:id="@+id/eth_chart" android:src="@drawable/preview_sparkline"
                 android:layout_width="100dp"
-                android:layout_height="8dp"
+                android:layout_height="0dp"
+                android:layout_weight="1"
                 android:contentDescription="@string/rates_chart_eth"
                 android:scaleType="fitXY"
                 android:tint="@color/widget_chart" />

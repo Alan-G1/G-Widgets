@@ -81,14 +81,16 @@
             android:paddingTop="1dp"
             android:paddingBottom="3dp"
             android:orientation="vertical">
-            <FrameLayout android:id="@+id/usd_label_box" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <FrameLayout android:id="@+id/usd_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
                 <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
                 android:id="@+id/usd_label"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:text="USD / RUB"
                 android:textColor="@color/widget_text_primary"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
                 <ImageView android:id="@+id/usd_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
                     android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
                     android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
@@ -132,14 +134,16 @@
             android:paddingTop="1dp"
             android:paddingBottom="3dp"
             android:orientation="vertical">
-            <FrameLayout android:id="@+id/eur_label_box" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <FrameLayout android:id="@+id/eur_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
                 <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
                 android:id="@+id/eur_label"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:text="EUR / RUB"
                 android:textColor="@color/widget_text_primary"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
                 <ImageView android:id="@+id/eur_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
                     android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
                     android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
@@ -183,14 +187,16 @@
             android:paddingTop="1dp"
             android:paddingBottom="3dp"
             android:orientation="vertical">
-            <FrameLayout android:id="@+id/cny_label_box" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <FrameLayout android:id="@+id/cny_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
                 <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
                 android:id="@+id/cny_label"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:text="CNY / RUB"
                 android:textColor="@color/widget_text_primary"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
                 <ImageView android:id="@+id/cny_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
                     android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
                     android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
@@ -234,14 +240,16 @@
             android:paddingTop="1dp"
             android:paddingBottom="3dp"
             android:orientation="vertical">
-            <FrameLayout android:id="@+id/gram_label_box" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <FrameLayout android:id="@+id/gram_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
                 <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
                 android:id="@+id/gram_label"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:text="GRAM / USDT"
                 android:textColor="@color/widget_text_primary"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
                 <ImageView android:id="@+id/gram_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
                     android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
                     android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
@@ -285,14 +293,16 @@
             android:paddingTop="1dp"
             android:paddingBottom="3dp"
             android:orientation="vertical">
-            <FrameLayout android:id="@+id/mnt_label_box" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <FrameLayout android:id="@+id/mnt_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
                 <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
                 android:id="@+id/mnt_label"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:text="MNT / USDT"
                 android:textColor="@color/widget_text_primary"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
                 <ImageView android:id="@+id/mnt_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
                     android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
                     android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
@@ -336,14 +346,16 @@
             android:paddingTop="1dp"
             android:paddingBottom="3dp"
             android:orientation="vertical">
-            <FrameLayout android:id="@+id/btc_label_box" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <FrameLayout android:id="@+id/btc_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
                 <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
                 android:id="@+id/btc_label"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:text="BTC / USDT"
                 android:textColor="@color/widget_text_primary"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
                 <ImageView android:id="@+id/btc_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
                     android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
                     android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
@@ -387,14 +399,16 @@
             android:paddingTop="1dp"
             android:paddingBottom="3dp"
             android:orientation="vertical">
-            <FrameLayout android:id="@+id/eth_label_box" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <FrameLayout android:id="@+id/eth_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
                 <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
                 android:id="@+id/eth_label"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:text="ETH / USDT"
                 android:textColor="@color/widget_text_primary"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
                 <ImageView android:id="@+id/eth_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
                     android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
                     android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
