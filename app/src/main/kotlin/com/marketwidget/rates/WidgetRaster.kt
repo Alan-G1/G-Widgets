@@ -27,10 +27,10 @@ internal object WidgetRaster {
     }
 
     /** Four square rings plus a small readout, reused by both flipper children
-     * and all size variants. Reserve space conservatively for eight rings. */
+     * and all size variants. Reserve a fifth full square for the readout and rounding. */
     fun discPixels(sideDp: Float, density: Float, budget: Long): Int =
         minOf((sideDp * density).roundToInt().coerceAtLeast(1),
-            floor(sqrt(budget.coerceAtLeast(1) / 9.0)).toInt().coerceAtLeast(1))
+            floor(sqrt(budget.coerceAtLeast(1) / 5.0)).toInt().coerceAtLeast(1))
 
     fun bitmap(width: Int, height: Int, densityDpi: Int = Bitmap.DENSITY_NONE): Bitmap =
         Bitmap.createBitmap(width.coerceAtLeast(1), height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)

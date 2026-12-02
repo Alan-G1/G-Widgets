@@ -13,7 +13,7 @@ class WidgetRasterTest {
         val budget = WidgetRaster.budgetPixels(720, 1280)
         val pixels = WidgetRaster.discPixels(240f, 4f, budget)
         assertTrue(pixels < 960)
-        assertTrue(9L * pixels * pixels <= budget)
+        assertTrue(5L * pixels * pixels <= budget)
     }
     @Test fun textUsesNativeResolutionUnlessBudgetRequiresDownsampling() {
         assertEquals(3f, WidgetRaster.fitScale(3f, 400, 60, 100000), .0001f)
