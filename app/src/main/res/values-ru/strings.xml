@@ -4,10 +4,10 @@
     <string name="widget_name">G•Rates</string>
     <string name="widget_description">Курсы USD, EUR, CNY, GRAM, MNT, BTC и ETH с графиками</string>
     <string name="clock_widget_name">G•Clock</string>
-    <string name="clock_widget_description">Цифровые часы с датой</string>
+    <string name="clock_widget_description">Цифровые часы — время и дата или диски</string>
     <string name="weather_widget_name">G•Weather</string>
     <string name="weather_widget_description">Температура и погодные условия выбранного города</string>
-    <string name="widget_collection_hint">Добавьте G•Rates, G•Clock, G•Clock Analog или G•Weather через меню виджетов. Для аналоговых часов выберите циферблат, для погоды — город. Нажмите на город, чтобы изменить его.</string>
+    <string name="widget_collection_hint">Добавьте G•Rates, G•Clock, G•Clock Analog или G•Weather через меню виджетов. Для часов выберите стиль, для погоды — город. Нажмите на город, чтобы изменить его.</string>
     <string name="weather_choose_city">Выбрать город</string>
     <string name="weather_no_data">Нет данных о погоде</string>
     <string name="weather_preview_condition">Облачно</string>
@@ -32,4 +32,5 @@
     <string name="widget_action_weather">Открыть погоду</string>
     <string name="widget_action_unavailable">Подходящее приложение не найдено</string>
     <string name="material_widgets">MATERIAL YOU • ВИДЖЕТЫ</string>
+    <string name="clock_face_classic">Время и дата</string>
 </resources>
