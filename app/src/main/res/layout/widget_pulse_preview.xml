@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="ltr">
-    <FrameLayout android:id="@android:id/background" android:layout_width="120dp" android:layout_height="120dp"
+    <FrameLayout android:id="@android:id/background" android:layout_width="120dp" android:layout_height="80dp"
         android:layout_gravity="center" android:background="@drawable/widget_background">
         <ImageView android:id="@+id/pulse_hour"
-            android:layout_width="64dp" android:layout_height="62dp"
-            android:layout_gravity="top|left" android:layout_marginLeft="3dp" android:layout_marginTop="29dp"
+            android:layout_width="67dp" android:layout_height="72dp"
+            android:layout_gravity="top|left" android:layout_marginLeft="3dp" android:layout_marginTop="4dp"
             android:src="@drawable/pulse_sample_hour" android:scaleType="fitCenter"
             android:tint="@color/widget_text_primary" android:contentDescription="03" />
         <ImageView android:id="@+id/pulse_minute"
-            android:layout_width="48dp" android:layout_height="42dp"
-            android:layout_gravity="top|left" android:layout_marginLeft="68dp" android:layout_marginTop="25dp"
+            android:layout_width="46dp" android:layout_height="38dp"
+            android:layout_gravity="top|left" android:layout_marginLeft="70dp" android:layout_marginTop="4dp"
             android:src="@drawable/pulse_sample_minute" android:scaleType="fitCenter"
             android:tint="@color/widget_text_primary" android:contentDescription="40" />
         <ImageView android:id="@+id/pulse_second"
-            android:layout_width="44dp" android:layout_height="27dp"
-            android:layout_gravity="top|left" android:layout_marginLeft="70dp" android:layout_marginTop="68dp"
+            android:layout_width="42dp" android:layout_height="29dp"
+            android:layout_gravity="top|left" android:layout_marginLeft="72dp" android:layout_marginTop="43dp"
             android:background="@drawable/analog_date_pill"
             android:src="@drawable/pulse_sample_second" android:scaleType="fitCenter"
             android:tint="@color/widget_button_text" android:contentDescription="27" />

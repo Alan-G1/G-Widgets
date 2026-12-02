@@ -19,8 +19,7 @@ object WidgetPreviews {
             ClockWidgetProvider::class.java to R.layout.widget_clock_preview,
             AnalogClockWidgetProvider::class.java to R.layout.widget_analog_preview,
             WeatherWidgetProvider::class.java to R.layout.widget_weather_preview,
-            PulseWidgetProvider::class.java to R.layout.widget_pulse_preview,
-            PulseRemoteComposeProbe::class.java to R.layout.widget_pulse_preview
+            PulseWidgetProvider::class.java to R.layout.widget_pulse_preview
         )
         items.forEach { (provider, layout) ->
             val key = provider.name

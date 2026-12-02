@@ -1,5 +1,7 @@
 package com.marketwidget.rates
 
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -28,20 +30,22 @@ class PulseWidgetTest {
         return root
     }
 
-    private fun checkSquare(root: View, expected: Int) {
+    private fun checkRectangle(root: View, width: Int, height: Int) {
         val face = root.findViewById<View>(android.R.id.background)
         assertNull(root.background)
         assertNotNull(face.background)
-        assertEquals(expected, face.width)
-        assertEquals(expected, face.height)
-        assertTrue(abs(face.left * 2 + expected - root.width) <= 1)
-        assertTrue(abs(face.top * 2 + expected - root.height) <= 1)
+        assertEquals(width, face.width)
+        assertEquals(height, face.height)
+        assertTrue(face.width > face.height)
+        assertTrue(abs(face.left * 2 + width - root.width) <= 1)
+        assertTrue(abs(face.top * 2 + height - root.height) <= 1)
     }
 
-    @Test fun liveFaceFitsEveryTwoDigitValueInSquareAndRectangularHosts() {
-        for ((w, h) in listOf(100 to 100, 120 to 172, 172 to 120, 232 to 333)) {
+    @Test fun liveFaceFitsEveryTwoDigitValueInShortAndOldHosts() {
+        for ((w, h) in listOf(100 to 48, 120 to 60, 120 to 80, 120 to 172, 172 to 80, 232 to 333)) {
             val root = inflate(PulseViews.live(context, w.toFloat(), h.toFloat()), w, h)
-            checkSquare(root, minOf(w, h))
+            val height = minOf(h.toFloat(), w * 160f / 240f).roundToInt()
+            checkRectangle(root, w, height)
             for (part in PulseViews.Part.entries) {
                 val clock = root.findViewById<TextClock>(part.id)
                 val limit = if (part == PulseViews.Part.HOUR) 23 else 59
@@ -50,32 +54,41 @@ class PulseWidgetTest {
                     assertTrue("$pair in ${part.name} at ${w}x$h", clock.paint.measureText(pair) <= clock.width)
                 }
                 assertTrue(clock.paint.descent() - clock.paint.ascent() <= clock.height)
+                assertTrue(clock.left >= 0 && clock.right <= w)
+                assertTrue(clock.top >= 0 && clock.bottom <= height)
             }
         }
     }
 
     @Test fun liveClocksKeepLeadingZerosAndLauncherSeconds() {
         for (layout in listOf(R.layout.widget_pulse, R.layout.widget_pulse_bundled)) {
-            val root = inflate(RemoteViews(context.packageName, layout), 120, 172)
-            checkSquare(root, 120)
+            val root = inflate(RemoteViews(context.packageName, layout), 120, 80)
+            checkRectangle(root, 120, 80)
             for ((id, twelve, full) in listOf(Triple(R.id.pulse_hour, "hh", "HH"),
                     Triple(R.id.pulse_minute, "mm", "mm"), Triple(R.id.pulse_second, "ss", "ss"))) {
                 val clock = root.findViewById<TextClock>(id)
                 assertEquals(twelve, clock.format12Hour.toString())
                 assertEquals(full, clock.format24Hour.toString())
             }
+            assertNotNull(root.findViewById<TextClock>(R.id.pulse_second).background)
         }
     }
 
     @Test fun previewHasThreeCompletePairsAtTheLivePositions() {
-        val root = inflate(PulseViews.preview(context), 120, 172)
-        checkSquare(root, 120)
+        val root = inflate(PulseViews.preview(context), 120, 80)
+        checkRectangle(root, 120, 80)
         for ((part, text) in PulseViews.Part.entries.zip(listOf("03", "40", "27"))) {
             val pair = root.findViewById<ImageView>(part.id)
             assertNotNull(pair.drawable)
             assertEquals(text, pair.contentDescription)
-            assertEquals((part.width / 2f).roundToInt(), pair.width)
-            assertEquals((part.x / 2f).roundToInt(), pair.left)
+            assertEquals(part.width / 2, pair.width)
+            assertEquals(part.height / 2, pair.height)
+            assertEquals(part.x / 2, pair.left)
+            assertEquals(part.y / 2, pair.top)
         }
+    }
+
+    @Test fun badSizesFallBackToRectangle() {
+        assertEquals(PulseViews.Face(120f, 80f), PulseViews.face(Float.NaN, 0f))
     }
 }

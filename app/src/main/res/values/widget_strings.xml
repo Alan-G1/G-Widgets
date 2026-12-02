@@ -64,9 +64,4 @@
     <string name="preview_value_eth">3,245.80</string>
     <string name="pulse_widget_name" translatable="false">Pulse</string>
     <string name="pulse_widget_description">Digital clock with seconds</string>
-    <string name="pulse_rc_name">Pulse (RC test)</string>
-    <string name="pulse_rc_description">Experimental Remote Compose clock; Android 16+ test only</string>
-    <string name="pulse_rc_initial">Preparing Pulse test…</string>
-    <string name="pulse_rc_unsupported">Remote Compose test unavailable</string>
-    <string name="pulse_rc_failed">Remote Compose capture failed</string>
 </resources>
