@@ -20,7 +20,8 @@ internal object SettingsUi {
     fun screen(activity: Activity): LinearLayout {
         val scroll = ScrollView(activity).apply {
             isFillViewport = true
-            clipToPadding = false
+            clipToPadding = true
+            isVerticalScrollBarEnabled = false
             setBackgroundColor(activity.getColor(R.color.widget_bg))
             setOnApplyWindowInsetsListener { v, insets ->
                 val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
@@ -29,7 +30,10 @@ internal object SettingsUi {
                 insets
             }
         }
-        val root = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+        val root = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            isFocusableInTouchMode = true
+        }
         scroll.addView(root, FrameLayout.LayoutParams(-1, -2))
         activity.setContentView(scroll)
         scroll.requestApplyInsets()
@@ -40,6 +44,7 @@ internal object SettingsUi {
         TextView(activity).apply {
             text = value
             textSize = sp
+            includeFontPadding = false
             typeface = Typeface.create(activity.resources.getFont(R.font.google_sans), if (bold) Typeface.BOLD else Typeface.NORMAL)
             setTextColor(activity.getColor(if (bold) R.color.widget_text_primary else R.color.widget_text_secondary))
             setPadding(0, dp(activity, 8), 0, dp(activity, 8))
@@ -61,8 +66,8 @@ internal object SettingsUi {
         val row = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(activity, 76)
-            setPaddingRelative(0, dp(activity, 12), 0, dp(activity, 12))
+            minimumHeight = dp(activity, 68)
+            setPaddingRelative(0, dp(activity, 8), 0, dp(activity, 8))
         }
         val labels = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
         labels.addView(label(activity, activity.getString(title), 17f, true).apply {
@@ -108,14 +113,36 @@ internal object SettingsUi {
             })
     }
 
+    /** Size every card to the tallest measured card at the current width and font scale. */
+    fun categoryGroup(activity: Activity): LinearLayout = object : LinearLayout(activity) {
+        init {
+            orientation = VERTICAL
+            val inset = dp(activity, 8)
+            setPaddingRelative(inset, 0, inset, 0)
+        }
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val children = (0 until childCount).map { getChildAt(it) }
+                .filter { it.visibility != View.GONE }
+            val params = children.map { it.layoutParams as LinearLayout.LayoutParams }
+            // Natural first pass, followed by equal heights. Always remeasure when the
+            // available width, language or system font scale changes.
+            params.forEach { it.height = -2 }
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            val tallest = children.maxOfOrNull { it.measuredHeight } ?: return
+            params.forEach { it.height = tallest }
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        }
+    }
+
     fun category(activity: Activity, title: Int, description: Int, icon: Int, accent: Int, action: () -> Unit): View =
         LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             background = activity.getDrawable(R.drawable.bg_instrument_card)
-            val pad = dp(activity, 14)
-            setPaddingRelative(pad, pad, pad, pad)
-            minimumHeight = dp(activity, 84)
+            val pad = dp(activity, 12)
+            setPaddingRelative(pad, dp(activity, 10), pad, dp(activity, 10))
+            minimumHeight = dp(activity, 76)
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(activity, 12) }
             val iconView = ImageView(activity).apply {
                 setImageResource(icon)
@@ -130,12 +157,12 @@ internal object SettingsUi {
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
-            addView(iconView, LinearLayout.LayoutParams(dp(activity, 52), dp(activity, 52)).apply {
-                marginEnd = dp(activity, 14)
+            addView(iconView, LinearLayout.LayoutParams(dp(activity, 46), dp(activity, 46)).apply {
+                marginEnd = dp(activity, 12)
             })
             val labels = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
-                addView(label(activity, activity.getString(title), 20f, true).apply {
+                addView(label(activity, activity.getString(title), 18f, true).apply {
                     setPadding(0, 0, 0, dp(activity, 4))
                 })
                 addView(label(activity, activity.getString(description), 14f).apply {

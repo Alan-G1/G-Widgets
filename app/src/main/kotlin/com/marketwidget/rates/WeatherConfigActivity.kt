@@ -62,7 +62,7 @@ class WeatherConfigActivity : Activity() {
             current.visibility = View.VISIBLE
         }
         findViewById<View>(R.id.weather_attribution).setOnClickListener {
-            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://open-meteo.com/"))) }
+            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://open-meteo.com/en/license"))) }
             catch (_: ActivityNotFoundException) {}
         }
         search.setOnClickListener {
