@@ -1,7 +1,5 @@
 package com.marketwidget.rates
 
-import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -53,7 +51,8 @@ class PulseWidgetTest {
                     val pair = value.toString().padStart(2, '0')
                     assertTrue("$pair in ${part.name} at ${w}x$h", clock.paint.measureText(pair) <= clock.width)
                 }
-                assertTrue(clock.paint.descent() - clock.paint.ascent() <= clock.height)
+                assertTrue("${part.name} at ${w}x$h: line=${clock.paint.descent() - clock.paint.ascent()}, height=${clock.height}",
+                    clock.paint.descent() - clock.paint.ascent() <= clock.height)
                 assertTrue(clock.left >= 0 && clock.right <= w)
                 assertTrue(clock.top >= 0 && clock.bottom <= height)
             }
@@ -71,6 +70,11 @@ class PulseWidgetTest {
                 assertEquals(full, clock.format24Hour.toString())
             }
             assertNotNull(root.findViewById<TextClock>(R.id.pulse_second).background)
+            for (part in PulseViews.Part.entries) {
+                val clock = root.findViewById<TextClock>(part.id)
+                assertTrue("${part.name}: initial layout line fits",
+                    clock.paint.descent() - clock.paint.ascent() <= clock.height)
+            }
         }
     }
 
