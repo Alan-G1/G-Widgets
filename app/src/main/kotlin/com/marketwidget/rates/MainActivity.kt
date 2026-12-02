@@ -13,13 +13,16 @@ class MainActivity : Activity() {
         val root = SettingsUi.screen(this)
         root.addView(SettingsUi.label(this, getString(R.string.app_name), 32f, true))
         root.addView(SettingsUi.label(this, getString(R.string.home_settings_hint), 16f))
-        root.addView(SettingsUi.category(this, R.string.home_rates, R.string.home_rates_hint) {
+        root.addView(SettingsUi.category(this, R.string.home_rates, R.string.home_rates_hint,
+            R.drawable.ic_category_rates, R.color.widget_icon_usd) {
             startActivity(Intent(this, RatesSettingsActivity::class.java))
         })
-        root.addView(SettingsUi.category(this, R.string.home_weather, R.string.home_weather_hint) {
+        root.addView(SettingsUi.category(this, R.string.home_weather, R.string.home_weather_hint,
+            R.drawable.weather_partly, R.color.widget_icon_gram) {
             startActivity(Intent(this, WeatherSettingsActivity::class.java))
         })
-        root.addView(SettingsUi.category(this, R.string.home_clocks, R.string.home_clocks_hint) {
+        root.addView(SettingsUi.category(this, R.string.home_clocks, R.string.home_clocks_hint,
+            R.drawable.ic_category_clock, R.color.widget_icon_mnt) {
             AlertDialog.Builder(this).setTitle(R.string.home_clocks)
                 .setMessage(R.string.home_clocks_info).setPositiveButton(android.R.string.ok, null).show()
         })
