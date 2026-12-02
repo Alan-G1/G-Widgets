@@ -1,4 +1,4 @@
-# G•Weather — providers (2.2.0 alpha06)
+# G•Weather — providers (2.2.0 alpha07)
 
 Open-Meteo remains the default; choose Best Match, ECMWF IFS, ECMWF AIFS, DWD ICON or NOAA GFS. The app default is inherited unless a widget overrides it. Old widget preferences are retained; changing location or effective model invalidates the displayed snapshot and revision. Requests for the same coordinates and model are shared within a worker run. Geocoding is unchanged.
 
@@ -35,3 +35,11 @@ All home category cards share the maximum natural measured height at the current
 
 ## Rates screen (alpha06)
 Removed the obsolete collection header and intro from the rates layout; retain the back button, selection summary, seven instrument switches and refresh button. Hide scrollbar without disabling scrolling, and clip content to inset-safe bounds. [Android View](https://developer.android.com/reference/android/view/View#attr_android:scrollbars) · [Edge-to-edge](https://developer.android.com/develop/ui/views/layout/edge-to-edge).
+
+## Widget raster quality (alpha07)
+Replace the fixed 240 dpi text/dial limit and 300 px Discs layers with native-density rendering, with uniform downsampling only when the estimated bitmap budget requires it. ARGB_8888 is retained for compatibility; the budget reserves 30% of the documented 1.5-screen limit. Text masks account for density metadata; explicitly sized dial and disc images use DENSITY_NONE. DiscFrame shares one raster across the largest reported side and all flipper/size variants, with a single cached raster per frame. Full RemoteViews updates, font weights, geometry, animations, and native TextClock behavior remain unchanged. The system picker XML/vector previews remain unchanged; in-app Discs and analog previews use the revised renderer. Device/launcher visual testing remains necessary.
+- [AppWidgetManager bitmap limit](https://developer.android.com/reference/android/appwidget/AppWidgetManager)
+- [Bitmap density](https://developer.android.com/reference/android/graphics/Bitmap#setDensity(int))
+- [Flexible widget layouts](https://developer.android.com/develop/ui/views/appwidgets/layouts)
+- [Advanced widgets and full updates](https://developer.android.com/develop/ui/views/appwidgets/advanced)
+- [Paint flags](https://developer.android.com/reference/android/graphics/Paint)

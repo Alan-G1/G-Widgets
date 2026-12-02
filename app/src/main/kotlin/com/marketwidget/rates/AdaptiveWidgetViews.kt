@@ -9,7 +9,7 @@ import android.widget.RemoteViews
 /** Android 12+ exact-size RemoteViews; legacy min/max options for launchers without size lists. */
 internal object AdaptiveWidgetViews {
     @Suppress("DEPRECATION")
-    fun build(options: Bundle?, fallback: SizeF, factory: (SizeF) -> RemoteViews): RemoteViews {
+    internal fun sizes(options: Bundle?, fallback: SizeF): List<SizeF> {
         val reported = if (Build.VERSION.SDK_INT >= 33) {
             options?.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF::class.java)
         } else {
@@ -33,6 +33,11 @@ internal object AdaptiveWidgetViews {
             val sorted = sizes.sortedBy { it.width * it.height }
             (0..15).map { sorted[it * (sorted.size - 1) / 15] }
         }
+        return limited
+    }
+
+    fun build(options: Bundle?, fallback: SizeF, factory: (SizeF) -> RemoteViews): RemoteViews {
+        val limited = sizes(options, fallback)
         return if (limited.size == 1) factory(limited.first()) else RemoteViews(limited.associateWith(factory))
     }
 }

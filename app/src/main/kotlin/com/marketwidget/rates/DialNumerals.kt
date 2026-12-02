@@ -37,11 +37,13 @@ internal object DialNumerals {
         Numeral("9", R.id.analog_number_9_box, R.id.analog_number_9, R.id.analog_number_9_ink, Edge.LEFT, RemoteViews.MARGIN_START)
     )
 
-    fun apply(context: Context, views: RemoteViews, side: Float, textSize: Float) {
+    fun apply(context: Context, views: RemoteViews, side: Float, textSize: Float, variants: Int = 1) {
         val density = context.resources.displayMetrics.density
-        val scale = minOf(density, 1.5f)
+        val scale = WidgetRaster.fitScale(density,
+            (side * .40f * density).roundToInt(), (side * .28f * density).roundToInt(),
+            WidgetRaster.perImage(context, variants, 5))
         val dp = TypedValue.COMPLEX_UNIT_DIP
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
             typeface = Typeface.create(context.resources.getFont(R.font.google_sans), 500, false)
             this.textSize = textSize * scale
             color = Color.WHITE
@@ -55,7 +57,7 @@ internal object DialNumerals {
             val bounds = Rect()
             paint.getTextBounds(n.text, 0, n.text.length, bounds)
             val (x, y) = origin(n.edge, w, h, side * .04f * scale, bounds)
-            val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val bitmap = WidgetRaster.bitmap(w, h)
             Canvas(bitmap).drawText(n.text, x, y, paint)
             views.setViewLayoutWidth(n.box, widthDp, dp)
             views.setViewLayoutHeight(n.box, heightDp, dp)
