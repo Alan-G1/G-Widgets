@@ -25,7 +25,7 @@ internal enum class AnalogFace(val key: String, val layout: Int, val label: Int)
         // The null option is the classic digital face. DISCS stays in this enum for
         // compatibility with saved widget IDs, not as an analog picker choice.
         fun pickerChoices(digital: Boolean): List<AnalogFace?> =
-            if (digital) listOf(null, DISCS, PULSE) else entries.filter { it != DISCS && it != PULSE }
+            if (digital) listOf(PULSE, null, DISCS) else entries.filter { it != DISCS && it != PULSE }
     }
 }
 

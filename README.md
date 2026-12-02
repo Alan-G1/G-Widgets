@@ -5,15 +5,15 @@
 Нативная коллекция виджетов для Android 12+ с динамическими цветами Material You (Monet), светлой и тёмной темами. Проект вырос из ALAN G • RATES.
 
 ![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84)
-![Version](https://img.shields.io/badge/version-2.1.0--alpha18-orange)
+![Version](https://img.shields.io/badge/version-2.1.0--alpha19-orange)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.2.21-7F52FF)
 ![JDK](https://img.shields.io/badge/JDK-17-437291)
 
 > **Версия 2.0.0.** Владелец подтвердил работу финальной alpha05 на смартфоне; выпуск 2.0.0 основан на проверенном коде. [Сборки и тесты](https://github.com/alan140503-hub/G-Widgets/actions). Полный аудит безопасности и широкое тестирование устройств продолжаются.
 
-## В разработке: 2.1.0-alpha18
+## В разработке: 2.1.0-alpha19
 
-В alpha18 Pulse перенесён в G•Clock как третий цифровой стиль. Фон занимает всю область, выделенную лаунчером, как у классического G•Clock. Размеры цифр при той же ширине сохранены из alpha17; дополнительная высота используется только для центрирования содержимого. Отдельный провайдер Pulse удалён. Старый отдельный экземпляр необходимо заново добавить через G•Clock и выбрать Pulse. Все цифры Google Sans Bold, без растяжения. Remote Compose не используется. Названия стилей в меню выбора одинаковы для всех языков: G•Clock — Classic, Discs, Pulse; G•Clock Analog — Classic, Minimal, Frame, Orbit, Index. Сохранённые ключи стилей не изменены.
+В alpha19 Pulse — первый стиль в G•Clock (Pulse, Classic, Discs). Фон занимает всю область, выделенную лаунчером, как у классического G•Clock. Для обычных горизонтальных ячеек четыре видимых отступа Pulse выравниваются подбором натурального кегля и центрированием; фон не меняется, кегль не увеличивается. В Discs цифры времени в окошке — Google Sans Bold, кольца — Medium. Отдельный провайдер Pulse удалён. Старый отдельный экземпляр необходимо заново добавить через G•Clock и выбрать Pulse. Все цифры Google Sans Bold, без растяжения. Remote Compose не используется. Названия стилей в меню выбора одинаковы для всех языков: G•Clock — Pulse, Classic, Discs; G•Clock Analog — Classic, Minimal, Frame, Orbit, Index. Сохранённые ключи стилей не изменены.
 
 В alpha12 G•Clock, G•Weather и G•Rates используют общий фон с системным радиусом скругления Android 12+ в рабочих макетах и превью. Цвета Monet, размеры, содержимое и аналоговые циферблаты не изменены. На Android 15+ существующий механизм обновляет превью при первом открытии новой версии. [Рекомендации Android Developers по скруглениям](https://developer.android.com/about/versions/12/features/widgets#rounded-corners) · [Превью](https://developer.android.com/develop/ui/views/appwidgets/previews) · [Качество виджетов](https://developer.android.com/docs/quality-guidelines/widget-quality).
 
@@ -42,7 +42,7 @@ G•Clock Analog — виджет 2×2 с выбором циферблата д
 | Виджет | Возможности |
 | --- | --- |
 | **G•Rates** | 7 валютных и криптовалютных пар, исторические мини-графики, выбор инструментов |
-| **G•Clock** | Classic (время и дата), Discs (диски), Pulse (живые секунды), системный формат 12/24 часа |
+| **G•Clock** | Pulse (живые секунды), Classic (время и дата), Discs (диски), системный формат 12/24 часа |
 | **G•Clock Analog** | Classic, Minimal, Frame, Orbit, Index (alpha) |
 | **G•Weather** | Текущая температура, иконка погодных условий и название города |
 
@@ -96,8 +96,8 @@ G•Clock Analog — виджет 2×2 с выбором циферблата д
 
 | Параметр | Значение |
 | --- | --- |
-| Версия разработки | 2.1.0-alpha18 |
-| versionCode | 38 |
+| Версия разработки | 2.1.0-alpha19 |
+| versionCode | 39 |
 | Application ID | `com.marketwidget.rates` |
 | minSdk / targetSdk / compileSdk | 31 / 35 / 36 |
 | JDK / Kotlin | 17 / 2.2.21 |

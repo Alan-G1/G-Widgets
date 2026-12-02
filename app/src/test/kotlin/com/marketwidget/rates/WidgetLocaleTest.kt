@@ -88,7 +88,7 @@ class WidgetLocaleTest {
     }
 
     @Test fun discsAreOfferedOnlyByDigitalPickerWithoutInvalidatingLegacyKeys() {
-        assertEquals(listOf(null, AnalogFace.DISCS, AnalogFace.PULSE), AnalogFace.pickerChoices(true))
+        assertEquals(listOf(AnalogFace.PULSE, null, AnalogFace.DISCS), AnalogFace.pickerChoices(true))
         assertEquals(5, AnalogFace.pickerChoices(false).size)
         assertFalse(AnalogFace.pickerChoices(false).contains(AnalogFace.DISCS))
         assertFalse(AnalogFace.pickerChoices(false).contains(AnalogFace.PULSE))

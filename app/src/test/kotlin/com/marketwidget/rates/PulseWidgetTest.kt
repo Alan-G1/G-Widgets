@@ -112,20 +112,30 @@ class PulseWidgetTest {
         assertEquals(ImageView.ScaleType.FIT_CENTER, ink.scaleType)
     }
 
-    @Test fun largerBackgroundDoesNotIncreaseFontSizesOrChangeContentWidth() {
+    @Test fun landscapeContentHasEqualOpticalInsetsWithoutLargerType() {
         val font = Typeface.create(context.resources.getFont(R.font.google_sans), 700, false)
-        for (width in listOf(100f, 120f, 172f, 232f)) {
-            val compact = PulseViews.geometry(context, PulseViews.face(width, width * .55f), font)
-            val full = PulseViews.geometry(context, PulseViews.face(width, width * .8f), font)
-            assertTrue(full.height > compact.height)
-            val offset = (full.height - compact.height) / 2
-            assertEquals(compact.inkTop + offset, full.inkTop)
-            assertEquals(compact.inkBottom + offset, full.inkBottom)
-            for (part in PulseViews.Part.entries) {
-                val a = compact.fields.getValue(part)
-                val b = full.fields.getValue(part)
-                assertEquals(a.copy(y = a.y + offset), b)
+        for ((w, h) in listOf(120 to 80, 140 to 96, 172 to 115, 232 to 160)) {
+            val face = PulseViews.face(w.toFloat(), h.toFloat())
+            val before = PulseViews.previousGeometry(context, face, font)
+            val after = PulseViews.geometry(context, face, font)
+            val hour = after.fields.getValue(PulseViews.Part.HOUR)
+            val second = after.fields.getValue(PulseViews.Part.SECOND)
+            val paint = android.graphics.Paint().apply {
+                typeface = font
+                textSize = hour.sizePx
+                fontFeatureSettings = "tnum"
             }
+            val left = hour.x + PulseViews.leftInkInset(paint, PulseViews.Part.HOUR, hour.width)
+            val right = w - second.x - second.width
+            val top = after.inkTop
+            val bottom = h - after.inkBottom
+            assertEquals("$w x $h horizontal insets", left, right.toFloat(), 2f)
+            assertEquals("$w x $h top inset", left, top.toFloat(), 3f)
+            assertEquals("$w x $h bottom inset", right.toFloat(), bottom.toFloat(), 3f)
+            assertEquals(w, after.width)
+            assertEquals(h, after.height)
+            for (part in PulseViews.Part.entries)
+                assertTrue(after.fields.getValue(part).sizePx <= before.fields.getValue(part).sizePx + .001f)
         }
     }
 
