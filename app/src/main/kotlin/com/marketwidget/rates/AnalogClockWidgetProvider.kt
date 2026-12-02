@@ -48,7 +48,8 @@ internal object AnalogClockViews {
         if (width.isFinite() && height.isFinite() && width > 0 && height > 0)
             minOf(width, height, 240f) else 120f
 
-    fun views(context: Context, face: AnalogFace, side: Float, id: Int? = null, frame: DiscFrame? = null): RemoteViews =
+    fun views(context: Context, face: AnalogFace, side: Float, id: Int? = null, frame: DiscFrame? = null,
+              rasterSide: Float = side, variants: Int = 1): RemoteViews =
         RemoteViews(context.packageName, face.layout).apply {
             val dp = TypedValue.COMPLEX_UNIT_DIP
             setViewLayoutWidth(R.id.analog_face, side, dp)
@@ -60,10 +61,10 @@ internal object AnalogClockViews {
             if (face == AnalogFace.NUMBERS || face == AnalogFace.SQUARE_NUMBERS) {
                 val square = face == AnalogFace.SQUARE_NUMBERS
                 val textSize = side * if (square) .255f else .21f
-                DialNumerals.apply(context, this, side, textSize)
+                DialNumerals.apply(context, this, side, textSize, variants)
             }
             if (face == AnalogFace.ORBITS) setTextViewTextSize(R.id.orbit_time, dp, side * .17f)
-            if (face == AnalogFace.DISCS) (frame ?: DiscFrame(context, LocalTime.now())).apply(this, side)
+            if (face == AnalogFace.DISCS) (frame ?: DiscFrame(context, LocalTime.now())).apply(this, side, rasterSide)
             if (face == AnalogFace.DATE || face == AnalogFace.TICKS) {
                 val square = face == AnalogFace.TICKS
                 setViewLayoutWidth(R.id.analog_date_box, side * .25f, dp)
@@ -76,13 +77,16 @@ internal object AnalogClockViews {
                         WidgetActionActivity.pending(context, id, WidgetActionActivity.CALENDAR))
                 }
             }
-        }.let { if (face == AnalogFace.DISCS) it else WidgetTypography.apply(context, it, side, preview = id == null) }
+        }.let { if (face == AnalogFace.DISCS) it else WidgetTypography.apply(context, it, side, preview = id == null, variants = variants, imageCount = 5) }
 
     fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle, frame: DiscFrame? = null) {
         val selected = face(context, id).let { if (it == AnalogFace.PULSE) AnalogFace.NUMBERS else it }
         val layers = if (selected == AnalogFace.DISCS) frame ?: DiscFrame(context, LocalTime.now()) else null
-        manager.updateAppWidget(id, AdaptiveWidgetViews.build(options, SizeF(120f, 120f)) { size ->
-            views(context, selected, side(size.width, size.height), id, layers)
+        val fallback = SizeF(120f, 120f)
+        val sizes = AdaptiveWidgetViews.sizes(options, fallback)
+        val rasterSide = sizes.maxOf { side(it.width, it.height) }
+        manager.updateAppWidget(id, AdaptiveWidgetViews.build(options, fallback) { size ->
+            views(context, selected, side(size.width, size.height), id, layers, rasterSide, sizes.size)
         })
     }
 }

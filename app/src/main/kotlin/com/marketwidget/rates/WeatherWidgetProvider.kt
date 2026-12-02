@@ -79,7 +79,10 @@ internal object WeatherWidgets {
         val accessibleTemperature = unit.format(raw, legacy, explicitUnit = true)
         val displayed = if (stale) temperature + "*" else temperature
         val manager = AppWidgetManager.getInstance(context)
-        val views = AdaptiveWidgetViews.build(options ?: manager.getAppWidgetOptions(id), SizeF(140f, 100f)) { size ->
+        val fallback = SizeF(140f, 100f)
+        val hostOptions = options ?: manager.getAppWidgetOptions(id)
+        val variants = AdaptiveWidgetViews.sizes(hostOptions, fallback).size
+        val views = AdaptiveWidgetViews.build(hostOptions, fallback) { size ->
             val metrics = WidgetSizing.weather(size.width, size.height, displayed, context.resources.configuration.fontScale)
             val views = RemoteViews(context.packageName,
                 if (metrics.tall) R.layout.widget_weather_tall else R.layout.widget_weather)
@@ -105,7 +108,8 @@ internal object WeatherWidgets {
             views.setOnClickPendingIntent(R.id.weather_reading, openWeather)
             views.setOnClickPendingIntent(R.id.weather_icon, openWeather)
             views.setOnClickPendingIntent(R.id.weather_temp, openWeather)
-            WidgetTypography.apply(context, views, (size.width - 20f).coerceAtLeast(24f))
+            WidgetTypography.apply(context, views, (size.width - 20f).coerceAtLeast(24f),
+                variants = variants, imageCount = 2)
         }
         manager.updateAppWidget(id, views)
     }

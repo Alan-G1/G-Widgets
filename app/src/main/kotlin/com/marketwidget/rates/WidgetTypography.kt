@@ -7,6 +7,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.Typeface
 import android.text.Layout
 import android.text.StaticLayout
@@ -41,7 +42,8 @@ internal object WidgetTypography {
         }.toIntArray()
     }
 
-    fun apply(context: Context, views: RemoteViews, maxWidthDp: Float = 360f, preview: Boolean = false): RemoteViews {
+    fun apply(context: Context, views: RemoteViews, maxWidthDp: Float = 360f, preview: Boolean = false,
+              variants: Int = 1, imageCount: Int = 20): RemoteViews {
         val root = views.apply(context, FrameLayout(context))
         val font = context.resources.getFont(R.font.google_sans)
         val locale = Locale.forLanguageTag(context.getString(R.string.app_content_language))
@@ -63,7 +65,8 @@ internal object WidgetTypography {
                     val pattern = if (DateFormat.is24HourFormat(context)) label.format24Hour else label.format12Hour
                     SimpleDateFormat(pattern.toString(), locale).format(now)
                 } else label.text.toString()
-                val mask = mask(context, label, value, Typeface.create(font, weight, false), maxWidthDp)
+                val mask = mask(context, label, value, Typeface.create(font, weight, false), maxWidthDp,
+                    WidgetRaster.perImage(context, variants, imageCount))
                 views.setTextColor(label.id, Color.TRANSPARENT)
                 views.setImageViewBitmap(image.id, mask)
                 views.setViewVisibility(image.id, View.VISIBLE)
@@ -75,23 +78,35 @@ internal object WidgetTypography {
         return views
     }
 
-    private fun mask(context: Context, label: TextView, value: String, font: Typeface, maxWidthDp: Float): Bitmap {
+    private fun mask(context: Context, label: TextView, value: String, font: Typeface,
+                     maxWidthDp: Float, budget: Long): Bitmap {
         val density = context.resources.displayMetrics.density
-        // Cap raster resolution for launchers that ask for many size variants at once.
-        val scale = minOf(density, 1.5f)
-        val paint = TextPaint(label.paint).apply {
+        // Start at native physical resolution, not a hard-coded density bucket.
+        val nativePaint = TextPaint(label.paint).apply {
             typeface = font
             color = Color.WHITE
-            textSize = label.textSize * scale / density
+            isAntiAlias = true
+            isSubpixelText = true
         }
-        val limit = (maxWidthDp * scale).roundToInt().coerceIn(1, 960)
-        val width = (ceil(Layout.getDesiredWidth(value, paint)).toInt() + 2).coerceIn(1, limit)
-        val layout = StaticLayout.Builder.obtain(value, 0, value.length, paint, width)
-            .setIncludePad(label.includeFontPadding).setMaxLines(1)
-            .setEllipsize(TextUtils.TruncateAt.END).build()
-        return Bitmap.createBitmap(width, layout.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888).also {
-            it.density = (160 * scale).roundToInt()
-            layout.draw(Canvas(it))
+        fun layoutAt(scale: Float): StaticLayout {
+            val paint = TextPaint(nativePaint).apply { textSize = label.textSize * scale / density }
+            val limit = (maxWidthDp * scale).roundToInt().coerceAtLeast(1)
+            val width = (ceil(Layout.getDesiredWidth(value, paint)).toInt() + 2).coerceIn(1, limit)
+            return StaticLayout.Builder.obtain(value, 0, value.length, paint, width)
+                .setIncludePad(label.includeFontPadding).setMaxLines(1)
+                .setEllipsize(TextUtils.TruncateAt.END).build()
         }
+        var scale = density
+        var layout = layoutAt(scale)
+        // Uniform downsampling only in oversized layouts. The density metadata
+        // preserves the original dp dimensions of the glyphs in the launcher.
+        while (layout.width.toLong() * layout.height.coerceAtLeast(1) > budget && scale > .01f) {
+            scale = WidgetRaster.fitScale(scale, layout.width, layout.height, budget) * .97f
+            layout = layoutAt(scale)
+        }
+        val bitmap = WidgetRaster.bitmap(layout.width, layout.height,
+            (160 * scale).roundToInt().coerceAtLeast(1))
+        layout.draw(Canvas(bitmap))
+        return bitmap
     }
 }

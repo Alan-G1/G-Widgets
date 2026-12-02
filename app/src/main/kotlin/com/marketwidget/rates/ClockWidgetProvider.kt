@@ -52,7 +52,9 @@ class ClockWidgetProvider : AppWidgetProvider() {
             AnalogClockViews.render(context, manager, id, options)
             return
         }
-        val views = AdaptiveWidgetViews.build(options, SizeF(140f, 100f)) { size ->
+        val fallback = SizeF(140f, 100f)
+        val variants = AdaptiveWidgetViews.sizes(options, fallback).size
+        val views = AdaptiveWidgetViews.build(options, fallback) { size ->
             val metrics = WidgetSizing.clock(size.width, size.height, context.resources.configuration.fontScale)
             RemoteViews(context.packageName, if (metrics.tall) R.layout.widget_clock_tall else R.layout.widget_clock).apply {
                 if (metrics.tall) {
@@ -74,7 +76,8 @@ class ClockWidgetProvider : AppWidgetProvider() {
                 }
                 setTextViewTextSize(R.id.clock_date, TypedValue.COMPLEX_UNIT_SP, metrics.dateSp)
                 setOnClickPendingIntent(R.id.clock_date, WidgetActionActivity.pending(context, id, WidgetActionActivity.CALENDAR))
-            }.let { WidgetTypography.apply(context, it, (size.width - 20f).coerceAtLeast(24f)) }
+            }.let { WidgetTypography.apply(context, it, (size.width - 20f).coerceAtLeast(24f),
+                variants = variants, imageCount = 3) }
         }
         manager.updateAppWidget(id, views)
     }

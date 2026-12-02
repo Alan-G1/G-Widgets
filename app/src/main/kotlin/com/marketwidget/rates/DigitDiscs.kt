@@ -12,7 +12,6 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
-private const val DIAL_PIXELS = 300
 private const val DIGIT_SIZE = .112f
 private const val WINDOW_WIDTH = .44f
 private const val WINDOW_HEIGHT = .15f
@@ -38,61 +37,65 @@ internal enum class DigitDisc(val count: Int, val radius: Float, val pitch: Floa
 }
 
 /** Natural Google Sans: Medium on the rotating rings, Bold in the time window. */
-internal class DiscFrame(context: Context, private val time: LocalTime, previousMinute: LocalTime? = null) {
+internal class DiscFrame(private val context: Context, private val time: LocalTime,
+                         private val previousMinute: LocalTime? = null) {
     companion object {
         const val RING_WEIGHT = 500
         const val READOUT_WEIGHT = 700
     }
-    private val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
-        typeface = android.graphics.Typeface.create(context.resources.getFont(R.font.google_sans), RING_WEIGHT, false)
-        textAlign = Paint.Align.CENTER
-        textSize = DIAL_PIXELS * DIGIT_SIZE
-    }
-    private val readoutPen = Paint(pen).apply {
-        typeface = android.graphics.Typeface.create(context.resources.getFont(R.font.google_sans),
-            READOUT_WEIGHT, false)
-    }
-    private val readoutBaseline = Rect().let { digit ->
-        readoutPen.getTextBounds("0", 0, 1, digit)
-        -digit.exactCenterY()
-    }
-    private val baseline = Rect().let { digit ->
-        pen.getTextBounds("0", 0, 1, digit)
-        -digit.exactCenterY()
-    }
-    private val layers = DigitDisc.entries.map { disc ->
-        val active = disc.active(time)
-        Layer(disc, active, drawDisc(disc, active), previousMinute != null && disc.active(previousMinute) != active)
-    }
     private data class Layer(val disc: DigitDisc, val digit: Int, val bitmap: Bitmap, val turns: Boolean)
+    private data class Raster(val layers: List<Layer>, val readout: Bitmap)
+    // Keep at most one raster per frame. The same objects are used by both
+    // flipper children and all size variants of a widget.
+    private var cachedPixels = 0
+    private var cached: Raster? = null
 
-    // Share the same bitmap objects across all launcher sizes and instances in the update.
-    private val readout = Bitmap.createBitmap((DIAL_PIXELS * WINDOW_WIDTH).roundToInt(),
-        (DIAL_PIXELS * WINDOW_HEIGHT).roundToInt(), Bitmap.Config.ARGB_8888).also { bitmap ->
-        val canvas = Canvas(bitmap)
-        val windowStart = 1f - WINDOW_END_MARGIN - WINDOW_WIDTH
-        canvas.translate((.5f - windowStart) * DIAL_PIXELS, bitmap.height / 2f)
-        for ((disc, digit) in layers) {
-            canvas.drawText(digit.toString(), DIAL_PIXELS * disc.radius, readoutBaseline, readoutPen)
+    private fun raster(pixels: Int): Raster {
+        cached?.let { if (cachedPixels == pixels) return it }
+        val pen = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+            color = Color.WHITE
+            typeface = android.graphics.Typeface.create(context.resources.getFont(R.font.google_sans), RING_WEIGHT, false)
+            textAlign = Paint.Align.CENTER
+            textSize = pixels * DIGIT_SIZE
         }
+        val readoutPen = Paint(pen).apply {
+            typeface = android.graphics.Typeface.create(context.resources.getFont(R.font.google_sans), READOUT_WEIGHT, false)
+        }
+        fun baseline(p: Paint) = Rect().let { digit ->
+            p.getTextBounds("0", 0, 1, digit)
+            -digit.exactCenterY()
+        }
+        val ringBaseline = baseline(pen)
+        val readoutBaseline = baseline(readoutPen)
+        val layers = DigitDisc.entries.map { disc ->
+            val active = disc.active(time)
+            val bitmap = WidgetRaster.bitmap(pixels, pixels)
+            val canvas = Canvas(bitmap)
+            canvas.translate(pixels / 2f, pixels / 2f)
+            for (digit in 0 until disc.count) {
+                canvas.save()
+                canvas.rotate(disc.angle(digit, active))
+                canvas.drawText(digit.toString(), pixels * disc.radius, ringBaseline, pen)
+                canvas.restore()
+            }
+            Layer(disc, active, bitmap, previousMinute != null && disc.active(previousMinute) != active)
+        }
+        val readout = WidgetRaster.bitmap((pixels * WINDOW_WIDTH).roundToInt(),
+            (pixels * WINDOW_HEIGHT).roundToInt()).also { bitmap ->
+            val canvas = Canvas(bitmap)
+            val windowStart = 1f - WINDOW_END_MARGIN - WINDOW_WIDTH
+            canvas.translate((.5f - windowStart) * pixels, bitmap.height / 2f)
+            for ((disc, digit) in layers)
+                canvas.drawText(digit.toString(), pixels * disc.radius, readoutBaseline, readoutPen)
+        }
+        return Raster(layers, readout).also { cachedPixels = pixels; cached = it }
     }
 
-    private fun drawDisc(disc: DigitDisc, active: Int): Bitmap {
-        val bitmap = Bitmap.createBitmap(DIAL_PIXELS, DIAL_PIXELS, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        canvas.translate(DIAL_PIXELS / 2f, DIAL_PIXELS / 2f)
-        for (digit in 0 until disc.count) {
-            canvas.save()
-            canvas.rotate(disc.angle(digit, active))
-            canvas.drawText(digit.toString(), DIAL_PIXELS * disc.radius, baseline, pen)
-            canvas.restore()
-        }
-        return bitmap
-    }
-
-    fun apply(views: RemoteViews, side: Float) = with(views) {
-        for ((disc, digit, bitmap, turns) in layers) {
+    fun apply(views: RemoteViews, side: Float, rasterSide: Float = side) = with(views) {
+        val pixels = WidgetRaster.discPixels(rasterSide, context.resources.displayMetrics.density,
+            WidgetRaster.budgetPixels(context))
+        val frame = raster(pixels)
+        for ((disc, digit, bitmap, turns) in frame.layers) {
             setImageViewBitmap(disc.first, bitmap)
             setImageViewBitmap(disc.second, bitmap)
             // Android's ViewFlipper runs its in-animation on the launcher main thread.
@@ -102,7 +105,7 @@ internal class DiscFrame(context: Context, private val time: LocalTime, previous
         setViewLayoutWidth(R.id.disc_window, side * WINDOW_WIDTH, dp)
         setViewLayoutHeight(R.id.disc_window, side * WINDOW_HEIGHT, dp)
         setViewLayoutMargin(R.id.disc_window, RemoteViews.MARGIN_END, side * WINDOW_END_MARGIN, dp)
-        setImageViewBitmap(R.id.disc_window, readout)
+        setImageViewBitmap(R.id.disc_window, frame.readout)
         setContentDescription(R.id.disc_window, timeDescription.format(time))
     }
 }
