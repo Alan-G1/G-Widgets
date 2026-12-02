@@ -18,8 +18,7 @@ object WidgetPreviews {
             RatesWidgetProvider::class.java to R.layout.widget_rates_preview,
             ClockWidgetProvider::class.java to R.layout.widget_clock_preview,
             AnalogClockWidgetProvider::class.java to R.layout.widget_analog_preview,
-            WeatherWidgetProvider::class.java to R.layout.widget_weather_preview,
-            PulseWidgetProvider::class.java to R.layout.widget_pulse_preview
+            WeatherWidgetProvider::class.java to R.layout.widget_weather_preview
         )
         items.forEach { (provider, layout) ->
             val key = provider.name
@@ -27,8 +26,7 @@ object WidgetPreviews {
                 try {
                     if (manager.setWidgetPreview(ComponentName(context, provider),
                             AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN,
-                            if (provider == PulseWidgetProvider::class.java) PulseViews.preview(context)
-                            else RemoteViews(context.packageName, layout))) {
+                            RemoteViews(context.packageName, layout))) {
                         prefs.edit().putLong(key, version).putString("$key.language", language).apply()
                     }
                 } catch (_: RuntimeException) {

@@ -34,7 +34,7 @@ class MainActivity : Activity() {
         WidgetPreviews.publish(this)
         WidgetRenderer.updateAll(this)
         val manager = AppWidgetManager.getInstance(this)
-        for (provider in listOf(ClockWidgetProvider(), AnalogClockWidgetProvider(), WeatherWidgetProvider(), PulseWidgetProvider())) {
+        for (provider in listOf(ClockWidgetProvider(), AnalogClockWidgetProvider(), WeatherWidgetProvider())) {
             provider.onUpdate(this, manager, manager.getAppWidgetIds(ComponentName(this, provider.javaClass)))
         }
         if (manager.getAppWidgetIds(ComponentName(this, RatesWidgetProvider::class.java)).isNotEmpty()) {

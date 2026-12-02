@@ -106,8 +106,13 @@ class AnalogClockConfigActivity : Activity() {
         val choices = AnalogFace.pickerChoices(digital)
         choices.forEach { face ->
             val label = face?.label ?: R.string.clock_face_classic
-            val previewViews = if (face == null) android.widget.RemoteViews(packageName, R.layout.widget_clock_preview)
-                else AnalogClockViews.views(this, face, previewSide.toFloat())
+            val previewHeight = if (face == null || face == AnalogFace.PULSE)
+                (previewSide * .65f).roundToInt() else previewSide
+            val previewViews = when (face) {
+                null -> android.widget.RemoteViews(packageName, R.layout.widget_clock_preview)
+                AnalogFace.PULSE -> PulseViews.preview(this, previewSide.toFloat(), previewHeight.toFloat())
+                else -> AnalogClockViews.views(this, face, previewSide.toFloat())
+            }
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
@@ -126,7 +131,7 @@ class AnalogClockConfigActivity : Activity() {
             if (face == AnalogFace.DISCS) {
                 refreshDiscs = { AnalogClockViews.views(this, face, previewSide.toFloat()).reapply(this, preview) }
             }
-            row.addView(host, LinearLayout.LayoutParams(dp(previewSide), dp(if (face == null) (previewSide * .65f).roundToInt() else previewSide)))
+            row.addView(host, LinearLayout.LayoutParams(dp(previewSide), dp(previewHeight)))
             row.addView(TextView(this).apply {
                 typeface = resources.getFont(R.font.google_sans)
                 setText(label)

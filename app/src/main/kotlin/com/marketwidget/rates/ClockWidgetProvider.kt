@@ -32,16 +32,22 @@ class ClockWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onRestored(context: Context, oldIds: IntArray, newIds: IntArray) {
-        val discs = oldIds.map { AnalogClockViews.face(context, it) == AnalogFace.DISCS }
+        val styles = oldIds.map { AnalogClockViews.face(context, it) }
         AnalogClockViews.delete(context, oldIds)
-        newIds.zip(discs).forEach { (id, selected) ->
-            if (selected) AnalogClockViews.save(context, id, AnalogFace.DISCS)
+        newIds.zip(styles).forEach { (id, selected) ->
+            if (selected == AnalogFace.DISCS || selected == AnalogFace.PULSE) AnalogClockViews.save(context, id, selected)
             else AnalogClockViews.delete(context, intArrayOf(id))
         }
         super.onRestored(context, oldIds, newIds)
     }
 
     internal fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
+        if (AnalogClockViews.face(context, id) == AnalogFace.PULSE) {
+            manager.updateAppWidget(id, AdaptiveWidgetViews.build(options, SizeF(140f, 100f)) { size ->
+                PulseViews.live(context, size.width, size.height, id)
+            })
+            return
+        }
         if (AnalogClockViews.face(context, id) == AnalogFace.DISCS) {
             AnalogClockViews.render(context, manager, id, options)
             return
