@@ -8,16 +8,23 @@ class WeatherWorker(context: Context, params: WorkerParameters) : Worker(context
     companion object { private val workLock = Any() }
     override fun doWork(): Result = synchronized(workLock) {
         val context = applicationContext
+        // A single work run shares both successes and failures for identical requests.
+        val readings = mutableMapOf<Triple<Double, Double, WeatherSource>, WeatherSnapshot?>()
         var attempted = 0
         var succeeded = 0
         for (id in WeatherWidgets.ids(context)) {
             if (isStopped) return@synchronized Result.failure()
-            val (city, revision) = synchronized(WeatherWidgets.lock) {
-                WeatherWidgets.city(context, id) to WeatherWidgets.prefs(context, id).getString("revision", null)
+            val (city, revision, source) = synchronized(WeatherWidgets.lock) {
+                Triple(WeatherWidgets.city(context, id), WeatherWidgets.prefs(context, id).getString("revision", null),
+                    WeatherSourceSettings.effective(context, id))
             }
             if (city == null || revision == null) continue
             attempted++
-            val snapshot = try { WeatherApi.forecast(city) } catch (_: Exception) { null }
+            val key = Triple(city.latitude, city.longitude, source)
+            if (!readings.containsKey(key)) {
+                readings[key] = try { WeatherRepository.forecast(city, source) } catch (_: Exception) { null }
+            }
+            val snapshot = readings[key]
             if (isStopped) return@synchronized Result.failure()
             synchronized(WeatherWidgets.lock) {
                 val prefs = WeatherWidgets.prefs(context, id)

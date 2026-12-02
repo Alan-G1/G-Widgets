@@ -33,10 +33,22 @@ internal object WeatherWidgets {
         val lon = p.getString("lon", null)?.toDoubleOrNull() ?: return null
         return WeatherCity(label, lat, lon, p.getString("city_name", null) ?: label.substringBefore(',').trim())
     }
-    fun saveCity(context: Context, id: Int, city: WeatherCity) = synchronized(lock) {
-        prefs(context, id).edit().clear().putString("city", city.label).putString("city_name", city.name)
+    internal fun invalidateReading(edit: android.content.SharedPreferences.Editor) = edit
+        .remove("temp").remove("weather_code").remove("is_day").remove("updated")
+        .remove("failed").remove("condition").remove("forecast")
+        .putString("revision", java.util.UUID.randomUUID().toString())
+
+    fun saveConfig(context: Context, id: Int, city: WeatherCity, source: WeatherSource?) = synchronized(lock) {
+        val oldCity = city(context, id)
+        val oldSource = WeatherSourceSettings.effective(context, id)
+        val effective = source ?: WeatherSourceSettings.default(context)
+        val p = prefs(context, id)
+        val edit = p.edit().putString("city", city.label).putString("city_name", city.name)
             .putString("lat", city.latitude.toString()).putString("lon", city.longitude.toString())
-            .putString("revision", java.util.UUID.randomUUID().toString()).apply()
+        if (source == null) edit.remove("model_override") else edit.putString("model_override", source.apiModel)
+        if (oldCity != city || oldSource != effective || p.getString("revision", null) == null)
+            invalidateReading(edit)
+        edit.apply()
     }
     fun render(context: Context, id: Int, options: Bundle? = null) = synchronized(lock) {
         val p = prefs(context, id)

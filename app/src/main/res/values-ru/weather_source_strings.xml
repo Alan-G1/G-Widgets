@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_settings_hint">Настройте свои виджеты</string>
+    <string name="home_rates">Котировки</string>
+    <string name="home_rates_hint">Валюты, криптовалюты и другие активы</string>
+    <string name="home_weather">Погода</string>
+    <string name="home_weather_hint">Источник и модель погоды</string>
+    <string name="home_clocks">Часы</string>
+    <string name="home_clocks_hint">Цифровые и аналоговые стили</string>
+    <string name="home_clocks_info">Выберите стиль часов при добавлении виджета или измените его через настройки виджета на рабочем столе.</string>
+    <string name="weather_provider_heading">ПОГОДНЫЙ ПРОВАЙДЕР</string>
+    <string name="weather_model_heading">Погодная модель</string>
+    <string name="weather_use_default">По умолчанию (%1$s)</string>
+    <string name="weather_default_hint">Выберите модель для виджетов, использующих общие настройки.</string>
+    <string name="weather_met_pending">Независимый провайдер · пока не включён в этой alpha. MET Norway требует учитывать ограничения фоновых запросов, кэширование и прокси.</string>
+    <string name="weather_met_terms">Условия MET Norway</string>
+    <string name="weather_save">Сохранить настройки</string>
+    <string name="weather_saved">Настройки погоды сохранены</string>
+    <string name="weather_update_interval">Open-Meteo обновляется примерно каждые 30 минут с учётом ограничений Android.</string>
+    <string name="weather_data_license">Лицензия погодных данных · CC BY 4.0</string>
+</resources>

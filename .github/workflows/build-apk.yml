@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 20
     runs-on: ubuntu-latest
     env:
-      SIGN_COMPATIBLE: ${{ github.repository_id == '1474014962' && (github.ref == 'refs/heads/main' || (github.event.repository.private == true && github.ref == 'refs/heads/feature/analog-clock')) }}
+      SIGN_COMPATIBLE: ${{ github.repository_id == '1474014962' && (github.ref == 'refs/heads/main' || (github.event.repository.private == true && github.ref == 'refs/heads/feature/weather-providers')) }}
     steps:
       - uses: actions/checkout@v4
         with:

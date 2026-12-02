@@ -31,6 +31,9 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".RatesSettingsActivity" android:exported="false" />
+        <activity android:name=".WeatherSettingsActivity" android:exported="false" />
+
         <receiver
             android:name=".RatesWidgetProvider"
             android:exported="false"

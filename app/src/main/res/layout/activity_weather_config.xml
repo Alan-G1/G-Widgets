@@ -22,6 +22,13 @@
         <TextView android:fontFamily="@font/google_sans" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="9dp" android:text="@string/weather_settings_subtitle"
             android:textColor="@color/widget_text_secondary" android:textSize="17sp" />
+        <LinearLayout android:id="@+id/weather_source_picker"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:layout_marginTop="16dp" />
+        <Button android:id="@+id/weather_save_source" android:fontFamily="@font/google_sans"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:text="@string/weather_save" android:textAllCaps="false"
+            android:visibility="gone" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="26dp" android:orientation="vertical" android:background="@drawable/bg_settings_hero"
             android:padding="16dp">

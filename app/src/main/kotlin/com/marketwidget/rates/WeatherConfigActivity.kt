@@ -19,6 +19,7 @@ import java.util.concurrent.Executors
 class WeatherConfigActivity : Activity() {
     private val executor = Executors.newSingleThreadExecutor()
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+    private lateinit var sourcePicker: WeatherSourcePicker
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -49,7 +50,12 @@ class WeatherConfigActivity : Activity() {
         val loading = findViewById<View>(R.id.weather_loading)
         val resultsTitle = findViewById<View>(R.id.weather_results_title)
         val results = findViewById<LinearLayout>(R.id.weather_results)
+        sourcePicker = WeatherSourcePicker(this, findViewById(R.id.weather_source_picker),
+            WeatherSourceSettings.override(this, widgetId), true)
+        val save = findViewById<Button>(R.id.weather_save_source)
         WeatherWidgets.city(this, widgetId)?.let { city ->
+            save.visibility = View.VISIBLE
+            save.setOnClickListener { selectCity(city) }
             current.text = getString(R.string.weather_current_city, city.name)
             current.visibility = View.VISIBLE
         }
@@ -105,7 +111,7 @@ class WeatherConfigActivity : Activity() {
     }
 
     private fun selectCity(city: WeatherCity) {
-        WeatherWidgets.saveCity(this, widgetId, city)
+        WeatherWidgets.saveConfig(this, widgetId, city, sourcePicker.selected())
         WeatherWidgets.render(this, widgetId)
         WeatherWidgets.schedule(this)
         WeatherWidgets.refresh(this, replace = true)
