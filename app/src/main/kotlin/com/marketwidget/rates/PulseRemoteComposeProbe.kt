@@ -25,7 +25,6 @@ import androidx.compose.remote.creation.profile.RcPlatformProfiles
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -127,7 +126,7 @@ internal object PulseRemoteDocument {
             val minute = RemoteTimeVariables.minuteOfDay % 60
             val second = RemoteTimeVariables.secondOfHour % 60
             RemoteBox(modifier = RemoteModifier.fillMaxSize(), contentAlignment = RemoteAlignment.Center) {
-                RemoteImage(background, null, RemoteModifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+                RemoteImage(background, null, RemoteModifier.fillMaxSize(), contentScale = RemoteContentScale.FillBounds)
                 RemoteRow(horizontalArrangement = RemoteArrangement.spacedBy(3.rdp),
                     verticalAlignment = RemoteAlignment.CenterVertically) {
                     pair(h, bold, 29, 94)
@@ -136,7 +135,7 @@ internal object PulseRemoteDocument {
                         pair(minute, bold, 20, 45)
                         RemoteBox(modifier = RemoteModifier.width(42.rdp).height(36.rdp),
                             contentAlignment = RemoteAlignment.Center) {
-                            RemoteImage(pill, null, RemoteModifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+                            RemoteImage(pill, null, RemoteModifier.fillMaxSize(), contentScale = RemoteContentScale.FillBounds)
                             pair(second, medium, 13, 25)
                         }
                     }
@@ -173,7 +172,7 @@ internal object PulseRemoteDocument {
         RemoteStateLayout(value, *(0..9).toList().toIntArray(),
             modifier = RemoteModifier.width(width.rdp).height(height.rdp)) { index ->
             RemoteImage(glyphs[index], index.toString().rs, RemoteModifier.fillMaxSize(),
-                contentScale = ContentScale.FillBounds)
+                contentScale = RemoteContentScale.FillBounds)
         }
     }
 }
