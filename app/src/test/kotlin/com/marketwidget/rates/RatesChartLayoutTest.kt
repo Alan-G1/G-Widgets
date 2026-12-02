@@ -1,0 +1,77 @@
+package com.marketwidget.rates
+
+import android.graphics.Color
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.RemoteViews
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import kotlin.math.roundToInt
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "w360dp-h800dp-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class RatesChartLayoutTest {
+    private val context get() = RuntimeEnvironment.getApplication()
+    private fun px(dp: Int) = (dp * context.resources.displayMetrics.density).roundToInt()
+
+    @Test fun sparklineUsesNativeDensityAndTallerPlot() {
+        val bitmap = sparkline(context, listOf(0.0, 1.0, 0.0))
+        assertEquals(px(100), bitmap.width)
+        assertEquals(px(26), bitmap.height)
+        assertEquals(context.resources.displayMetrics.densityDpi, bitmap.density)
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        val visibleRows = (0 until bitmap.height).filter { y ->
+            (0 until bitmap.width).any { x -> Color.alpha(pixels[y * bitmap.width + x]) > 128 }
+        }
+        assertTrue("Plot must use at least 80% of bitmap height", visibleRows.size >= bitmap.height * .8f)
+    }
+
+    private fun verifyLayout(layoutId: Int, visible: Set<RateInstrument>, heightDp: Int, tall: Boolean) {
+        val bitmap = sparkline(context, listOf(0.0, 1.0, 0.0))
+        val views = RemoteViews(context.packageName, layoutId)
+        for (instrument in RateInstrument.entries) {
+            val show = instrument in visible
+            views.setViewVisibility(instrument.rowId, if (show) View.VISIBLE else View.GONE)
+            instrument.dividerId?.let {
+                views.setViewVisibility(it, if (show && instrument != visible.last()) View.VISIBLE else View.GONE)
+            }
+            if (layoutId == R.layout.widget_rates && show) {
+                views.setImageViewBitmap(instrument.chartId, bitmap)
+            }
+        }
+        val root = views.apply(context, FrameLayout(context))
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(px(250), View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(px(heightDp), View.MeasureSpec.EXACTLY)
+        )
+        root.layout(0, 0, root.measuredWidth, root.measuredHeight)
+        for (instrument in visible) {
+            val row = root.findViewById<View>(instrument.rowId)
+            val chart = root.findViewById<ImageView>(instrument.chartId)
+            val column = chart.parent as View
+            assertTrue("Chart must stay within the row: ${instrument.name}",
+                column.top + chart.bottom <= row.height - px(3))
+            assertTrue("Chart must have room to draw: ${instrument.name}", chart.height > 0)
+            if (tall) assertTrue("Chart must be at least 20dp high: ${instrument.name}", chart.height >= px(20))
+            assertTrue("Chart must not stretch beyond its intended height", chart.height <= px(26))
+        }
+    }
+
+    @Test fun fourRatesHaveTallerChartsInWidgetAndPreview() {
+        val visible = setOf(RateInstrument.USD, RateInstrument.GRAM, RateInstrument.MNT, RateInstrument.BTC)
+        verifyLayout(R.layout.widget_rates, visible, 320, true)
+        verifyLayout(R.layout.widget_rates_preview, visible, 320, true)
+    }
+
+    @Test fun sevenRatesFitWithoutOverlappingDividers() {
+        verifyLayout(R.layout.widget_rates, RateInstrument.entries.toSet(), 320, false)
+    }
+}

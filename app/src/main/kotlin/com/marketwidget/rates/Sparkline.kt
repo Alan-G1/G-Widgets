@@ -14,8 +14,10 @@ import kotlin.math.roundToInt
 internal fun sparkline(context: Context, values: List<Double>): Bitmap {
     val density = context.resources.displayMetrics.density
     val width = (100 * density).roundToInt().coerceAtLeast(1)
-    val height = (20 * density).roundToInt().coerceAtLeast(1)
-    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val height = (26 * density).roundToInt().coerceAtLeast(1)
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).apply {
+        this.density = context.resources.displayMetrics.densityDpi
+    }
     if (values.isEmpty()) return bitmap
 
     val canvas = Canvas(bitmap)
@@ -31,7 +33,7 @@ internal fun sparkline(context: Context, values: List<Double>): Bitmap {
     }
 
     val insetX = 2 * density
-    val insetY = 3 * density
+    val insetY = 1.5f * density
     val plotWidth = maxOf(1f, width - 2 * insetX)
     val plotHeight = maxOf(1f, height - 2 * insetY)
     val low = values.min()
