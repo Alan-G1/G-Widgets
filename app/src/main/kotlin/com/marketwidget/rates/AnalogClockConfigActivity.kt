@@ -140,7 +140,7 @@ class AnalogClockConfigActivity : Activity() {
                 val settings = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName"))
                 if (settings.resolveActivity(packageManager) != null) {
                     exactButton = Button(this).apply {
-                        setText(R.string.disc_exact_updates)
+                        setText(if (WidgetTypography.systemHasFont) R.string.disc_exact_updates else R.string.clock_exact_updates)
                         setAllCaps(false)
                         setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
                         typeface = Typeface.create(resources.getFont(R.font.google_sans), 500, false)

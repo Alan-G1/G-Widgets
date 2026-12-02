@@ -29,7 +29,7 @@ import kotlin.math.roundToInt
 /** Launcher processes can refuse APK fonts. Send the glyphs as tinted image masks while
  * keeping the original label for accessibility, layout measurements, and click targets. */
 internal object WidgetTypography {
-    private val systemHasFont by lazy { Typeface.create("google-sans", Typeface.NORMAL) != Typeface.DEFAULT }
+    val systemHasFont by lazy { Typeface.create("google-sans", Typeface.NORMAL) != Typeface.DEFAULT }
     fun needsClockUpdates(context: Context) =
         !systemHasFont && context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
 
