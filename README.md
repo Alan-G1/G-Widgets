@@ -5,15 +5,15 @@
 Нативная коллекция виджетов для Android 12+ с динамическими цветами Material You (Monet), светлой и тёмной темами. Проект вырос из ALAN G • RATES.
 
 ![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84)
-![Version](https://img.shields.io/badge/version-2.1.0--alpha15-orange)
+![Version](https://img.shields.io/badge/version-2.1.0--alpha16-orange)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.2.21-7F52FF)
 ![JDK](https://img.shields.io/badge/JDK-17-437291)
 
 > **Версия 2.0.0.** Владелец подтвердил работу финальной alpha05 на смартфоне; выпуск 2.0.0 основан на проверенном коде. [Сборки и тесты](https://github.com/alan140503-hub/G-Widgets/actions). Полный аудит безопасности и широкое тестирование устройств продолжаются.
 
-## В разработке: 2.1.0-alpha15
+## В разработке: 2.1.0-alpha16
 
-В alpha15 Pulse — горизонтальный виджет 2×1 с крупными часами слева, минутами и секундами справа. Квадратный фон заменён прямоугольным, тестовый виджет Remote Compose удалён. Превью показывает 03:40:27. Уже размещённый Pulse 2×2 нужно удалить с рабочего стола и добавить снова для получения новой ячейки 2×1.
+В alpha16 видимые цифры часов выровнены по верху минут и низу плашки секунд; отступы сверху и снизу равны 10% высоты. Высота цифр корректируется по контурам шрифта, без ежесекундной перерисовки приложением. Pulse — горизонтальный виджет 2×1 с крупными часами слева, минутами и секундами справа. Квадратный фон заменён прямоугольным, тестовый виджет Remote Compose удалён. Превью показывает 03:40:27. Уже размещённый Pulse 2×2 нужно удалить с рабочего стола и добавить снова для получения новой ячейки 2×1.
 
 В alpha12 G•Clock, G•Weather и G•Rates используют общий фон с системным радиусом скругления Android 12+ в рабочих макетах и превью. Цвета Monet, размеры, содержимое и аналоговые циферблаты не изменены. На Android 15+ существующий механизм обновляет превью при первом открытии новой версии. [Рекомендации Android Developers по скруглениям](https://developer.android.com/about/versions/12/features/widgets#rounded-corners) · [Превью](https://developer.android.com/develop/ui/views/appwidgets/previews) · [Качество виджетов](https://developer.android.com/docs/quality-guidelines/widget-quality).
 
@@ -97,8 +97,8 @@ G•Clock Analog — виджет 2×2 с выбором циферблата д
 
 | Параметр | Значение |
 | --- | --- |
-| Версия разработки | 2.1.0-alpha15 |
-| versionCode | 35 |
+| Версия разработки | 2.1.0-alpha16 |
+| versionCode | 36 |
 | Application ID | `com.marketwidget.rates` |
 | minSdk / targetSdk / compileSdk | 31 / 35 / 36 |
 | JDK / Kotlin | 17 / 2.2.21 |

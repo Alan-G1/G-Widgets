@@ -5,6 +5,11 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.os.Bundle
 import android.graphics.Paint
+import android.graphics.Rect
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.TextClock
+import kotlin.math.roundToInt
 import android.graphics.Typeface
 import kotlin.math.floor
 import android.util.SizeF
@@ -34,11 +39,14 @@ class PulseWidgetProvider : AppWidgetProvider() {
 internal object PulseViews {
     const val WIDTH = 240
     const val HEIGHT = 160
+    const val INK_TOP = 16
+    const val INK_BOTTOM = 144
+    const val MINUTE_INK_BOTTOM = 68
     enum class Part(val id: Int, val x: Int, val y: Int, val width: Int, val height: Int,
                     val fontSize: Int, val weight: Int) {
         HOUR(R.id.pulse_hour, 6, 8, 134, 144, 100, 700),
         MINUTE(R.id.pulse_minute, 140, 8, 92, 76, 62, 700),
-        SECOND(R.id.pulse_second, 144, 86, 84, 58, 38, 500)
+        SECOND(R.id.pulse_second, 144, 80, 84, 64, 38, 500)
     }
 
     data class Face(val width: Float, val height: Float) {
@@ -96,12 +104,51 @@ internal object PulseViews {
         }
     }
 
+    internal fun digitEnvelope(clock: TextClock, part: Part): Rect {
+        val union = Rect()
+        val limit = if (part == Part.HOUR) 23 else 59
+        for (value in 0..limit) {
+            val text = value.toString().padStart(2, '0')
+            val bounds = Rect()
+            clock.paint.getTextBounds(text, 0, text.length, bounds)
+            union.union(bounds)
+        }
+        return union
+    }
+
+    // Fit the untransformed line first, then align actual ink to the shared guides.
+    // These are static view transforms, applied only when publishing/resizing.
+    private fun alignInk(context: Context, views: RemoteViews, face: Face) {
+        val density = context.resources.displayMetrics.density
+        val root = views.apply(context, FrameLayout(context))
+        val widthPx = (face.width * density).roundToInt().coerceAtLeast(1)
+        val heightPx = (face.height * density).roundToInt().coerceAtLeast(1)
+        root.measure(View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(heightPx, View.MeasureSpec.EXACTLY))
+        root.layout(0, 0, widthPx, heightPx)
+        for (part in listOf(Part.HOUR, Part.MINUTE)) {
+            val clock = root.findViewById<TextClock>(part.id)
+            val ink = digitEnvelope(clock, part)
+            if (ink.height() <= 0 || clock.baseline < 0) continue
+            val top = INK_TOP * face.yScale * density
+            val bottom = (if (part == Part.HOUR) INK_BOTTOM else MINUTE_INK_BOTTOM) *
+                face.yScale * density
+            val scale = (bottom - top) / ink.height()
+            val translation = top - clock.top - (clock.baseline + ink.top) * scale
+            views.setFloat(part.id, "setPivotY", 0f)
+            views.setFloat(part.id, "setScaleY", scale)
+            views.setFloat(part.id, "setTranslationY", translation)
+        }
+    }
+
     fun live(context: Context, width: Float, height: Float, id: Int? = null): RemoteViews {
         // RemoteViews may reject bundled font resources in another process.
         // Prefer system Google Sans where installed, request the bundled family elsewhere.
         val layout = if (WidgetTypography.systemHasFont) R.layout.widget_pulse
             else R.layout.widget_pulse_bundled
-        return sized(context, RemoteViews(context.packageName, layout), face(width, height)).apply {
+        val face = face(width, height)
+        return sized(context, RemoteViews(context.packageName, layout), face).apply {
+            alignInk(context, this, face)
             if (id != null) {
                 val action = WidgetActionActivity.pending(context, id, WidgetActionActivity.CLOCK)
                 setOnClickPendingIntent(android.R.id.background, action)
