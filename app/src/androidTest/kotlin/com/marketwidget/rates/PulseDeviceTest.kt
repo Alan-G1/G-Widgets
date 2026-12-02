@@ -38,13 +38,15 @@ class PulseDeviceTest {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
         val directory = File(app.externalCacheDir, "pulse-check").apply { mkdirs() }
         try {
-            for (name in listOf("preview", "pulse", "remote")) {
+            for (name in listOf("preview", "pulse", "rootplayer", "remote")) {
                 val views = when (name) {
                     "preview" -> PulseViews.preview(app)
                     "pulse" -> PulseViews.live(app, 120f, 172f)
                     else -> runBlocking {
                         val bytes = withContext(Dispatchers.Main) { withTimeout(10000) { PulseRemoteDocument.capture(app) } }
-                        PulseRemoteDocument.views(app, bytes, 120f)
+                        if (name == "rootplayer")
+                            RemoteViews(RemoteViews.DrawInstructions.Builder(listOf(bytes)).build())
+                        else PulseRemoteDocument.views(app, bytes, 120f)
                     }
                 }
                 lateinit var root: View
@@ -95,6 +97,7 @@ class PulseDeviceTest {
                     colors[pixel] = (colors[pixel] ?: 0) + 1
                 }
                 android.util.Log.i("PulseDeviceTest", "$name colors: ${colors.entries.sortedByDescending { it.value }.take(8)}")
+                if (name == "rootplayer") continue
                 val size = first.width
                 val top = (first.height - size) / 2
                 assertEquals("$name filled the tall host", Color.MAGENTA, first.getPixel(size / 2, 1))
