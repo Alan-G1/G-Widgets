@@ -148,9 +148,11 @@ internal object PulseViews {
             val candidate = Geometry(w, h, top, top + hourInk, minuteBottom, fields)
             if (!equalInsets) return candidate
             val left = x + leftBearing
-            val right = w - x - totalW
-            val bottom = h - top - hourInk
-            val error = maxOf(abs(left - top), abs(right - top), abs(left - bottom), abs(right - bottom))
+            val right = (w - x - totalW).toFloat()
+            val bottom = (h - top - hourInk).toFloat()
+            val topInset = top.toFloat()
+            val error: Float = maxOf(abs(left - topInset), abs(right - topInset),
+                abs(left - bottom), abs(right - bottom))
             // Scan largest first: equal errors favor the larger natural text.
             if (error < bestError) {
                 best = candidate
