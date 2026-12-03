@@ -5,9 +5,9 @@
     <string name="rates_settings_title">Выбери, что важно именно тебе</string>
     <string name="rates_selection_count">%1$d из %2$d выбрано</string>
     <string name="rates_instruments">ИНСТРУМЕНТЫ</string>
-    <string name="rates_instrument_usd">Доллар США · ЦБ РФ</string>
-    <string name="rates_instrument_eur">Евро · ЦБ РФ</string>
-    <string name="rates_instrument_cny">Китайский юань · ЦБ РФ</string>
+    <string name="rates_instrument_usd">Доллар США</string>
+    <string name="rates_instrument_eur">Евро</string>
+    <string name="rates_instrument_cny">Китайский юань</string>
     <string name="rates_refresh">Обновить котировки</string>
     <string name="rates_autosave">Настройки сохраняются автоматически</string>
     <string name="rates_sources">ЦБ РФ • Bybit Spot</string>
@@ -87,4 +87,10 @@
     <string name="rates_sources_moex">MOEX • Bybit Spot</string>
     <string name="rates_source_moex_hint">USD и EUR — вечные фьючерсы, CNY — спот. Данные MOEX с задержкой 15 минут; вне торгов возможны паузы.</string>
     <string name="rates_refresh_interval">Автообновление: каждые 20 минут (с учётом ограничений Android).</string>
+    <string name="rates_instrument_gram">Gram</string>
+    <string name="rates_instrument_mnt">Mantle</string>
+    <string name="rates_instrument_btc">Bitcoin</string>
+    <string name="rates_instrument_eth">Ethereum</string>
+    <string name="rates_instrument_bnb">BNB</string>
+    <string name="rates_instrument_sol">Solana</string>
 </resources>
