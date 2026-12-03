@@ -9,6 +9,18 @@ internal enum class WeatherTemperature(val key: String, val labelId: Int) {
     companion object {
         fun fromKey(key: String?): WeatherTemperature =
             entries.firstOrNull { it.key == key } ?: CELSIUS
+
+        // Existing callers that pass a formatted reading need only its unit.
+        fun displayUnit(value: String): WeatherTemperature =
+            if (value.endsWith("°F")) FAHRENHEIT else CELSIUS
+    }
+
+    /** All possible formatted integers in the existing validated Celsius
+     * range, plus the no-data placeholder. Layout never uses the current value. */
+    val layoutSamples: List<String> by lazy {
+        val range = if (this == FAHRENHEIT) -238..212 else -150..100
+        val suffix = if (this == FAHRENHEIT) "°F" else "°"
+        range.map { "$it$suffix" } + ("—" + suffix)
     }
 
     /** Preserve legacy Celsius appearance; label Fahrenheit explicitly. */

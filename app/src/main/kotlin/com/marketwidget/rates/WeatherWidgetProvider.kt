@@ -92,7 +92,7 @@ internal object WeatherWidgets {
         val selectedStyle = style(context, id)
         val views = AdaptiveWidgetViews.build(hostOptions, fallback) { size ->
             if (selectedStyle == WeatherStyle.PULSE) {
-                val pulse = WeatherPulseViews.views(context, size.width, size.height, displayed, icon, variants)
+                val pulse = WeatherPulseViews.views(context, size.width, size.height, displayed, icon, variants, unit)
                 val configure = Intent(context, WeatherConfigActivity::class.java)
                     .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -112,7 +112,7 @@ internal object WeatherWidgets {
                 return@build pulse
             }
             val face = ClassicWidgetViews.face(size)
-            val metrics = WidgetSizing.weather(face.width, face.height, displayed, context.resources.configuration.fontScale)
+            val metrics = WidgetSizing.weather(face.width, face.height, unit, context.resources.configuration.fontScale)
             val views = ClassicWidgetViews.weather(context, face, metrics)
             views.setTextViewText(R.id.weather_city, city?.name ?: context.getString(R.string.weather_choose_city))
             views.setTextViewText(R.id.weather_temp, displayed)

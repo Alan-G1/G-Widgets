@@ -23,7 +23,10 @@ internal object WidgetSizing {
         return Clock(tall, timeDp.coerceIn(12f, 150f) / scale, dateDp / scale)
     }
 
-    fun weather(width: Float, height: Float, temperature: String, fontScale: Float = 1f): Weather {
+    fun weather(width: Float, height: Float, temperature: String, fontScale: Float = 1f): Weather =
+        weather(width, height, WeatherTemperature.displayUnit(temperature), fontScale)
+
+    fun weather(width: Float, height: Float, unit: WeatherTemperature, fontScale: Float = 1f): Weather {
         val w = valid(width, 140f)
         val h = valid(height, 100f)
         val scale = valid(fontScale, 1f).coerceAtLeast(1f)
@@ -32,14 +35,16 @@ internal object WidgetSizing {
         val availableH = (h - 12f).coerceAtLeast(28f)
         val cityDp = classic.dateSp * scale
         val target = classic.timeSp * scale
-        // The degree mark and minus are narrower than digits. Keep a natural
-        // Classic-sized temperature; give the icon less space before reducing text.
-        val textFactor = temperature.sumOf { c ->
-            when (c) {
-                '°' -> .40
-                '-', '−' -> .48
-                '*' -> .50
-                else -> .64
+        // Reserve the widest possible integer reading for this unit once.
+        // Both the icon and the natural text size remain fixed when values change.
+        val textFactor = unit.layoutSamples.maxOf { value ->
+            value.sumOf { c ->
+                when (c) {
+                    '°' -> .40
+                    '-', '−' -> .48
+                    '—' -> 1.0
+                    else -> .68
+                }
             }
         }.toFloat().coerceAtLeast(1f)
         val readingH = (availableH - cityDp * 1.4f - 3f).coerceAtLeast(12f)
