@@ -1,6 +1,9 @@
 package com.marketwidget.rates
 
 import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.GradientDrawable
 import android.graphics.Typeface
 import android.view.View
 import android.widget.FrameLayout
@@ -44,11 +47,16 @@ class WeatherPulseTest {
             for (value in listOf("-8°", "-25°", "104°F", "-40°F*", "—°F")) {
                 val g = WeatherPulseViews.geometry(context, w.toFloat(), h.toFloat(), value)
                 assertEquals(w.toFloat() - g.inset, g.temperatureStart + g.temperatureWidth, .01f)
-                assertEquals(h.toFloat() - 2*g.inset, g.height, .01f)
+                assertEquals(h.toFloat() - 2*g.inset, g.readingHeight, .01f)
+                assertEquals(h.toFloat(), g.pillTop * 2 + g.height, .01f)
+                assertTrue(g.height <= g.readingHeight)
+                assertTrue(g.pillWidth <= g.height + .01f)
                 assertTrue(g.icon <= g.pillWidth && g.icon <= g.height)
                 paint.textSize = g.textDp
                 assertTrue(paint.measureText(value) <= g.temperatureWidth)
-                assertTrue(paint.descent() - paint.ascent() <= g.height)
+                val ink = Rect()
+                paint.getTextBounds(value, 0, value.length, ink)
+                assertEquals(ink.height().toFloat(), g.height, 1f)
             }
         }
     }
@@ -65,7 +73,12 @@ class WeatherPulseTest {
         val box = root.findViewById<View>(R.id.weather_pulse_temp_box)
         val ink = root.findViewById<ImageView>(R.id.weather_pulse_temp_ink)
         assertTrue(pill.right < box.left)
-        assertEquals(pill.height, box.height)
+        assertTrue(pill.height < box.height)
+        assertTrue(kotlin.math.abs(box.top + box.bottom - pill.top - pill.bottom) <= 2)
+        val bitmap = (ink.drawable as BitmapDrawable).bitmap
+        assertTrue(kotlin.math.abs(bitmap.height - 2 - pill.height) <= 1)
+        val radius = context.resources.getDimension(android.R.dimen.system_app_widget_inner_radius)
+        assertEquals(radius, (pill.background as GradientDrawable).cornerRadius, .01f)
         assertEquals("-8°", reading.text.toString())
         assertEquals(1f, reading.textScaleX, .001f)
         assertEquals(View.VISIBLE, ink.visibility)
