@@ -87,7 +87,7 @@ class AnalogClockConfigActivity : Activity() {
             setPadding(0, dp(12), 0, dp(22))
         }, LinearLayout.LayoutParams(-1, -2))
 
-        val scroll = ScrollView(this).apply { isFillViewport = true }
+        val scroll = ScrollView(this).apply { isFillViewport = true; isVerticalScrollBarEnabled = false }
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val list = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -154,24 +154,10 @@ class AnalogClockConfigActivity : Activity() {
             if (face == AnalogFace.DISCS || (!digital && face == choices.last() && !WidgetTypography.systemHasFont)) {
                 val settings = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName"))
                 if (settings.resolveActivity(packageManager) != null) {
-                    exactButton = Button(this).apply {
-                        setText(if (WidgetTypography.systemHasFont) R.string.disc_exact_updates else R.string.clock_exact_updates)
-                        setAllCaps(false)
-                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-                        typeface = Typeface.create(resources.getFont(R.font.google_sans), 500, false)
-                        val labelColor = getColor(R.color.widget_button_text)
-                        setTextColor(labelColor)
-                        minHeight = dp(48)
-                        stateListAnimator = null
-                        backgroundTintList = null
-                        val fill = GradientDrawable().apply {
-                            cornerRadius = dp(100).toFloat()
-                            setColor(getColor(R.color.widget_button_bg))
-                        }
-                        val ripple = Color.argb(31, Color.red(labelColor), Color.green(labelColor), Color.blue(labelColor))
-                        background = RippleDrawable(ColorStateList.valueOf(ripple), fill, null)
-                        setPadding(dp(20), dp(10), dp(20), dp(10))
-                        setOnClickListener { startActivity(settings) }
+                    exactButton = SettingsUi.button(this,
+                        if (WidgetTypography.systemHasFont) R.string.disc_exact_updates else R.string.clock_exact_updates) {
+                        startActivity(settings)
+                    }.apply {
                         list.addView(this, LinearLayout.LayoutParams(-2, -2).apply {
                             bottomMargin = dp(8)
                         })

@@ -2,7 +2,8 @@
 <resources>
     <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">@font/google_sans</item>
-        <item name="android:colorAccent">#52658F</item>
+        <item name="android:colorAccent">@color/widget_button_bg</item>
+        <item name="android:buttonStyle">@style/ExpressiveFilledButton</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:statusBarColor">@color/widget_bg</item>
         <item name="android:navigationBarColor">@color/widget_bg</item>

@@ -16,6 +16,37 @@ internal object WeatherChoiceDialog {
     data class Option(val label: String, val detail: String? = null, val enabled: Boolean = true,
         val preview: android.widget.RemoteViews? = null, val previewWidth: Int = 140, val previewHeight: Int = 100)
 
+    fun showInfo(activity: Activity, title: Int, message: Int) {
+        val dialog = Dialog(activity)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val root = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            val pad = SettingsUi.dp(activity, 24)
+            setPadding(pad, pad, pad, pad)
+            accessibilityPaneTitle = activity.getString(title)
+            background = GradientDrawable().apply {
+                cornerRadius = SettingsUi.dp(activity, 28).toFloat()
+                setColor(activity.getColor(R.color.widget_card_surface))
+            }
+        }
+        root.addView(SettingsUi.label(activity, activity.getString(title), 22f, true))
+        root.addView(SettingsUi.label(activity, activity.getString(message), 16f))
+        root.addView(SettingsUi.button(activity, android.R.string.ok) { dialog.dismiss() },
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = SettingsUi.dp(activity, 12) })
+        showDialog(activity, dialog, root)
+    }
+
+    private fun showDialog(activity: Activity, dialog: Dialog, root: LinearLayout) {
+        dialog.setContentView(root)
+        dialog.setCanceledOnTouchOutside(true)
+        dialog.show()
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            val available = activity.resources.displayMetrics.widthPixels - SettingsUi.dp(activity, 40)
+            setLayout(available.coerceAtMost(SettingsUi.dp(activity, 440)).coerceAtLeast(1), -2)
+        }
+    }
+
     fun show(activity: Activity, title: Int, options: List<Option>, selected: Int, onSelect: (Int) -> Unit) {
         val dialog = Dialog(activity)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
@@ -45,9 +76,16 @@ internal object WeatherChoiceDialog {
                     intArrayOf(activity.getColor(R.color.widget_button_bg), activity.getColor(R.color.widget_text_secondary)))
                 isChecked = index == selected
                 isEnabled = option.enabled
+                if (index == selected) {
+                    background = GradientDrawable().apply {
+                        cornerRadius = SettingsUi.dp(activity, 20).toFloat()
+                        setColor(activity.getColor(R.color.widget_hero_pill))
+                    }
+                }
                 minimumHeight = SettingsUi.dp(activity, 56)
                 compoundDrawablePadding = SettingsUi.dp(activity, 12)
-                setPaddingRelative(0, SettingsUi.dp(activity, 8), 0, SettingsUi.dp(activity, 8))
+                setPaddingRelative(SettingsUi.dp(activity, 12), SettingsUi.dp(activity, 8),
+                    SettingsUi.dp(activity, 12), SettingsUi.dp(activity, 8))
                 setOnClickListener {
                     if (option.enabled) {
                         dialog.dismiss()
@@ -79,13 +117,6 @@ internal object WeatherChoiceDialog {
         }
         scroll.addView(choices, FrameLayout.LayoutParams(-1, -2))
         root.addView(scroll, LinearLayout.LayoutParams(-1, -2))
-        dialog.setContentView(root)
-        dialog.setCanceledOnTouchOutside(true)
-        dialog.show()
-        dialog.window?.apply {
-            setBackgroundDrawableResource(android.R.color.transparent)
-            val available = activity.resources.displayMetrics.widthPixels - SettingsUi.dp(activity, 40)
-            setLayout(available.coerceAtMost(SettingsUi.dp(activity, 440)).coerceAtLeast(1), -2)
-        }
+        showDialog(activity, dialog, root)
     }
 }
