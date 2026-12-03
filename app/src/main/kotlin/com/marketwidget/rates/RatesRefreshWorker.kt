@@ -22,6 +22,7 @@ class RatesRefreshWorker(context: Context, params: WorkerParameters) : Worker(co
         }
 
         val period = RatesPreferences.period(context)
+        val source = RatesPreferences.source(context)
         val editor = RatesStore.prefs(context).edit()
         val failures = mutableListOf<String>()
         var cbrDate = ""
@@ -29,7 +30,9 @@ class RatesRefreshWorker(context: Context, params: WorkerParameters) : Worker(co
         for (instrument in RateInstrument.entries) {
             if (isStopped) return Result.failure()
             try {
-                val value = if (instrument.cbrId != null) {
+                val value = if (instrument.cbrId != null && source == FiatSource.MOEX) {
+                    MoexRates.price(instrument)
+                } else if (instrument.cbrId != null) {
                     val rate = daily.rate(instrument.name)
                     cbrDate = rate.date
                     if (instrument == RateInstrument.USD) {
@@ -37,14 +40,14 @@ class RatesRefreshWorker(context: Context, params: WorkerParameters) : Worker(co
                     }
                     rate.value.toPlainString()
                 } else BybitRates.price(instrument.spotSymbol)
-                RatesStore.recordQuote(editor, instrument, value)
+                RatesStore.recordQuote(editor, instrument, value, source)
             } catch (e: Exception) {
-                editor.putBoolean(RatesStore.QUOTE_FAILED_PREFIX + instrument.quoteKey, true)
+                editor.putBoolean(RatesStore.QUOTE_FAILED_PREFIX + source.quoteKey(instrument), true)
                 failures += "${instrument.name} ${shortError(e)}"
             }
         }
 
-        if (isStopped) return Result.failure()
+        if (isStopped || RatesPreferences.source(context) != source) return Result.failure()
         val total = RateInstrument.entries.size
         val updated = total - failures.size
         if (updated > 0) editor.putLong(RatesStore.UPDATED_AT, System.currentTimeMillis())
@@ -59,21 +62,28 @@ class RatesRefreshWorker(context: Context, params: WorkerParameters) : Worker(co
 
         val forceHistory = inputData.getBoolean(INPUT_FORCE_CHARTS, false)
         for (instrument in RatesPreferences.visible(context)) {
-            if (isStopped || RatesPreferences.period(context) != period) break
-            refreshHistory(context, instrument, cbrDate, forceHistory, period)
+            if (isStopped || RatesPreferences.period(context) != period || RatesPreferences.source(context) != source) break
+            refreshHistory(context, instrument, cbrDate, forceHistory, period, source)
         }
         WidgetRenderer.updateAll(context)
         return if (updated == 0) Result.retry() else Result.success()
     }
 
-    private fun refreshHistory(context: Context, instrument: RateInstrument, date: String, force: Boolean, period: RatePeriod) {
-        val key = period.cacheKey(instrument)
+    private fun refreshHistory(context: Context, instrument: RateInstrument, date: String, force: Boolean, period: RatePeriod, source: FiatSource) {
+        val key = period.cacheKey(instrument, source)
         val id = instrument.cbrId
-        val interval = if (id == null) minOf(period.candleMs, 60 * 60_000L) else 6 * 60 * 60_000L
+        val interval = when {
+            id == null || source == FiatSource.MOEX -> RefreshScheduler.REFRESH_MINUTES * 60_000L
+            else -> 6 * 60 * 60_000L
+        }
         if (!force && !RatesHistory.shouldRefresh(context, key, interval)) return
         RatesHistory.markAttempt(context, key)
         try {
-            val points = if (id == null) BybitRates.history(instrument.spotSymbol, period) else CbrRates.history(date, id, period)
+            val points = when {
+                id == null -> BybitRates.history(instrument.spotSymbol, period)
+                source == FiatSource.MOEX -> MoexRates.history(instrument, period)
+                else -> CbrRates.history(date, id, period)
+            }
             RatesHistory.replaceValues(context, key, points)
         } catch (e: Exception) {
             RatesHistory.markFailure(context, key, shortError(e))

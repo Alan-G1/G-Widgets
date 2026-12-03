@@ -37,7 +37,8 @@ internal object WidgetRenderer {
         val visible = RateInstrument.entries.take(ordered.size).toSet()
         val lastVisible = visible.lastOrNull()
         val period = RatesPreferences.period(context)
-        views.setTextViewText(R.id.header_sources, context.getString(R.string.rates_sources) + " · " + context.getString(period.label))
+        val source = RatesPreferences.source(context)
+        views.setTextViewText(R.id.header_sources, context.getString(source.header) + " · " + context.getString(period.label))
         val now = System.currentTimeMillis()
         for ((index, slot) in RateInstrument.entries.withIndex()) {
             val instrument = ordered.getOrNull(index)
@@ -47,9 +48,9 @@ internal object WidgetRenderer {
                 views.setViewVisibility(it, if (show && slot != lastVisible) View.VISIBLE else View.GONE)
             }
             if (instrument == null) continue
-            val key = instrument.quoteKey
+            val key = source.quoteKey(instrument)
             val ids = rateSlotIds(slot)
-            views.setTextViewText(ids.label, instrument.pair)
+            views.setTextViewText(ids.label, if (source == FiatSource.MOEX && instrument in setOf(RateInstrument.USD, RateInstrument.EUR)) instrument.pair + " F" else instrument.pair)
             views.setContentDescription(slot.chartId, context.getString(R.string.rates_chart_description, instrument.pair, context.getString(period.label)))
             val raw = prefs.getString(key, null)
             val updated = prefs.getLong(RatesStore.QUOTE_TIME_PREFIX + key, 0)
@@ -58,8 +59,8 @@ internal object WidgetRenderer {
             val value = format(raw, instrument.precision, if (instrument.cbrId != null) " ₽" else "")
             views.setTextViewText(slot.valueId, if (stale) "$value *" else value)
             views.setContentDescription(slot.valueId, if (stale) context.getString(R.string.widget_stale_reading, value) else value)
-            val historyKey = period.cacheKey(instrument)
-            val maxAge = if (instrument.cbrId != null) 12 * 60 * 60_000L else 2 * 60 * 60_000L
+            val historyKey = period.cacheKey(instrument, source)
+            val maxAge = if (instrument.cbrId != null && source == FiatSource.CBR) 12 * 60 * 60_000L else 2 * 60 * 60_000L
             val reference = RatesHistory.reference(context, historyKey, maxAge)
             val percent = if (stale) null else RateBadge.change(raw?.toDoubleOrNull(), reference)
             val badge = RateBadge.render(context, percent)

@@ -69,8 +69,8 @@ internal object RatesStore {
         else -> QuoteStatus.WAITING
     }
 
-    fun recordQuote(editor: SharedPreferences.Editor, instrument: RateInstrument, value: String) {
-        val key = instrument.quoteKey
+    fun recordQuote(editor: SharedPreferences.Editor, instrument: RateInstrument, value: String, source: FiatSource = FiatSource.CBR) {
+        val key = source.quoteKey(instrument)
         editor.putString(key, value)
             .putLong(QUOTE_TIME_PREFIX + key, System.currentTimeMillis())
             .putBoolean(QUOTE_FAILED_PREFIX + key, false)

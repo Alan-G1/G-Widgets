@@ -3,6 +3,7 @@ package com.marketwidget.rates
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
+import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 
@@ -29,6 +30,15 @@ class RatesWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == ACTION_REFRESH) RefreshScheduler.manualRefresh(context)
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, RatesWidgetProvider::class.java))
+            if (ids.isNotEmpty()) {
+                RefreshScheduler.schedulePeriodic(context)
+                WidgetRenderer.update(context, manager, ids)
+                RefreshScheduler.refreshNow(context)
+            }
+        }
     }
 
     override fun onDisabled(context: Context) {
