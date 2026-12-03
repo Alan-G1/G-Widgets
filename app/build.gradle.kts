@@ -23,8 +23,8 @@ android {
         applicationId = "com.marketwidget.rates"
         minSdk = 31
         targetSdk = 35
-        versionCode = 70
-        versionName = "2.3.0-alpha16"
+        versionCode = 71
+        versionName = "2.3.0-alpha17"
     }
 
     signingConfigs {
