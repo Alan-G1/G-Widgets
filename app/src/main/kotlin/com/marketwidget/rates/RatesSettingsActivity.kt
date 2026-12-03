@@ -3,7 +3,6 @@ package com.marketwidget.rates
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ClipData
-import android.content.SharedPreferences
 import android.view.DragEvent
 import android.view.Gravity
 import android.widget.LinearLayout
@@ -19,26 +18,6 @@ import android.widget.TextView
 import android.widget.Toast
 
 class RatesSettingsActivity : Activity() {
-    private val diagnosticListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-        renderMoexDiagnostics()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        RatesStore.prefs(this).registerOnSharedPreferenceChangeListener(diagnosticListener)
-        renderMoexDiagnostics()
-    }
-
-    override fun onPause() {
-        RatesStore.prefs(this).unregisterOnSharedPreferenceChangeListener(diagnosticListener)
-        super.onPause()
-    }
-
-    private fun renderMoexDiagnostics() {
-        val view = findViewById<TextView>(R.id.rates_moex_diagnostics) ?: return
-        view.visibility = if (RatesPreferences.source(this) == FiatSource.MOEX) View.VISIBLE else View.GONE
-        view.text = getString(R.string.rates_diag_title) + "\n" + MoexDiagnostics.text(this)
-    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)

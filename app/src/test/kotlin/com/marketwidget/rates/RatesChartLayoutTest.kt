@@ -93,6 +93,32 @@ class RatesChartLayoutTest {
         prefs.edit().clear().commit()
     }
 
+    @Test fun moexUsesPlainPairLabelsAndMatchingHeaderFooterTypography() {
+        val prefs = RatesStore.prefs(context)
+        prefs.edit().clear().commit()
+        try {
+            RatesPreferences.saveSource(context, FiatSource.MOEX)
+            RatesPreferences.savePeriod(context, RatePeriod.MONTH)
+            val root = WidgetRenderer.build(context, listOf(SizeF(250f, 480f)))
+                .apply(context, FrameLayout(context))
+            assertEquals("USD / RUB", root.findViewById<android.widget.TextView>(R.id.usd_label).text.toString())
+            assertEquals("EUR / RUB", root.findViewById<android.widget.TextView>(R.id.eur_label).text.toString())
+            assertEquals("CNY / RUB", root.findViewById<android.widget.TextView>(R.id.cny_label).text.toString())
+            for (layout in listOf(R.layout.widget_rates, R.layout.widget_rates_preview)) {
+                val view = RemoteViews(context.packageName, layout).apply(context, FrameLayout(context))
+                val title = view.findViewById<android.widget.TextView>(R.id.header_title)
+                val sources = view.findViewById<android.widget.TextView>(R.id.header_sources)
+                val status = view.findViewById<android.widget.TextView>(R.id.widget_status)
+                val expected = android.util.TypedValue.applyDimension(
+                    android.util.TypedValue.COMPLEX_UNIT_SP, 14f, context.resources.displayMetrics)
+                assertEquals(expected, title.textSize, .01f)
+                assertEquals(status.textSize, sources.textSize, .01f)
+            }
+        } finally {
+            prefs.edit().clear().commit()
+        }
+    }
+
     @Test fun fourRatesHaveTallerChartsInWidget() {
         val visible = setOf(RateInstrument.USD, RateInstrument.GRAM, RateInstrument.MNT, RateInstrument.BTC)
         verifyLayout(R.layout.widget_rates, visible, 320, true)

@@ -85,9 +85,6 @@
     <string name="rates_source_cbr">ЦБ РФ</string>
     <string name="rates_source_moex">MOEX</string>
     <string name="rates_sources_moex">MOEX • Bybit Spot</string>
-    <string name="rates_source_moex_hint">USD и EUR — вечные фьючерсы (F), CNY — спот. Данные MOEX с задержкой 15 минут; вне торгов возможны паузы.</string>
+    <string name="rates_source_moex_hint">USD и EUR — вечные фьючерсы, CNY — спот. Данные MOEX с задержкой 15 минут; вне торгов возможны паузы.</string>
     <string name="rates_refresh_interval">Автообновление: каждые 20 минут (с учётом ограничений Android).</string>
-    <string name="rates_diag_title">Диагностика MOEX</string>
-    <string name="rates_diag_quote">Курс</string>
-    <string name="rates_diag_chart">График</string>
 </resources>
