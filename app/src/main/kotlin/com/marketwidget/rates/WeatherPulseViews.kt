@@ -96,6 +96,9 @@ internal object WeatherPulseViews {
         val g = geometry(context, width, height, temperature)
         val dp = TypedValue.COMPLEX_UNIT_DIP
         val views = RemoteViews(context.packageName, R.layout.widget_weather_pulse)
+        val face = PulseViews.face(width, height)
+        views.setViewLayoutWidth(android.R.id.background, face.width, dp)
+        views.setViewLayoutHeight(android.R.id.background, face.height, dp)
         views.setViewLayoutWidth(R.id.weather_pulse_pill, g.pillWidth, dp)
         views.setViewLayoutHeight(R.id.weather_pulse_pill, g.height, dp)
         views.setViewLayoutMargin(R.id.weather_pulse_pill, RemoteViews.MARGIN_LEFT, g.inset, dp)

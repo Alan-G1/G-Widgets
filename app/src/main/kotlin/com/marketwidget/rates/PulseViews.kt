@@ -33,7 +33,17 @@ internal object PulseViews {
     fun face(width: Float, height: Float): Face {
         if (!width.isFinite() || !height.isFinite() || width < 24f || height < 16f)
             return Face(140f, 100f)
-        // Match the complete host area, like the classic digital clock.
+        // A two-by-two grid allocation need not be physically square. Use a
+        // centered square face for near-square/portrait allocations including
+        // the observed ~0.70 width/height two-row host. Do not squash content.
+        // Cell spans are not exposed by AppWidgetManager; this is a shared
+        // aspect-ratio policy, not a claim about the exact number of cells.
+        val aspect = width / height
+        if (aspect in .65f..1.20f) {
+            val side = minOf(width, height)
+            return Face(side, side)
+        }
+        // Preserve the approved horizontal 2x1 and genuinely tall formats.
         return Face(width, height)
     }
 

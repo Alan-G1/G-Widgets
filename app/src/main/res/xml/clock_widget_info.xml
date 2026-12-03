@@ -2,7 +2,7 @@
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="@dimen/paired_widget_default_width" android:minHeight="@dimen/paired_widget_default_height"
     android:minResizeWidth="@dimen/paired_widget_min_width" android:minResizeHeight="@dimen/paired_widget_min_height"
-    android:targetCellWidth="3" android:targetCellHeight="2" android:updatePeriodMillis="0"
+    android:targetCellWidth="2" android:targetCellHeight="1" android:updatePeriodMillis="0"
     android:initialLayout="@layout/widget_clock" android:previewLayout="@layout/widget_clock_preview"
     android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"
     android:description="@string/clock_widget_description"
