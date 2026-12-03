@@ -31,7 +31,12 @@ internal object WeatherPulseViews {
         paint.getTextBounds(value, 0, value.length, it)
     }
 
-    fun geometry(context: Context, width: Float, height: Float, temperature: String): Geometry {
+    fun geometry(context: Context, width: Float, height: Float, temperature: String): Geometry =
+        geometry(context, width, height, WeatherTemperature.displayUnit(temperature))
+
+    /** Fixed size per face and unit, bounded by the longest supported reading.
+     * Changing city, temperature or weather condition cannot change this geometry. */
+    fun geometry(context: Context, width: Float, height: Float, unit: WeatherTemperature): Geometry {
         val face = PulseViews.face(width, height)
         val w = face.width
         val h = face.height
@@ -43,20 +48,31 @@ internal object WeatherPulseViews {
         val maxPill = usable * .40f
         val pad = 4f / density
         val p = paint(context, 100f)
-        val ref = ink(p, temperature)
-        val refWidth = maxOf(ref.width().toFloat(), p.measureText(temperature), 1f)
-        val refHeight = ref.height().coerceAtLeast(1).toFloat()
-        // Binary search the largest natural size that fits alongside a pill
-        // no wider than its visible height, or 40% of the available width.
+        val samples = unit.layoutSamples
+        // Determine the widest advance and outline once at a reference size.
+        // Include actual glyphs, rather than estimating from character counts.
+        val widest = samples.maxByOrNull {
+            maxOf(p.measureText(it), ink(p, it).width().toFloat())
+        }!!
+        val tallest = samples.maxByOrNull { ink(p, it).height() }!!
+        val refWidth = maxOf(ink(p, widest).width().toFloat(), p.measureText(widest), 1f)
+        val refHeight = ink(p, tallest).height().coerceAtLeast(1).toFloat()
+        val preferred = unit.format("-16", null)
+        // The approved -16° appearance is an upper bound, not an instruction
+        // to enlarge short values. Reserve enough space for every valid value.
+        val preferredWidth = maxOf(ink(p, preferred).width().toFloat(), p.measureText(preferred), 1f)
+        val preferredHeight = ink(p, preferred).height().coerceAtLeast(1).toFloat()
         var low = 0f
-        var high = min((usable - pad).coerceAtLeast(1f) * 100f / refWidth,
-            (readingHeight - pad).coerceAtLeast(1f) * 100f / refHeight) * density
+        var high = min(min((usable - pad).coerceAtLeast(1f) * 100f / refWidth,
+            (readingHeight - pad).coerceAtLeast(1f) * 100f / refHeight),
+            usable * 100f / (preferredWidth + preferredHeight)) * density
         fun fits(px: Float): Boolean {
             p.textSize = px
-            val b = ink(p, temperature)
-            val inkHeight = b.height() / density
+            // Extra physical pixel room covers hinting and bitmap rounding.
+            val inkHeight = maxOf(ink(p, tallest).height().toFloat(), refHeight * px / 100f) / density
             val pill = min(maxPill, inkHeight).coerceAtLeast(1f)
-            val needed = maxOf(b.width().toFloat(), p.measureText(temperature)) / density + pad
+            val needed = maxOf(ink(p, widest).width().toFloat(), p.measureText(widest),
+                refWidth * px / 100f) / density + pad
             return inkHeight + pad <= readingHeight && needed + pill <= usable
         }
         repeat(24) {
@@ -64,7 +80,8 @@ internal object WeatherPulseViews {
             if (fits(mid)) low = mid else high = mid
         }
         p.textSize = low.coerceAtLeast(1f)
-        val pillHeight = (ink(p, temperature).height() / density).coerceIn(1f, readingHeight)
+        val pillHeight = (maxOf(ink(p, tallest).height().toFloat(),
+            refHeight * p.textSize / 100f) / density).coerceIn(1f, readingHeight)
         val pill = min(maxPill, pillHeight).coerceAtLeast(1f)
         val reading = usable - pill
         return Geometry(inset, gap, pill, pillHeight, reading, min(pill, pillHeight) * .80f,
@@ -92,23 +109,32 @@ internal object WeatherPulseViews {
     }
 
     fun views(context: Context, width: Float, height: Float, temperature: String,
-              icon: Int, variants: Int = 1): RemoteViews {
-        val g = geometry(context, width, height, temperature)
+              icon: Int, variants: Int = 1,
+              unit: WeatherTemperature = WeatherTemperature.displayUnit(temperature)): RemoteViews {
+        val g = geometry(context, width, height, unit)
         val dp = TypedValue.COMPLEX_UNIT_DIP
         val views = RemoteViews(context.packageName, R.layout.widget_weather_pulse)
         val face = PulseViews.face(width, height)
+        val density = context.resources.displayMetrics.density
+        val p = paint(context, g.textDp * density)
+        // Center the entire visible row for short readings without changing
+        // the font, pill, icon or inter-element gap. Keep both outer insets.
+        val readingWidth = ((maxOf(ink(p, temperature).width().toFloat(),
+            p.measureText(temperature)) + 4f) / density).coerceIn(1f, g.temperatureWidth)
+        val rowLeft = ((face.width - g.pillWidth - g.gap - readingWidth) / 2f)
+            .coerceAtLeast(g.inset)
         views.setViewLayoutWidth(android.R.id.background, face.width, dp)
         views.setViewLayoutHeight(android.R.id.background, face.height, dp)
         views.setViewLayoutWidth(R.id.weather_pulse_pill, g.pillWidth, dp)
         views.setViewLayoutHeight(R.id.weather_pulse_pill, g.height, dp)
-        views.setViewLayoutMargin(R.id.weather_pulse_pill, RemoteViews.MARGIN_LEFT, g.inset, dp)
+        views.setViewLayoutMargin(R.id.weather_pulse_pill, RemoteViews.MARGIN_LEFT, rowLeft, dp)
         views.setViewLayoutMargin(R.id.weather_pulse_pill, RemoteViews.MARGIN_TOP, g.pillTop, dp)
         views.setViewLayoutWidth(R.id.weather_pulse_icon, g.icon, dp)
         views.setViewLayoutHeight(R.id.weather_pulse_icon, g.icon, dp)
         views.setImageViewResource(R.id.weather_pulse_icon, icon)
-        views.setViewLayoutWidth(R.id.weather_pulse_temp_box, g.temperatureWidth, dp)
+        views.setViewLayoutWidth(R.id.weather_pulse_temp_box, readingWidth, dp)
         views.setViewLayoutHeight(R.id.weather_pulse_temp_box, g.readingHeight, dp)
-        views.setViewLayoutMargin(R.id.weather_pulse_temp_box, RemoteViews.MARGIN_LEFT, g.temperatureStart, dp)
+        views.setViewLayoutMargin(R.id.weather_pulse_temp_box, RemoteViews.MARGIN_LEFT, rowLeft + g.pillWidth + g.gap, dp)
         views.setViewLayoutMargin(R.id.weather_pulse_temp_box, RemoteViews.MARGIN_TOP, g.readingTop, dp)
         views.setTextViewText(R.id.weather_pulse_temp, temperature)
         views.setTextViewTextSize(R.id.weather_pulse_temp, dp, g.textDp)
@@ -118,7 +144,8 @@ internal object WeatherPulseViews {
         return views
     }
 
-    fun preview(context: Context, width: Float, height: Float): RemoteViews =
-        views(context, width, height, WeatherSourceSettings.temperature(context).format("-8", null),
-            R.drawable.weather_snow)
+    fun preview(context: Context, width: Float, height: Float): RemoteViews {
+        val unit = WeatherSourceSettings.temperature(context)
+        return views(context, width, height, unit.format("-16", null), R.drawable.weather_snow, unit = unit)
+    }
 }

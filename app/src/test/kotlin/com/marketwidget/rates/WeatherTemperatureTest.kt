@@ -25,4 +25,11 @@ class WeatherTemperatureTest {
         assertEquals("—°", WeatherTemperature.CELSIUS.format(null, null))
         assertEquals("41°F", WeatherTemperature.FAHRENHEIT.format("Infinity", "5°"))
     }
+    @Test fun layoutRangeCoversEverySupportedFormattedIntegerAndPlaceholder() {
+        for (unit in WeatherTemperature.entries) {
+            for (n in -1500..1000)
+                assertTrue(unit.format((n / 10.0).toString(), null) in unit.layoutSamples)
+            assertTrue(unit.format(null, null) in unit.layoutSamples)
+        }
+    }
 }

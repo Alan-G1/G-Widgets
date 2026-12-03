@@ -40,12 +40,12 @@ class WeatherPulseTest {
         p.edit().clear().commit()
     }
 
-    @Test fun geometryFitsNegativeFahrenheitAndStaleValues() {
+    @Test fun geometryNeverDependsOnTemperatureAndFitsAllSupportedValues() {
         val font = Typeface.create(context.resources.getFont(R.font.google_sans), 700, false)
-        val paint = Paint().apply { typeface = font }
-        for ((w,h) in listOf(100 to 48, 140 to 100, 172 to 80, 150 to 200, 320 to 180)) {
-            for (value in listOf("-8°", "-25°", "104°F", "-40°F*", "—°F")) {
-                val g = WeatherPulseViews.geometry(context, w.toFloat(), h.toFloat(), value)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = font }
+        for ((w,h) in listOf(72 to 48, 100 to 48, 140 to 100, 172 to 80, 150 to 200, 320 to 180)) {
+            for (unit in WeatherTemperature.entries) {
+                val g = WeatherPulseViews.geometry(context, w.toFloat(), h.toFloat(), unit)
                 val face = PulseViews.face(w.toFloat(), h.toFloat())
                 assertEquals(face.width - g.inset, g.temperatureStart + g.temperatureWidth, .01f)
                 assertEquals(face.height - 2*g.inset, g.readingHeight, .01f)
@@ -54,10 +54,51 @@ class WeatherPulseTest {
                 assertTrue(g.pillWidth <= g.height + .01f)
                 assertTrue(g.icon <= g.pillWidth && g.icon <= g.height)
                 paint.textSize = g.textDp
-                assertTrue(paint.measureText(value) <= g.temperatureWidth)
                 val ink = Rect()
-                paint.getTextBounds(value, 0, value.length, ink)
-                assertEquals(ink.height().toFloat(), g.height, 1f)
+                for (value in unit.layoutSamples) {
+                    paint.getTextBounds(value, 0, value.length, ink)
+                    assertTrue("$value fits ${w}x$h", maxOf(paint.measureText(value),
+                        ink.width().toFloat()) + 2 <= g.temperatureWidth)
+                    assertTrue("$value height", ink.height() + 2 <= g.readingHeight)
+                }
+                for (value in listOf(unit.format("-16", null), unit.format("9", null),
+                    unit.format("0", null), unit.format(null, null))) {
+                    assertEquals(g, WeatherPulseViews.geometry(context, w.toFloat(), h.toFloat(), value))
+                }
+            }
+        }
+    }
+
+    @Test fun renderedFontPillAndIconStayFixedWhenReadingChanges() {
+        for ((w,h) in listOf(140 to 100, 140 to 140, 224 to 100)) {
+            for (unit in WeatherTemperature.entries) {
+                var reference: List<Float>? = null
+                for (value in listOf(unit.format("-16", null), unit.format("9", null),
+                    unit.format("0", null), unit.format("-150", null), unit.format("100", null),
+                    unit.format(null, null))) {
+                    val root = WeatherPulseViews.views(context, w.toFloat(), h.toFloat(), value,
+                        R.drawable.weather_sun, unit = unit).apply(context, FrameLayout(context))
+                    root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+                    root.layout(0, 0, w, h)
+                    val face = root.findViewById<View>(android.R.id.background)
+                    val pill = root.findViewById<View>(R.id.weather_pulse_pill)
+                    val icon = root.findViewById<View>(R.id.weather_pulse_icon)
+                    val label = root.findViewById<TextView>(R.id.weather_pulse_temp)
+                    val box = root.findViewById<View>(R.id.weather_pulse_temp_box)
+                    val bitmap = (root.findViewById<ImageView>(R.id.weather_pulse_temp_ink)
+                        .drawable as BitmapDrawable).bitmap
+                    val fixed = listOf(label.textSize, pill.width.toFloat(), pill.height.toFloat(),
+                        icon.width.toFloat(), icon.height.toFloat())
+                    if (reference == null) reference = fixed else assertEquals(reference, fixed)
+                    assertEquals(value, label.text.toString())
+                    assertEquals(1f, label.textScaleX, .001f)
+                    assertTrue(bitmap.width <= box.width)
+                    assertTrue(bitmap.height <= box.height)
+                    assertTrue(pill.right < box.left)
+                    assertTrue(pill.left > 0 && box.right < face.width)
+                    assertTrue(kotlin.math.abs(pill.left - (face.width - box.right)) <= 2)
+                }
             }
         }
     }
@@ -77,7 +118,7 @@ class WeatherPulseTest {
         assertTrue(pill.height < box.height)
         assertTrue(kotlin.math.abs(box.top + box.bottom - pill.top - pill.bottom) <= 2)
         val bitmap = (ink.drawable as BitmapDrawable).bitmap
-        assertTrue(kotlin.math.abs(bitmap.height - 2 - pill.height) <= 1)
+        assertTrue(bitmap.height - 2 <= pill.height + 1)
         val radius = context.resources.getDimension(android.R.dimen.system_app_widget_inner_radius)
         assertEquals(radius, (pill.background as GradientDrawable).cornerRadius, .01f)
         assertEquals("-8°", reading.text.toString())

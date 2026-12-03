@@ -48,4 +48,18 @@ internal object ClassicWidgetViews {
             setViewLayoutWidth(R.id.weather_icon, metrics.iconDp, dp)
             setViewLayoutHeight(R.id.weather_icon, metrics.iconDp, dp)
         }
+    fun weatherPreview(context: Context, width: Float, height: Float): RemoteViews {
+        val unit = WeatherSourceSettings.temperature(context)
+        val face = face(SizeF(width, height))
+        val metrics = WidgetSizing.weather(face.width, face.height, unit,
+            context.resources.configuration.fontScale)
+        val views = weather(context, face, metrics).apply {
+            setTextViewText(R.id.weather_temp, unit.format("-16", null))
+            setTextViewText(R.id.weather_city, context.getString(R.string.weather_preview_city))
+            setImageViewResource(R.id.weather_icon, R.drawable.weather_snow)
+            setContentDescription(R.id.weather_icon, context.getString(R.string.weather_condition_snow))
+        }
+        return WidgetTypography.apply(context, views, (face.width - 20f).coerceAtLeast(24f),
+            preview = true, imageCount = 2)
+    }
 }
