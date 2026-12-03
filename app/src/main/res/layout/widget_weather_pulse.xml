@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:layoutDirection="ltr" android:background="@drawable/widget_background">
+    <FrameLayout android:id="@+id/weather_pulse_pill"
+        android:layout_width="48dp" android:layout_height="80dp"
+        android:layout_gravity="top|left" android:layout_marginLeft="10dp"
+        android:layout_marginTop="10dp" android:background="@drawable/pulse_seconds_background">
+        <ImageView android:id="@+id/weather_pulse_icon"
+            android:layout_width="38dp" android:layout_height="38dp" android:layout_gravity="center"
+            android:src="@drawable/weather_snow" android:tint="@color/widget_button_text"
+            android:scaleType="fitCenter" android:importantForAccessibility="no" />
+    </FrameLayout>
+    <FrameLayout android:id="@+id/weather_pulse_temp_box"
+        android:layout_width="72dp" android:layout_height="80dp"
+        android:layout_gravity="top|left" android:layout_marginLeft="64dp" android:layout_marginTop="10dp">
+        <TextView android:id="@+id/weather_pulse_temp"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:gravity="center" android:includeFontPadding="false" android:singleLine="true"
+            android:fontFamily="@font/google_sans" android:textFontWeight="700"
+            android:text="-8°" android:textSize="40dp" android:textColor="@color/widget_text_primary" />
+        <ImageView android:id="@+id/weather_pulse_temp_ink"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:tag="w700" android:importantForAccessibility="no"
+            android:visibility="gone" android:tint="@color/widget_text_primary" android:scaleType="centerInside" />
+    </FrameLayout>
+</FrameLayout>
