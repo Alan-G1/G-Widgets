@@ -5,7 +5,6 @@ import org.json.JSONObject
 internal object BybitRates {
     private const val PRIMARY = "https://api.bybit.com"
     private const val MIRROR = "https://api.bytick.com"
-    private const val WEEK_MS = 7 * 24 * 60 * 60_000L
 
     fun price(symbol: String): String {
         val response = JSONObject(RatesHttp.get("$PRIMARY/v5/market/tickers?category=spot&symbol=$symbol"))
@@ -17,14 +16,15 @@ internal object BybitRates {
         return price.stripTrailingZeros().toPlainString()
     }
 
-    fun history(symbol: String): List<Double> {
+    fun history(symbol: String, period: RatePeriod): RateSeries {
         val end = System.currentTimeMillis()
-        val start = end - WEEK_MS
-        val path = "/v5/market/kline?category=spot&symbol=$symbol&interval=60&start=$start&end=$end&limit=200"
+        val cutoff = end - period.durationMs
+        val start = cutoff - 2 * period.candleMs
+        val path = "/v5/market/kline?category=spot&symbol=$symbol&interval=${period.interval}&start=$start&end=$end&limit=1000"
         var primaryFailure: Exception? = null
         for (host in listOf(PRIMARY, MIRROR)) {
             try {
-                return parseCandles(RatesHttp.get(host + path, 6000, 8000), symbol, start, end)
+                return parseSeries(RatesHttp.get(host + path, 6000, 8000), symbol, cutoff, end, period.candleMs)
             } catch (e: Exception) {
                 if (primaryFailure == null) primaryFailure = e
             }
@@ -32,7 +32,18 @@ internal object BybitRates {
         throw IllegalStateException("Bybit " + primaryFailure?.message.orEmpty(), primaryFailure)
     }
 
-    internal fun parseCandles(json: String, symbol: String, start: Long, end: Long): List<Double> {
+    internal fun parseCandles(json: String, symbol: String, start: Long, end: Long): List<Double> =
+        candles(json, symbol, start, end).values.toList()
+
+    internal fun parseSeries(json: String, symbol: String, cutoff: Long, end: Long, step: Long): RateSeries {
+        val points = candles(json, symbol, cutoff - 2 * step, end)
+        // A candle timestamp is its opening time; use the last closed candle at or before cutoff.
+        val reference = points.entries.lastOrNull { (time, _) -> time + step <= cutoff && time + step > cutoff - step }?.value
+        val values = listOfNotNull(reference) + points.filterKeys { it + step > cutoff }.values
+        return RateSeries(values, reference)
+    }
+
+    private fun candles(json: String, symbol: String, start: Long, end: Long): Map<Long, Double> {
         val response = JSONObject(json)
         val code = response.optInt("retCode", -1)
         check(code == 0) { "Bybit kline $code: " + response.optString("retMsg") }
@@ -43,9 +54,9 @@ internal object BybitRates {
             val time = row.optString(0).toLongOrNull() ?: continue
             if (time !in start..end) continue
             val close = row.optString(4).toBigDecimalOrNull() ?: continue
-            if (close.signum() > 0) prices[time] = close.toDouble()
+            if (close.signum() > 0 && close.toDouble().isFinite()) prices[time] = close.toDouble()
         }
         check(prices.isNotEmpty()) { "No Bybit candles for $symbol" }
-        return prices.values.toList()
+        return prices
     }
 }

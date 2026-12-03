@@ -71,6 +71,28 @@ class RatesChartLayoutTest {
         }
     }
 
+    @Test fun sortedWidgetUsesFirstSlotForEthAndPreservesPreferenceKeys() {
+        val prefs = RatesStore.prefs(context)
+        prefs.edit().clear().commit()
+        val order = listOf(RateInstrument.ETH) + RateInstrument.entries.filter { it != RateInstrument.ETH }
+        RatesPreferences.saveOrder(context, order)
+        RatesPreferences.savePeriod(context, RatePeriod.MONTH)
+        prefs.edit().putString(RateInstrument.ETH.quoteKey, "3245.8")
+            .putLong(RatesStore.QUOTE_TIME_PREFIX + RateInstrument.ETH.quoteKey, System.currentTimeMillis()).commit()
+        RatesHistory.replaceValues(context, RatePeriod.MONTH.cacheKey(RateInstrument.ETH), RateSeries(listOf(3000.0, 3245.8), 3000.0))
+        for (instrument in RateInstrument.entries) prefs.edit().putBoolean(instrument.showKey,
+            instrument in setOf(RateInstrument.ETH, RateInstrument.USD, RateInstrument.MNT)).commit()
+        val root = WidgetRenderer.build(context, listOf(SizeF(250f, 320f))).apply(context, FrameLayout(context))
+        assertEquals("ETH / USDT", root.findViewById<android.widget.TextView>(R.id.usd_label).text.toString())
+        val badge = root.findViewById<ImageView>(R.id.usd_badge)
+        assertNotNull(badge.drawable)
+        assertEquals(View.VISIBLE, badge.visibility)
+        assertTrue(badge.contentDescription.toString().contains("+"))
+        assertEquals(RatePeriod.MONTH, RatesPreferences.period(context))
+        assertTrue(root.findViewById<android.widget.TextView>(R.id.header_sources).text.toString().contains(context.getString(R.string.rates_period_month)))
+        prefs.edit().clear().commit()
+    }
+
     @Test fun fourRatesHaveTallerChartsInWidget() {
         val visible = setOf(RateInstrument.USD, RateInstrument.GRAM, RateInstrument.MNT, RateInstrument.BTC)
         verifyLayout(R.layout.widget_rates, visible, 320, true)
