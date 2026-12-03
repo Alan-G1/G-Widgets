@@ -60,10 +60,11 @@ class WidgetActionActivity : Activity() {
     }
 
     private fun openWeather(): Boolean {
+        val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        WeatherWidgets.refreshIfDue(this, id)
         if (openPackage("com.google.android.apps.weather")) return true
         // Android has no public universal weather-app action. Use the widget's
         // configured city for the web fallback, without reading device location.
-        val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         val city = WeatherWidgets.city(this, id)
         if (city == null && id in WeatherWidgets.ids(this)) {
             return open(Intent(this, WeatherConfigActivity::class.java)

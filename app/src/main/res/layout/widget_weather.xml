@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:gravity="center"
-    android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:background="@drawable/widget_background">
+    android:background="@drawable/widget_background">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:gravity="center"
+        android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="6dp" android:paddingBottom="6dp">
     <LinearLayout android:id="@+id/weather_reading"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:gravity="center">
@@ -33,4 +35,10 @@
             android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
             android:tint="@color/widget_text_secondary" android:scaleType="centerInside" />
     </FrameLayout>
-</LinearLayout>
+    </LinearLayout>
+    <ImageView android:id="@+id/weather_stale_indicator"
+        android:layout_width="18dp" android:layout_height="18dp"
+        android:layout_gravity="top|end" android:layout_marginTop="8dp" android:layout_marginEnd="10dp"
+        android:src="@drawable/weather_stale_clock" android:tint="@color/widget_text_secondary"
+        android:contentDescription="@string/weather_stale_refresh" android:visibility="gone" />
+</FrameLayout>

@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.util.SizeF
 import android.util.TypedValue
 import android.widget.RemoteViews
+import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -35,7 +36,7 @@ internal object WeatherWidgets {
     }
     internal fun invalidateReading(edit: android.content.SharedPreferences.Editor) = edit
         .remove("temp").remove("temp_celsius").remove("weather_code").remove("is_day").remove("updated")
-        .remove("failed").remove("condition").remove("forecast")
+        .remove("failed").remove("condition").remove("forecast").remove("retry_after")
         .putString("revision", java.util.UUID.randomUUID().toString())
 
     fun style(context: Context, id: Int): WeatherStyle =
@@ -61,8 +62,7 @@ internal object WeatherWidgets {
         val p = prefs(context, id)
         val city = city(context, id)
         val time = p.getLong("updated", 0L)
-        val stale = time > 0 && (p.getBoolean("failed", false) ||
-            System.currentTimeMillis() - time !in 0..(2 * 60 * 60 * 1000L))
+        val stale = WeatherRefreshPolicy.stale(time, System.currentTimeMillis())
         val code = p.getInt("weather_code", WeatherApi.legacyCode(p.getString("condition", null)))
         val kind = WeatherApi.iconKind(code, p.getBoolean("is_day", true))
         val icon = when (kind) {
@@ -84,7 +84,8 @@ internal object WeatherWidgets {
         val legacy = p.getString("temp", null)
         val temperature = unit.format(raw, legacy)
         val accessibleTemperature = unit.format(raw, legacy, explicitUnit = true)
-        val displayed = if (stale) temperature + "*" else temperature
+        // A separate indicator avoids shrinking the temperature or icon.
+        val displayed = temperature
         val manager = AppWidgetManager.getInstance(context)
         val fallback = SizeF(140f, 100f)
         val hostOptions = options ?: manager.getAppWidgetOptions(id)
@@ -108,6 +109,7 @@ internal object WeatherWidgets {
                     city?.name ?: context.getString(R.string.weather_choose_city), condition))
                 pulse.setContentDescription(R.id.weather_pulse_temp, context.getString(R.string.weather_reading_description,
                     condition, reading, context.getString(R.string.widget_action_weather)))
+                applyFreshnessIndicator(context, pulse, id, stale)
                 return@build pulse
             }
             val metrics = WidgetSizing.weather(size.width, size.height, displayed, context.resources.configuration.fontScale)
@@ -135,21 +137,44 @@ internal object WeatherWidgets {
             views.setOnClickPendingIntent(R.id.weather_reading, openWeather)
             views.setOnClickPendingIntent(R.id.weather_icon, openWeather)
             views.setOnClickPendingIntent(R.id.weather_temp, openWeather)
+            applyFreshnessIndicator(context, views, id, stale)
             WidgetTypography.apply(context, views, (size.width - 20f).coerceAtLeast(24f),
                 variants = variants, imageCount = 2)
         }
         manager.updateAppWidget(id, views)
     }
+    internal fun applyFreshnessIndicator(context: Context, views: RemoteViews, id: Int, stale: Boolean) {
+        views.setViewVisibility(R.id.weather_stale_indicator,
+            if (stale) android.view.View.VISIBLE else android.view.View.GONE)
+        views.setContentDescription(R.id.weather_stale_indicator,
+            context.getString(R.string.weather_stale_refresh))
+        val intent = Intent(context, WeatherWidgetProvider::class.java).setAction(ACTION_REFRESH)
+        views.setOnClickPendingIntent(R.id.weather_stale_indicator, PendingIntent.getBroadcast(context, id, intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+    }
+
+    fun refreshIfDue(context: Context, id: Int) {
+        if (id !in ids(context) || city(context, id) == null) return
+        val p = prefs(context, id)
+        if (WeatherRefreshPolicy.due(p.getLong("updated", 0), p.getBoolean("failed", false),
+                p.getLong("retry_after", 0), System.currentTimeMillis())) refresh(context)
+    }
+
     private fun constraints() = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
     fun schedule(context: Context) {
         if (ids(context).isEmpty()) return
         val request = PeriodicWorkRequestBuilder<WeatherWorker>(30, TimeUnit.MINUTES)
-            .setConstraints(constraints()).build()
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.KEEP, request)
+            .setConstraints(constraints())
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, WeatherRefreshPolicy.RETRY_DELAY, TimeUnit.MILLISECONDS)
+            .build()
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
     fun refresh(context: Context, replace: Boolean = false) {
         if (ids(context).isEmpty()) return
-        val request = OneTimeWorkRequestBuilder<WeatherWorker>().build()
+        val request = OneTimeWorkRequestBuilder<WeatherWorker>()
+            .setConstraints(constraints())
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, WeatherRefreshPolicy.RETRY_DELAY, TimeUnit.MILLISECONDS)
+            .build()
         WorkManager.getInstance(context).enqueueUniqueWork("g-weather-manual", if (replace) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP, request)
     }
     fun cancel(context: Context) {

@@ -10,6 +10,8 @@ internal data class WeatherCity(val label: String, val latitude: Double, val lon
 internal data class WeatherSnapshot(val temperature: String, val code: Int, val isDay: Boolean,
     val celsius: Double? = null)
 
+internal class WeatherHttpException(val status: Int) : java.io.IOException("HTTP $status")
+
 internal object WeatherApi {
     private const val MAX_BYTES = 512 * 1024
     private fun getJson(address: String): JSONObject {
@@ -19,7 +21,8 @@ internal object WeatherApi {
             connection.readTimeout = 10000
             connection.instanceFollowRedirects = false
             connection.setRequestProperty("Accept", "application/json")
-            if (connection.responseCode !in 200..299) error("HTTP " + connection.responseCode)
+            val status = connection.responseCode
+            if (status !in 200..299) throw WeatherHttpException(status)
             val bytes = connection.inputStream.use { input ->
                 val output = java.io.ByteArrayOutputStream()
                 val buffer = ByteArray(8192)

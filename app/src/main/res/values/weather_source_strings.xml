@@ -21,9 +21,11 @@
     <string name="weather_celsius">Celsius (°C)</string>
     <string name="weather_fahrenheit">Fahrenheit (°F)</string>
     <string name="weather_update_title">Weather updates</string>
-    <string name="weather_update_summary">Approximately every 30 minutes</string>
+    <string name="weather_update_summary">Approximately every 30 minutes · Tap to refresh</string>
     <string name="weather_data_source_title">Weather data</string>
     <string name="weather_data_license_title">Data license</string>
     <string name="weather_style_title">Widget style</string>
     <string name="weather_pulse_configure">%1$s · %2$s · Choose city or widget style</string>
+    <string name="weather_stale_refresh">Weather data is out of date. Tap to refresh.</string>
+    <string name="weather_refresh_requested">Weather refresh requested</string>
 </resources>
