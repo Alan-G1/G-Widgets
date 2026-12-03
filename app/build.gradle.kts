@@ -23,8 +23,8 @@ android {
         applicationId = "com.marketwidget.rates"
         minSdk = 31
         targetSdk = 35
-        versionCode = 79
-        versionName = "2.3.0-alpha25"
+        versionCode = 80
+        versionName = "2.3.0"
     }
 
     signingConfigs {
@@ -40,6 +40,14 @@ android {
 
     buildTypes {
         getByName("debug") {
+            if (compatibleSigning) {
+                signingConfig = signingConfigs.getByName("stableDebug")
+            }
+        }
+        getByName("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (compatibleSigning) {
                 signingConfig = signingConfigs.getByName("stableDebug")
             }

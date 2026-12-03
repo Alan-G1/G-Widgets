@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/google_sans_ofl,@raw/web3icons_license,@font/google_sans,@font/google_sans_variable,@layout/widget_*" />
