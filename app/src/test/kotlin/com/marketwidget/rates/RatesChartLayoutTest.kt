@@ -130,11 +130,12 @@ class RatesChartLayoutTest {
                     RateInstrument.GRAM, RateInstrument.MNT)).commit()
             prefs.edit().putLong(RatesStore.UPDATED_AT, System.currentTimeMillis()).commit()
             RatesStore.setStatus(context, QuoteStatus.UPDATED)
-            for (width in listOf(215, 250)) {
-                val root = WidgetRenderer.build(context, listOf(SizeF(width.toFloat(), 400f)))
+            for ((width, height) in listOf(215 to 400, 250 to 400, 250 to 320)) {
+                if (height == 320) for (instrument in RateInstrument.entries) prefs.edit().putBoolean(instrument.showKey, true).commit()
+                val root = WidgetRenderer.build(context, listOf(SizeF(width.toFloat(), height.toFloat())))
                     .apply(context, FrameLayout(context))
                 root.measure(View.MeasureSpec.makeMeasureSpec(px(width), View.MeasureSpec.EXACTLY),
-                    View.MeasureSpec.makeMeasureSpec(px(400), View.MeasureSpec.EXACTLY))
+                    View.MeasureSpec.makeMeasureSpec(px(height), View.MeasureSpec.EXACTLY))
                 root.layout(0, 0, root.measuredWidth, root.measuredHeight)
                 val sources = root.findViewById<ImageView>(R.id.header_sources_ink)
                 val status = root.findViewById<ImageView>(R.id.widget_status_ink)
@@ -153,8 +154,11 @@ class RatesChartLayoutTest {
                 val header = root.findViewById<View>(R.id.rates_header)
                 val sourceBox = root.findViewById<View>(R.id.header_sources_box)
                 val titleBox = root.findViewById<View>(R.id.header_title_box)
-                assertTrue(titleBox.bottom <= sourceBox.top)
-                assertTrue(sourceBox.bottom <= header.height)
+                val column = sourceBox.parent as View
+                assertTrue("Title overlaps source: titleBottom=${titleBox.bottom}, sourceTop=${sourceBox.top}", titleBox.bottom <= sourceBox.top)
+                assertTrue("Source outside header: columnTop=${column.top}, sourceBottom=${sourceBox.bottom}, headerHeight=${header.height}", column.top + sourceBox.bottom <= header.height)
+                assertTrue("Header must not crop its column", column.top >= 0)
+                assertTrue("Header must not grow unnecessarily", header.height <= px(if (height == 320) 36 else 48))
             }
         } finally {
             prefs.edit().clear().commit()
