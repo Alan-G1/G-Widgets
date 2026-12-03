@@ -20,6 +20,7 @@ class WeatherConfigActivity : Activity() {
     private val executor = Executors.newSingleThreadExecutor()
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private lateinit var sourcePicker: WeatherSourcePicker
+    private var selectedStyle = WeatherStyle.CLASSIC
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -53,7 +54,26 @@ class WeatherConfigActivity : Activity() {
         val initialModel = if (state?.containsKey("draft_model") == true)
             state.getString("draft_model")?.let(WeatherSource::fromKey)
             else WeatherSourceSettings.override(this, widgetId)
-        sourcePicker = WeatherSourcePicker(this, findViewById(R.id.weather_source_picker), initialModel, true)
+        val settings = findViewById<LinearLayout>(R.id.weather_source_picker)
+        selectedStyle = if (state?.containsKey("draft_style") == true)
+            WeatherStyle.fromKey(state.getString("draft_style")) else WeatherWidgets.style(this, widgetId)
+        lateinit var styleSummary: TextView
+        styleSummary = SettingsUi.preference(this, settings, R.string.weather_style_title, selectedStyle.label) {
+            val width = (resources.configuration.screenWidthDp - 112).coerceIn(100, 220)
+            val height = (width * .65f).toInt()
+            val choices = WeatherStyle.entries
+            WeatherChoiceDialog.show(this, R.string.weather_style_title, choices.map { style ->
+                val preview = when (style) {
+                    WeatherStyle.CLASSIC -> android.widget.RemoteViews(packageName, R.layout.widget_weather_preview)
+                    WeatherStyle.PULSE -> WeatherPulseViews.preview(this, width.toFloat(), height.toFloat())
+                }
+                WeatherChoiceDialog.Option(style.label, preview = preview, previewWidth = width, previewHeight = height)
+            }, choices.indexOf(selectedStyle)) { index ->
+                selectedStyle = choices[index]
+                styleSummary.text = selectedStyle.label
+            }
+        }
+        sourcePicker = WeatherSourcePicker(this, settings, initialModel, true)
         val save = findViewById<Button>(R.id.weather_save_source)
         WeatherWidgets.city(this, widgetId)?.let { city ->
             save.visibility = View.VISIBLE
@@ -113,16 +133,17 @@ class WeatherConfigActivity : Activity() {
     }
 
     private fun selectCity(city: WeatherCity) {
-        WeatherWidgets.saveConfig(this, widgetId, city, sourcePicker.selected())
+        val needsFetch = WeatherWidgets.saveConfig(this, widgetId, city, sourcePicker.selected(), selectedStyle)
         WeatherWidgets.render(this, widgetId)
         WeatherWidgets.schedule(this)
-        WeatherWidgets.refresh(this, replace = true)
+        if (needsFetch) WeatherWidgets.refresh(this, replace = true)
         setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
         finish()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         if (::sourcePicker.isInitialized) outState.putString("draft_model", sourcePicker.selected()?.apiModel)
+        outState.putString("draft_style", selectedStyle.key)
         super.onSaveInstanceState(outState)
     }
 

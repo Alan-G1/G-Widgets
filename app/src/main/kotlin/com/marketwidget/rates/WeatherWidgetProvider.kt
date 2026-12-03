@@ -38,17 +38,24 @@ internal object WeatherWidgets {
         .remove("failed").remove("condition").remove("forecast")
         .putString("revision", java.util.UUID.randomUUID().toString())
 
-    fun saveConfig(context: Context, id: Int, city: WeatherCity, source: WeatherSource?) = synchronized(lock) {
+    fun style(context: Context, id: Int): WeatherStyle =
+        WeatherStyle.fromKey(prefs(context, id).getString("style", null))
+
+    fun saveConfig(context: Context, id: Int, city: WeatherCity, source: WeatherSource?,
+                   style: WeatherStyle = style(context, id)): Boolean = synchronized(lock) {
         val oldCity = city(context, id)
         val oldSource = WeatherSourceSettings.effective(context, id)
         val effective = source ?: WeatherSourceSettings.default(context)
         val p = prefs(context, id)
         val edit = p.edit().putString("city", city.label).putString("city_name", city.name)
             .putString("lat", city.latitude.toString()).putString("lon", city.longitude.toString())
+            .putString("style", style.key)
         if (source == null) edit.remove("model_override") else edit.putString("model_override", source.apiModel)
-        if (oldCity != city || oldSource != effective || p.getString("revision", null) == null)
-            invalidateReading(edit)
+        val changed = oldCity != city || oldSource != effective || p.getString("revision", null) == null
+        if (changed) invalidateReading(edit)
+        val needsFetch = changed || p.getLong("updated", 0L) == 0L
         edit.apply()
+        needsFetch
     }
     fun render(context: Context, id: Int, options: Bundle? = null) = synchronized(lock) {
         val p = prefs(context, id)
@@ -82,7 +89,27 @@ internal object WeatherWidgets {
         val fallback = SizeF(140f, 100f)
         val hostOptions = options ?: manager.getAppWidgetOptions(id)
         val variants = AdaptiveWidgetViews.sizes(hostOptions, fallback).size
+        val selectedStyle = style(context, id)
         val views = AdaptiveWidgetViews.build(hostOptions, fallback) { size ->
+            if (selectedStyle == WeatherStyle.PULSE) {
+                val pulse = WeatherPulseViews.views(context, size.width, size.height, displayed, icon, variants)
+                val configure = Intent(context, WeatherConfigActivity::class.java)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                pulse.setOnClickPendingIntent(R.id.weather_pulse_pill, PendingIntent.getActivity(context, id, configure,
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+                val openWeather = WidgetActionActivity.pending(context, id, WidgetActionActivity.WEATHER)
+                pulse.setOnClickPendingIntent(R.id.weather_pulse_temp_box, openWeather)
+                pulse.setOnClickPendingIntent(R.id.weather_pulse_temp, openWeather)
+                val condition = context.getString(WeatherApi.weatherDescription(code))
+                val reading = if (stale) context.getString(R.string.widget_stale_reading, accessibleTemperature)
+                    else accessibleTemperature
+                pulse.setContentDescription(R.id.weather_pulse_pill, context.getString(R.string.weather_pulse_configure,
+                    city?.name ?: context.getString(R.string.weather_choose_city), condition))
+                pulse.setContentDescription(R.id.weather_pulse_temp, context.getString(R.string.weather_reading_description,
+                    condition, reading, context.getString(R.string.widget_action_weather)))
+                return@build pulse
+            }
             val metrics = WidgetSizing.weather(size.width, size.height, displayed, context.resources.configuration.fontScale)
             val views = RemoteViews(context.packageName,
                 if (metrics.tall) R.layout.widget_weather_tall else R.layout.widget_weather)

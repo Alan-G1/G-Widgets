@@ -13,7 +13,8 @@ import android.widget.ScrollView
 
 /** Single choice with app typography and dynamic colors, including disabled options. */
 internal object WeatherChoiceDialog {
-    data class Option(val label: String, val detail: String? = null, val enabled: Boolean = true)
+    data class Option(val label: String, val detail: String? = null, val enabled: Boolean = true,
+        val preview: android.widget.RemoteViews? = null, val previewWidth: Int = 140, val previewHeight: Int = 100)
 
     fun show(activity: Activity, title: Int, options: List<Option>, selected: Int, onSelect: (Int) -> Unit) {
         val dialog = Dialog(activity)
@@ -55,6 +56,21 @@ internal object WeatherChoiceDialog {
                 }
             }
             choices.addView(radio, LinearLayout.LayoutParams(-1, -2))
+            option.preview?.let { views ->
+                val host = FrameLayout(activity).apply {
+                    importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                    addView(views.apply(activity, this), FrameLayout.LayoutParams(-1, -1))
+                    if (option.enabled) setOnClickListener {
+                        dialog.dismiss()
+                        onSelect(index)
+                    }
+                }
+                choices.addView(host, LinearLayout.LayoutParams(
+                    SettingsUi.dp(activity, option.previewWidth), SettingsUi.dp(activity, option.previewHeight)).apply {
+                    gravity = android.view.Gravity.CENTER_HORIZONTAL
+                    bottomMargin = SettingsUi.dp(activity, 12)
+                })
+            }
             option.detail?.let { detail ->
                 choices.addView(SettingsUi.label(activity, detail, 13f).apply {
                     setPaddingRelative(SettingsUi.dp(activity, 32), 0, 0, SettingsUi.dp(activity, 8))
