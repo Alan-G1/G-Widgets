@@ -48,11 +48,17 @@ internal object PulseViews {
     }
 
     private fun bold(font: Typeface) = Typeface.create(font, WEIGHT, false)
+    /** Reference measurements only: keep the approved alpha09 size search.
+     * This Paint must never draw visible glyphs. */
+    private fun referencePaint(font: Typeface, size: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = font
+        textSize = size
+        fontFeatureSettings = "tnum"
+    }
+
     private fun paint(font: Typeface, size: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = font
         textSize = size
-        // Use natural proportional figures, not equal-width tabular digits.
-        // Match live TextClocks and the static/bundled preview layouts.
         fontFeatureSettings = "pnum"
     }
 
@@ -71,12 +77,12 @@ internal object PulseViews {
     private data class FontMetrics(val ink: Float, val advance: Float, val line: Float)
     private fun metrics(font: Typeface, alternatives: List<Typeface>, part: Part): FontMetrics {
         val reference = 100f
-        val actual = paint(font, reference)
+        val actual = referencePaint(font, reference)
         val ink = digitEnvelope(actual, part).height().coerceAtLeast(1) / reference
         var advance = 0f
         var line = 0f
         for (family in listOf(font) + alternatives) {
-            val p = paint(family, reference)
+            val p = referencePaint(family, reference)
             line = maxOf(line, (p.descent() - p.ascent()) / reference)
             for (value in 0..part.limit) {
                 advance = maxOf(advance, p.measureText(value.toString().padStart(2, '0')) / reference)
@@ -96,7 +102,71 @@ internal object PulseViews {
         return 1f - .15f * progress
     }
 
+    /** Retain the approved font sizes, even though proportional figures have
+     * different horizontal advances. Check actual ink and widths separately,
+     * and spend spare column/outer space before considering a smaller size. */
     internal fun geometry(context: Context, face: Face, font: Typeface): Geometry {
+        val approved = alpha09Geometry(context, face, font)
+        val families = listOf(font, bold(context.resources.getFont(R.font.google_sans)),
+            bold(Typeface.create("google-sans", Typeface.NORMAL)), bold(Typeface.DEFAULT)).distinct()
+        val oldHour = approved.fields.getValue(Part.HOUR)
+        val oldMinute = approved.fields.getValue(Part.MINUTE)
+        val oldSecond = approved.fields.getValue(Part.SECOND)
+        val originalGapX = (oldMinute.x - oldHour.x - oldHour.width).coerceAtLeast(1)
+        val originalGapY = (oldSecond.y - approved.minuteBottom).coerceAtLeast(1)
+        val w = approved.width
+        val h = approved.height
+
+        for (percent in 100 downTo 1) {
+            val scale = percent / 100f
+            val sizes = approved.fields.mapValues { (_, field) -> field.sizePx * scale }
+            fun advance(part: Part): Int {
+                var widest = 0f
+                for (family in families) {
+                    val p = paint(family, sizes.getValue(part))
+                    for (n in 0..part.limit)
+                        widest = maxOf(widest, p.measureText(n.toString().padStart(2, '0')))
+                }
+                return ceil(widest).toInt().coerceAtLeast(1)
+            }
+            val hourW = maxOf(ceil(oldHour.width * scale).toInt(), advance(Part.HOUR))
+            val rightW = maxOf(ceil(maxOf(oldMinute.width, oldSecond.width) * scale).toInt(),
+                advance(Part.MINUTE), advance(Part.SECOND))
+            val gapX = minOf((originalGapX * scale).roundToInt().coerceAtLeast(1), w - hourW - rightW)
+            if (gapX < 1) continue
+            val totalW = hourW + gapX + rightW
+            val hourInk = digitEnvelope(paint(font, sizes.getValue(Part.HOUR)), Part.HOUR).height()
+            val minuteInk = digitEnvelope(paint(font, sizes.getValue(Part.MINUTE)), Part.MINUTE).height()
+            val secondPaint = paint(font, sizes.getValue(Part.SECOND))
+            val minPillH = ceil(secondPaint.descent() - secondPaint.ascent()).toInt() + 1
+            if (hourInk <= 0 || minuteInk <= 0 || hourInk > h) continue
+            val gapY = minOf((originalGapY * scale).roundToInt().coerceAtLeast(1),
+                hourInk - minuteInk - minPillH)
+            if (gapY < 1) continue
+            val pillH = hourInk - minuteInk - gapY
+            // Keep the approved horizontal position when the existing fields fit.
+            val x = if (scale == 1f && hourW == oldHour.width &&
+                rightW == oldMinute.width && gapX == originalGapX) oldHour.x
+                else ((w - totalW) / 2).coerceAtLeast(0)
+            if (x + totalW > w) continue
+            val rightX = x + hourW + gapX
+            val top = (h - hourInk) / 2
+            val minuteBottom = top + minuteInk
+            fun labelHeight(part: Part, original: Field): Int {
+                val p = paint(font, sizes.getValue(part))
+                return maxOf(original.height, ceil(p.descent() - p.ascent()).toInt() + 1)
+            }
+            return Geometry(w, h, top, top + hourInk, minuteBottom, mapOf(
+                Part.HOUR to Field(x, oldHour.y, hourW, labelHeight(Part.HOUR, oldHour), sizes.getValue(Part.HOUR)),
+                Part.MINUTE to Field(rightX, oldMinute.y, rightW, labelHeight(Part.MINUTE, oldMinute), sizes.getValue(Part.MINUTE)),
+                Part.SECOND to Field(rightX, minuteBottom + gapY, rightW, pillH, sizes.getValue(Part.SECOND))))
+        }
+        // Only a degenerate sub-cell size can exhaust the fitting search.
+        return approved
+    }
+
+    /** The exact font-size selection used by the owner-approved alpha09. */
+    internal fun alpha09Geometry(context: Context, face: Face, font: Typeface): Geometry {
         val previous = alpha02Geometry(context, face, font)
         val factor = wideScale(face)
         if (factor >= 1f) return previous
@@ -108,10 +178,10 @@ internal object PulseViews {
         val hourSize = hour.sizePx * factor
         val minuteSize = minute.sizePx * factor
         val secondSize = second.sizePx * factor
-        val hourPaint = paint(font, hourSize)
+        val hourPaint = referencePaint(font, hourSize)
         val hourInk = digitEnvelope(hourPaint, Part.HOUR).height()
-        val minuteInk = digitEnvelope(paint(font, minuteSize), Part.MINUTE).height()
-        val secondPaint = paint(font, secondSize)
+        val minuteInk = digitEnvelope(referencePaint(font, minuteSize), Part.MINUTE).height()
+        val secondPaint = referencePaint(font, secondSize)
         val hourW = ceil(hour.width * factor).toInt().coerceAtLeast(1)
         val rightW = ceil(maxOf(minute.width, second.width) * factor).toInt().coerceAtLeast(1)
         val gapX = ((minute.x - hour.x - hour.width) * factor).roundToInt().coerceAtLeast(1)
@@ -149,9 +219,9 @@ internal object PulseViews {
             val hourSize = hour.sizePx * factor
             val minuteSize = minute.sizePx * factor
             val secondSize = second.sizePx * factor
-            val hourPaint = paint(font, hourSize)
+            val hourPaint = referencePaint(font, hourSize)
             val hourInk = digitEnvelope(hourPaint, Part.HOUR).height()
-            val minuteInk = digitEnvelope(paint(font, minuteSize), Part.MINUTE).height()
+            val minuteInk = digitEnvelope(referencePaint(font, minuteSize), Part.MINUTE).height()
             val hourW = ceil(hour.width * factor).toInt()
             val rightW = ceil(maxOf(minute.width, second.width) * factor).toInt()
             val gapX = (oldColumnGap * factor).roundToInt().coerceAtLeast(1)
@@ -162,7 +232,7 @@ internal object PulseViews {
             val gapY = minOf((oldRowGap * factor).roundToInt().coerceAtLeast(1),
                 hourInk - minuteInk - minimumPill + 2).coerceAtLeast(1)
             val pillH = hourInk - minuteInk - gapY
-            val secondPaint = paint(font, secondSize)
+            val secondPaint = referencePaint(font, secondSize)
             if (pillH < ceil(secondPaint.descent() - secondPaint.ascent()).toInt() + 1 ||
                 pillH < minimumPill - 2) continue
             val leftBearing = leftInkInset(hourPaint, Part.HOUR, hourW)
@@ -213,7 +283,7 @@ internal object PulseViews {
         fun naturalSize(part: Part, targetInk: Float) = targetInk / m.getValue(part).ink
         fun advance(part: Part, size: Float) = ceil(size * m.getValue(part).advance).toInt() + 2
         fun line(part: Part, size: Float) = ceil(size * m.getValue(part).line).toInt() + 4
-        fun bounds(part: Part, size: Float) = digitEnvelope(paint(font, size), part)
+        fun bounds(part: Part, size: Float) = digitEnvelope(referencePaint(font, size), part)
         // The hour's natural ink determines the actual vertical span. The right
         // column occupies precisely this span: minutes + gap + seconds pill.
         // Keep the alpha18 maximum font size, even if the background is taller.
@@ -238,7 +308,7 @@ internal object PulseViews {
             val totalW = hourW + columnGap + rightW
             if (totalW + outer * 2 > w) continue
             val leftBearing = if (equalInsets)
-                leftInkInset(paint(font, hourSize), Part.HOUR, hourW) else 0f
+                leftInkInset(referencePaint(font, hourSize), Part.HOUR, hourW) else 0f
             val x = if (equalInsets) ((w - totalW - leftBearing) / 2f).roundToInt()
                 else (w - totalW) / 2
             if (x < 0 || x + totalW > w) continue

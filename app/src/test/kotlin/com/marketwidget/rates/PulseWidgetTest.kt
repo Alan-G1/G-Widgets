@@ -93,9 +93,13 @@ class PulseWidgetTest {
         }
         assertTrue("Google Sans 11 must use less width than 88",
             paint.measureText("11") < paint.measureText("88"))
-        for ((w,h) in listOf(140 to 96, 140 to 140, 224 to 100)) {
+        for ((w,h) in listOf(120 to 80, 140 to 96, 140 to 140, 172 to 115, 224 to 100)) {
             val face = PulseViews.face(w.toFloat(), h.toFloat())
-            val before = PulseViews.geometry(context, face, font)
+            val approved = PulseViews.alpha09Geometry(context, face, font)
+            val actual = PulseViews.geometry(context, face, font)
+            for (part in PulseViews.Part.entries)
+                assertEquals("$part must retain alpha09 size at ${w}x$h",
+                    approved.fields.getValue(part).sizePx, actual.fields.getValue(part).sizePx, .01f)
             for (views in listOf(PulseViews.live(context, w.toFloat(), h.toFloat()),
                 PulseViews.preview(context, w.toFloat(), h.toFloat()))) {
                 val root = inflate(views, w, h)
@@ -115,7 +119,6 @@ class PulseWidgetTest {
                     }
                 }
             }
-            assertEquals(before, PulseViews.geometry(context, face, font))
         }
     }
 
@@ -177,8 +180,11 @@ class PulseWidgetTest {
     @Test fun wideFacesReduceNaturalTypeTogetherAndKeepCompactGeometry() {
         val font = Typeface.create(context.resources.getFont(R.font.google_sans), 700, false)
         val compact = PulseViews.Face(145f, 100f)
-        assertEquals(PulseViews.alpha02Geometry(context, compact, font),
-            PulseViews.geometry(context, compact, font))
+        val compactReference = PulseViews.alpha09Geometry(context, compact, font)
+        val compactActual = PulseViews.geometry(context, compact, font)
+        for (part in PulseViews.Part.entries)
+            assertEquals(compactReference.fields.getValue(part).sizePx,
+                compactActual.fields.getValue(part).sizePx, .01f)
         assertEquals(1f, PulseViews.wideScale(PulseViews.Face(150f, 100f)), .001f)
         assertEquals(.925f, PulseViews.wideScale(PulseViews.Face(185f, 100f)), .001f)
         assertEquals(.85f, PulseViews.wideScale(PulseViews.Face(224f, 100f)), .001f)
