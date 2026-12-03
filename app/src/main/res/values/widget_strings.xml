@@ -62,7 +62,7 @@
     <string name="preview_value_mnt">1.2345</string>
     <string name="preview_value_btc">92,540.00</string>
     <string name="preview_value_eth">3,245.80</string>
-    <string name="pulse_widget_name" translatable="false">Pulse</string>
+    <string name="pulse_widget_name" translatable="false">Plus</string>
     <string name="rates_show_bnb">Show BNB / USDT</string>
     <string name="rates_chart_bnb">BNB / USDT price chart</string>
     <string name="rates_show_sol">Show SOL / USDT</string>
