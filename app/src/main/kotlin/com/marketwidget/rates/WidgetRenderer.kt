@@ -38,7 +38,9 @@ internal object WidgetRenderer {
         val lastVisible = visible.lastOrNull()
         val period = RatesPreferences.period(context)
         val source = RatesPreferences.source(context)
-        views.setTextViewText(R.id.header_sources, context.getString(source.header) + " · " + context.getString(period.label))
+        val sourceText = context.getString(source.header) + " · " + context.getString(period.label)
+        val statusText = RatesStore.statusText(context)
+        RatesHeaderTypography.apply(context, views, sizes, sourceText, statusText)
         val now = System.currentTimeMillis()
         for ((index, slot) in RateInstrument.entries.withIndex()) {
             val instrument = ordered.getOrNull(index)
@@ -68,7 +70,6 @@ internal object WidgetRenderer {
             views.setContentDescription(ids.badge, context.getString(R.string.rates_change_description, context.getString(period.label), badge.text))
             views.setImageViewBitmap(slot.chartId, sparkline(context, RatesHistory.getValues(context, historyKey)))
         }
-        views.setTextViewText(R.id.widget_status, RatesStore.statusText(context))
         val intent = Intent(context, RatesWidgetProvider::class.java).setAction(RatesWidgetProvider.ACTION_REFRESH)
         val action = PendingIntent.getBroadcast(context, 1107, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

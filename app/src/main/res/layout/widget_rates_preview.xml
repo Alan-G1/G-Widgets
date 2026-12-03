@@ -19,7 +19,7 @@
             android:layout_weight="1"
             android:gravity="center_vertical"
             android:orientation="vertical">
-            <FrameLayout android:id="@+id/header_title_box" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <FrameLayout android:id="@+id/header_title_box" android:layout_width="match_parent" android:layout_height="18sp">
                 <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
                 android:id="@+id/header_title"
                 android:layout_width="wrap_content"
@@ -32,10 +32,10 @@
                     android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_header_title"
                     android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
             </FrameLayout>
-            <FrameLayout android:id="@+id/header_sources_box" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp">
+            <FrameLayout android:id="@+id/header_sources_box" android:layout_width="match_parent" android:layout_height="13sp" android:layout_marginTop="1dp">
                 <TextView android:fontFamily="@font/google_sans"
                 android:id="@+id/header_sources"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/rates_sources_preview"
                 android:textColor="@color/widget_text_secondary"
