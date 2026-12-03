@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Clock and Weather share the same sizing contract for Classic and Plus.
-         The launcher determines the actual cell dimensions. -->
-    <dimen name="paired_widget_default_width">150dp</dimen>
-    <dimen name="paired_widget_default_height">100dp</dimen>
-    <dimen name="paired_widget_min_width">100dp</dimen>
+         targetCellWidth/Height define the preferred 3x2 placement; keep the
+         fallback dimensions small for hosts that use them as resize floors. -->
+    <dimen name="paired_widget_default_width">72dp</dimen>
+    <dimen name="paired_widget_default_height">72dp</dimen>
+    <dimen name="paired_widget_min_width">72dp</dimen>
     <dimen name="paired_widget_min_height">48dp</dimen>
 </resources>

@@ -33,14 +33,14 @@ class PairedWidgetSizeTest {
                 assertNull(parser.getAttributeValue(ns, "maxResizeHeight"))
             } finally { parser.close() }
         }
-        assertEquals(150f, res.getDimension(R.dimen.paired_widget_default_width), .01f)
-        assertEquals(100f, res.getDimension(R.dimen.paired_widget_default_height), .01f)
-        assertEquals(100f, res.getDimension(R.dimen.paired_widget_min_width), .01f)
+        assertEquals(72f, res.getDimension(R.dimen.paired_widget_default_width), .01f)
+        assertEquals(72f, res.getDimension(R.dimen.paired_widget_default_height), .01f)
+        assertEquals(72f, res.getDimension(R.dimen.paired_widget_min_width), .01f)
         assertEquals(48f, res.getDimension(R.dimen.paired_widget_min_height), .01f)
     }
 
     @Test fun classicWeatherSupportsSameCompactAndSquareSizesAsClock() {
-        for ((w,h) in listOf(100f to 48f, 150f to 100f, 140f to 140f, 140f to 220f, 240f to 100f)) {
+        for ((w,h) in listOf(72f to 48f, 72f to 72f, 88f to 88f, 100f to 48f, 150f to 100f, 140f to 140f, 140f to 220f, 240f to 100f)) {
             val clock = WidgetSizing.clock(w,h)
             for (value in listOf("-17°", "104°F", "—°")) {
                 val weather = WidgetSizing.weather(w,h,value)
@@ -49,6 +49,17 @@ class PairedWidgetSizeTest {
                 assertTrue(weather.temperatureSp > 0 && weather.temperatureSp <= clock.timeSp)
                 assertTrue(weather.iconDp > 0)
             }
+        }
+    }
+    @Test fun denseTwoCellGridIsNotBlockedByEitherDimensionContract() {
+        val res = RuntimeEnvironment.getApplication().resources
+        // Model a dense host with 44dp cells and up to 16dp total widget padding.
+        // Check both fallback and explicit minimums, since hosts can use either.
+        val twoCellContent = 2 * 44f - 16f
+        for (resource in listOf(R.dimen.paired_widget_default_width,
+            R.dimen.paired_widget_default_height, R.dimen.paired_widget_min_width,
+            R.dimen.paired_widget_min_height)) {
+            assertTrue(res.getDimension(resource) <= twoCellContent)
         }
     }
 }
