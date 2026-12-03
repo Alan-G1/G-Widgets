@@ -19,6 +19,7 @@ class WidgetFontProportionsTest {
     @Test fun widgetTextAndDigitMasksNeverStretch() {
         val context = RuntimeEnvironment.getApplication()
         val layouts = listOf(R.layout.widget_clock, R.layout.widget_clock_tall, R.layout.widget_clock_preview,
+            R.layout.widget_clock_square, R.layout.widget_weather_square,
             R.layout.widget_analog_numbers, R.layout.widget_analog_square_numbers, R.layout.widget_analog_date,
             R.layout.widget_analog_ticks, R.layout.widget_analog_orbits, R.layout.widget_analog_digit_discs,
             R.layout.widget_analog_preview, R.layout.widget_rates, R.layout.widget_rates_preview,

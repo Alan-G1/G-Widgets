@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.SizeF
-import android.util.TypedValue
 import android.widget.RemoteViews
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
@@ -112,14 +111,10 @@ internal object WeatherWidgets {
                 applyFreshnessIndicator(context, pulse, id, stale)
                 return@build pulse
             }
-            val metrics = WidgetSizing.weather(size.width, size.height, displayed, context.resources.configuration.fontScale)
-            val views = RemoteViews(context.packageName,
-                if (metrics.tall) R.layout.widget_weather_tall else R.layout.widget_weather)
+            val face = ClassicWidgetViews.face(size)
+            val metrics = WidgetSizing.weather(face.width, face.height, displayed, context.resources.configuration.fontScale)
+            val views = ClassicWidgetViews.weather(context, face, metrics)
             views.setTextViewText(R.id.weather_city, city?.name ?: context.getString(R.string.weather_choose_city))
-            views.setTextViewTextSize(R.id.weather_city, TypedValue.COMPLEX_UNIT_SP, metrics.citySp)
-            views.setTextViewTextSize(R.id.weather_temp, TypedValue.COMPLEX_UNIT_SP, metrics.temperatureSp)
-            views.setViewLayoutWidth(R.id.weather_icon, metrics.iconDp, TypedValue.COMPLEX_UNIT_DIP)
-            views.setViewLayoutHeight(R.id.weather_icon, metrics.iconDp, TypedValue.COMPLEX_UNIT_DIP)
             views.setTextViewText(R.id.weather_temp, displayed)
             views.setImageViewResource(R.id.weather_icon, icon)
             val condition = context.getString(WeatherApi.weatherDescription(code))
@@ -138,7 +133,7 @@ internal object WeatherWidgets {
             views.setOnClickPendingIntent(R.id.weather_icon, openWeather)
             views.setOnClickPendingIntent(R.id.weather_temp, openWeather)
             applyFreshnessIndicator(context, views, id, stale)
-            WidgetTypography.apply(context, views, (size.width - 20f).coerceAtLeast(24f),
+            WidgetTypography.apply(context, views, (face.width - 20f).coerceAtLeast(24f),
                 variants = variants, imageCount = 2)
         }
         manager.updateAppWidget(id, views)

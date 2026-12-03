@@ -5,8 +5,6 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.os.Bundle
 import android.util.SizeF
-import android.util.TypedValue
-import android.widget.RemoteViews
 
 /** Adaptive clock with separate time and calendar actions. */
 class ClockWidgetProvider : AppWidgetProvider() {
@@ -55,16 +53,14 @@ class ClockWidgetProvider : AppWidgetProvider() {
         val fallback = SizeF(140f, 100f)
         val variants = AdaptiveWidgetViews.sizes(options, fallback).size
         val views = AdaptiveWidgetViews.build(options, fallback) { size ->
-            val metrics = WidgetSizing.clock(size.width, size.height, context.resources.configuration.fontScale)
-            RemoteViews(context.packageName, if (metrics.tall) R.layout.widget_clock_tall else R.layout.widget_clock).apply {
+            val face = ClassicWidgetViews.face(size)
+            val metrics = WidgetSizing.clock(face.width, face.height, context.resources.configuration.fontScale)
+            ClassicWidgetViews.clock(context, face, metrics).apply {
                 if (metrics.tall) {
-                    setTextViewTextSize(R.id.clock_hour, TypedValue.COMPLEX_UNIT_SP, metrics.timeSp)
-                    setTextViewTextSize(R.id.clock_minute, TypedValue.COMPLEX_UNIT_SP, metrics.timeSp)
                     val openClock = WidgetActionActivity.pending(context, id, WidgetActionActivity.CLOCK)
                     setOnClickPendingIntent(R.id.clock_hour, openClock)
                     setOnClickPendingIntent(R.id.clock_minute, openClock)
                 } else {
-                    setTextViewTextSize(R.id.clock_time, TypedValue.COMPLEX_UNIT_SP, metrics.timeSp)
                     setOnClickPendingIntent(R.id.clock_time, WidgetActionActivity.pending(context, id, WidgetActionActivity.CLOCK))
                 }
                 // TextClock formats names using the launcher locale. For a language without
@@ -74,9 +70,8 @@ class ClockWidgetProvider : AppWidgetProvider() {
                     setCharSequence(R.id.clock_date, "setFormat12Hour", "MM/dd")
                     setCharSequence(R.id.clock_date, "setFormat24Hour", "MM/dd")
                 }
-                setTextViewTextSize(R.id.clock_date, TypedValue.COMPLEX_UNIT_SP, metrics.dateSp)
                 setOnClickPendingIntent(R.id.clock_date, WidgetActionActivity.pending(context, id, WidgetActionActivity.CALENDAR))
-            }.let { WidgetTypography.apply(context, it, (size.width - 20f).coerceAtLeast(24f),
+            }.let { WidgetTypography.apply(context, it, (face.width - 20f).coerceAtLeast(24f),
                 variants = variants, imageCount = 3) }
         }
         manager.updateAppWidget(id, views)
