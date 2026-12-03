@@ -50,7 +50,7 @@ internal object WidgetRenderer {
             if (instrument == null) continue
             val key = source.quoteKey(instrument)
             val ids = rateSlotIds(slot)
-            views.setTextViewText(ids.label, if (source == FiatSource.MOEX && instrument in setOf(RateInstrument.USD, RateInstrument.EUR)) instrument.pair + " F" else instrument.pair)
+            views.setTextViewText(ids.label, instrument.pair)
             views.setContentDescription(slot.chartId, context.getString(R.string.rates_chart_description, instrument.pair, context.getString(period.label)))
             val raw = prefs.getString(key, null)
             val updated = prefs.getLong(RatesStore.QUOTE_TIME_PREFIX + key, 0)

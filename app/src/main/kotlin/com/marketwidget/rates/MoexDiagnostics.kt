@@ -36,13 +36,4 @@ internal object MoexDiagnostics {
         if (error != null) android.util.Log.w("GWidgets-MOEX", "${instrument.name} ${period?.name ?: "QUOTE"}: $value")
     }
 
-    fun text(context: Context): String {
-        val prefs = RatesStore.prefs(context)
-        val period = RatesPreferences.period(context)
-        return RateInstrument.entries.filter { it.cbrId != null }.joinToString("\n") { instrument ->
-            val quote = prefs.getString(key(instrument, null), "—")
-            val chart = prefs.getString(key(instrument, period), "—")
-            "${instrument.name}: ${context.getString(R.string.rates_diag_quote)} $quote · ${context.getString(R.string.rates_diag_chart)} $chart"
-        }
-    }
 }

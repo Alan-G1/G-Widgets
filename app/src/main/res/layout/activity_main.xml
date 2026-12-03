@@ -75,11 +75,6 @@
         <TextView android:id="@+id/rates_source_hint" android:fontFamily="@font/google_sans"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="8dp" android:textColor="@color/widget_text_secondary" android:textSize="12sp" />
-        <TextView android:id="@+id/rates_moex_diagnostics" android:fontFamily="@font/google_sans"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:padding="12dp" android:visibility="gone"
-            android:background="@drawable/bg_instrument_card" android:textIsSelectable="true"
-            android:textSize="12sp" android:textColor="@color/widget_text_secondary" />
         <TextView android:fontFamily="@font/google_sans"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="8dp" android:text="@string/rates_refresh_interval"

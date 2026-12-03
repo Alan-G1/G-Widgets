@@ -26,7 +26,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/widget_name"
                 android:textColor="@android:color/transparent"
-                android:textSize="13sp"
+                android:textSize="14sp"
                 android:letterSpacing="0" />
                 <ImageView android:id="@+id/header_title_ink" android:layout_width="match_parent" android:layout_height="match_parent"
                     android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_header_title"
@@ -39,8 +39,8 @@
                 android:layout_height="wrap_content"
                 android:text="@string/rates_sources_preview"
                 android:textColor="@color/widget_text_secondary"
-                android:textSize="9sp"
-                android:letterSpacing="0.035" />
+                android:textSize="10sp"
+                android:letterSpacing="0" />
                 <ImageView android:id="@+id/header_sources_ink" android:layout_width="match_parent" android:layout_height="match_parent"
                     android:tag="w400" android:importantForAccessibility="no" android:visibility="gone"
                     android:tint="@color/widget_text_secondary" android:scaleType="fitStart" />
