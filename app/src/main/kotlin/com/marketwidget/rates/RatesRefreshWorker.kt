@@ -31,7 +31,7 @@ class RatesRefreshWorker(context: Context, params: WorkerParameters) : Worker(co
             if (isStopped) return Result.failure()
             try {
                 val value = if (instrument.cbrId != null && source == FiatSource.MOEX) {
-                    MoexRates.price(instrument)
+                    MoexRates.price(instrument).also { MoexDiagnostics.record(context, instrument, null) }
                 } else if (instrument.cbrId != null) {
                     val rate = daily.rate(instrument.name)
                     cbrDate = rate.date
@@ -43,7 +43,9 @@ class RatesRefreshWorker(context: Context, params: WorkerParameters) : Worker(co
                 RatesStore.recordQuote(editor, instrument, value, source)
             } catch (e: Exception) {
                 editor.putBoolean(RatesStore.QUOTE_FAILED_PREFIX + source.quoteKey(instrument), true)
-                failures += "${instrument.name} ${shortError(e)}"
+                val moex = instrument.cbrId != null && source == FiatSource.MOEX
+                if (moex) MoexDiagnostics.record(context, instrument, null, e)
+                failures += "${instrument.name} ${if (moex) MoexDiagnostics.errorCode(e) else shortError(e)}"
             }
         }
 
@@ -85,7 +87,9 @@ class RatesRefreshWorker(context: Context, params: WorkerParameters) : Worker(co
                 else -> CbrRates.history(date, id, period)
             }
             RatesHistory.replaceValues(context, key, points)
+            if (id != null && source == FiatSource.MOEX) MoexDiagnostics.record(context, instrument, period)
         } catch (e: Exception) {
+            if (id != null && source == FiatSource.MOEX) MoexDiagnostics.record(context, instrument, period, e)
             RatesHistory.markFailure(context, key, shortError(e))
         }
     }
