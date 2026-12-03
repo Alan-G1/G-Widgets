@@ -94,7 +94,9 @@ class PulseWidgetTest {
                 assertEquals(twelve, clock.format12Hour.toString())
                 assertEquals(full, clock.format24Hour.toString())
             }
-            assertNotNull(root.findViewById<TextClock>(R.id.pulse_second).background)
+            val bg = root.findViewById<TextClock>(R.id.pulse_second).background as android.graphics.drawable.GradientDrawable
+            assertEquals(context.resources.getDimension(android.R.dimen.system_app_widget_inner_radius),
+                bg.cornerRadius, .01f)
         }
         assertEquals(700, PulseViews.WEIGHT)
     }
