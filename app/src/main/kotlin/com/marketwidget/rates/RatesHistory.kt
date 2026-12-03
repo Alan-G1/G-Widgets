@@ -10,7 +10,8 @@ internal object RatesHistory {
     private const val SUCCESS = "weekly_source_charts_success_"
     private const val STATUS = "weekly_source_charts_status_"
     private const val FAILED_RETRY_MS = 15 * 60_000L
-    private const val MAX_POINTS = 200
+    private const val MAX_POINTS = 1000
+    private const val REFERENCE = "chart_reference_"
 
     fun shouldRefresh(context: Context, key: String, interval: Long): Boolean {
         val prefs = RatesStore.prefs(context)
@@ -34,16 +35,25 @@ internal object RatesHistory {
         RatesStore.prefs(context).edit().putString(STATUS + key, "!$detail").apply()
     }
 
-    fun replaceValues(context: Context, key: String, values: List<Double>) {
+    fun replaceValues(context: Context, key: String, series: RateSeries) {
         val samples = JSONArray()
-        values.take(MAX_POINTS).filter { it.isFinite() && it > 0 }.forEach {
+        series.values.takeLast(MAX_POINTS).filter { it.isFinite() && it > 0 }.forEach {
             samples.put(JSONObject().put("v", it))
         }
         require(samples.length() > 0) { "Historical source returned no valid prices" }
-        RatesStore.prefs(context).edit()
-            .putString(HISTORY + key, samples.toString())
+        val editor = RatesStore.prefs(context).edit()
+        val reference = series.reference?.takeIf { it.isFinite() && it > 0 }
+        if (reference == null) editor.remove(REFERENCE + key) else editor.putString(REFERENCE + key, reference.toString())
+        editor.putString(HISTORY + key, samples.toString())
             .putLong(SUCCESS + key, System.currentTimeMillis())
             .putString(STATUS + key, samples.length().toString()).apply()
+    }
+
+    fun reference(context: Context, key: String, maxAgeMs: Long): Double? {
+        val prefs = RatesStore.prefs(context)
+        val stamp = prefs.getLong(SUCCESS + key, 0)
+        if (stamp == 0L || System.currentTimeMillis() - stamp !in 0..maxAgeMs) return null
+        return prefs.getString(REFERENCE + key, null)?.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 }
     }
 
     fun getValues(context: Context, key: String): List<Double> {

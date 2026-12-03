@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_content_language">ru</string>
-    <string name="rates_settings_eyebrow">G•RATES — НАСТРОЙКИ</string>
+    <string name="rates_settings_eyebrow">G•RATES · CLASSIC</string>
     <string name="rates_settings_title">Выбери, что важно именно тебе</string>
     <string name="rates_selection_count">%1$d из %2$d выбрано</string>
     <string name="rates_instruments">ИНСТРУМЕНТЫ</string>
@@ -68,4 +68,17 @@
     <string name="rates_chart_sol">Динамика SOL / USDT</string>
     <string name="preview_value_bnb">650,00</string>
     <string name="preview_value_sol">145,00</string>
+    <string name="rates_period_day">24ч</string>
+    <string name="rates_period_week">7д</string>
+    <string name="rates_period_month">30д</string>
+    <string name="rates_period_quarter">90д</string>
+    <string name="rates_period_year">1г</string>
+    <string name="rates_period_title">Период графиков и изменения</string>
+    <string name="rates_period_hint">Курсы ЦБ РФ — официальные дневные. За 24 часа изменение считается к предыдущему официальному курсу.</string>
+    <string name="rates_reorder_hint">Удерживайте и перетаскивайте значок сортировки. Нажмите на него для выбора позиции.</string>
+    <string name="rates_reorder_item">Переместить %1$s</string>
+    <string name="rates_reorder_title">Переместить на позицию</string>
+    <string name="rates_chart_description">График %1$s · %2$s</string>
+    <string name="rates_change_description">Изменение за %1$s: %2$s</string>
+    <string name="rates_sources_preview">ЦБ РФ • Bybit Spot · 7д</string>
 </resources>

@@ -20,6 +20,7 @@ internal enum class RateInstrument(
     BNB("bnb_usdt", R.id.show_bnb, R.id.row_bnb, R.id.bnb_value, R.id.bnb_chart, R.id.divider_8),
     SOL("sol_usdt", R.id.show_sol, R.id.row_sol, R.id.sol_value, R.id.sol_chart);
 
+    val pair get() = name + if (cbrId != null) " / RUB" else " / USDT"
     val showKey = "show_" + quoteKey.substringBefore('_')
     val defaultVisible get() = this != BNB && this != SOL
     val spotSymbol get() = name + "USDT"

@@ -30,29 +30,42 @@ internal object WidgetRenderer {
         }
     }
 
-    private fun build(context: Context, sizes: List<SizeF>): RemoteViews {
+    internal fun build(context: Context, sizes: List<SizeF>): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_rates)
         val prefs = RatesStore.prefs(context)
-        val visible = RateInstrument.entries.filter { prefs.getBoolean(it.showKey, it.defaultVisible) }.toSet()
+        val ordered = RatesPreferences.visible(context)
+        val visible = RateInstrument.entries.take(ordered.size).toSet()
         val lastVisible = visible.lastOrNull()
+        val period = RatesPreferences.period(context)
+        views.setTextViewText(R.id.header_sources, context.getString(R.string.rates_sources) + " · " + context.getString(period.label))
         val now = System.currentTimeMillis()
-        for (instrument in RateInstrument.entries) {
-            val key = instrument.quoteKey
-            val show = instrument in visible
-            views.setViewVisibility(instrument.rowId, if (show) View.VISIBLE else View.GONE)
-            instrument.dividerId?.let {
-                views.setViewVisibility(it, if (show && instrument != lastVisible) View.VISIBLE else View.GONE)
+        for ((index, slot) in RateInstrument.entries.withIndex()) {
+            val instrument = ordered.getOrNull(index)
+            val show = instrument != null
+            views.setViewVisibility(slot.rowId, if (show) View.VISIBLE else View.GONE)
+            slot.dividerId?.let {
+                views.setViewVisibility(it, if (show && slot != lastVisible) View.VISIBLE else View.GONE)
             }
+            if (instrument == null) continue
+            val key = instrument.quoteKey
+            val ids = rateSlotIds(slot)
+            views.setTextViewText(ids.label, instrument.pair)
+            views.setContentDescription(slot.chartId, context.getString(R.string.rates_chart_description, instrument.pair, context.getString(period.label)))
             val raw = prefs.getString(key, null)
             val updated = prefs.getLong(RatesStore.QUOTE_TIME_PREFIX + key, 0)
             val stale = raw != null && (prefs.getBoolean(RatesStore.QUOTE_FAILED_PREFIX + key, false)
                 || updated == 0L || now - updated !in 0..45 * 60_000L)
             val value = format(raw, instrument.precision, if (instrument.cbrId != null) " ₽" else "")
-            views.setTextViewText(instrument.valueId, if (stale) "$value *" else value)
-            views.setContentDescription(instrument.valueId, if (stale) context.getString(R.string.widget_stale_reading, value) else value)
-            if (show) {
-                views.setImageViewBitmap(instrument.chartId, sparkline(context, RatesHistory.getValues(context, key)))
-            }
+            views.setTextViewText(slot.valueId, if (stale) "$value *" else value)
+            views.setContentDescription(slot.valueId, if (stale) context.getString(R.string.widget_stale_reading, value) else value)
+            val historyKey = period.cacheKey(instrument)
+            val maxAge = if (instrument.cbrId != null) 12 * 60 * 60_000L else 2 * 60 * 60_000L
+            val reference = RatesHistory.reference(context, historyKey, maxAge)
+            val percent = if (stale) null else RateBadge.change(raw?.toDoubleOrNull(), reference)
+            val badge = RateBadge.render(context, percent)
+            views.setImageViewBitmap(ids.badge, badge.bitmap)
+            views.setContentDescription(ids.badge, context.getString(R.string.rates_change_description, context.getString(period.label), badge.text))
+            views.setImageViewBitmap(slot.chartId, sparkline(context, RatesHistory.getValues(context, historyKey)))
         }
         views.setTextViewText(R.id.widget_status, RatesStore.statusText(context))
         val intent = Intent(context, RatesWidgetProvider::class.java).setAction(RatesWidgetProvider.ACTION_REFRESH)
@@ -60,9 +73,45 @@ internal object WidgetRenderer {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         views.setOnClickPendingIntent(R.id.refresh_button, action)
         compactIfNeeded(context, views, visible, sizes)
-        WidgetTypography.apply(context, views, imageCount = maxOf(20, visible.size * 3 + 3))
+        WidgetTypography.apply(context, views, imageCount = maxOf(20, visible.size * 4 + 3))
         fitCharts(context, views, visible, sizes)
+        fitBadges(context, views, visible, sizes)
         return views
+    }
+
+    private data class SlotIds(val label: Int, val badge: Int, val valueBox: Int)
+    private fun rateSlotIds(slot: RateInstrument): SlotIds = when (slot) {
+        RateInstrument.USD -> SlotIds(R.id.usd_label, R.id.usd_badge, R.id.usd_value_box)
+        RateInstrument.EUR -> SlotIds(R.id.eur_label, R.id.eur_badge, R.id.eur_value_box)
+        RateInstrument.CNY -> SlotIds(R.id.cny_label, R.id.cny_badge, R.id.cny_value_box)
+        RateInstrument.GRAM -> SlotIds(R.id.gram_label, R.id.gram_badge, R.id.gram_value_box)
+        RateInstrument.MNT -> SlotIds(R.id.mnt_label, R.id.mnt_badge, R.id.mnt_value_box)
+        RateInstrument.BTC -> SlotIds(R.id.btc_label, R.id.btc_badge, R.id.btc_value_box)
+        RateInstrument.ETH -> SlotIds(R.id.eth_label, R.id.eth_badge, R.id.eth_value_box)
+        RateInstrument.BNB -> SlotIds(R.id.bnb_label, R.id.bnb_badge, R.id.bnb_value_box)
+        RateInstrument.SOL -> SlotIds(R.id.sol_label, R.id.sol_badge, R.id.sol_value_box)
+    }
+
+    // At very small row heights preserve legible prices and charts instead of
+    // shrinking text or allowing the percentage pill to collide with dividers.
+    private fun fitBadges(context: Context, views: RemoteViews, visible: Set<RateInstrument>, sizes: List<SizeF>) {
+        val density = context.resources.displayMetrics.density
+        val root = views.apply(context, FrameLayout(context))
+        val hide = mutableSetOf<RateInstrument>()
+        for (size in sizes) {
+            root.measure(
+                View.MeasureSpec.makeMeasureSpec((size.width * density).roundToInt().coerceAtLeast(1), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec((size.height * density).roundToInt().coerceAtLeast(1), View.MeasureSpec.EXACTLY)
+            )
+            root.layout(0, 0, root.measuredWidth, root.measuredHeight)
+            for (slot in visible) {
+                val row = root.findViewById<View>(slot.rowId)
+                val value = root.findViewById<View>(rateSlotIds(slot).valueBox)
+                val badge = root.findViewById<View>(rateSlotIds(slot).badge)
+                if (row.height < value.measuredHeight + badge.measuredHeight + (2 * density).roundToInt()) hide += slot
+            }
+        }
+        for (slot in visible) views.setViewVisibility(rateSlotIds(slot).badge, if (slot in hide) View.GONE else View.VISIBLE)
     }
 
     // Preserve the usual layout for existing selections. With eight or nine

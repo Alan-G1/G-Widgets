@@ -21,6 +21,45 @@ class RatesMigrationTest {
         assertEquals(9, RateInstrument.entries.map { it.chartId }.distinct().size)
     }
 
+    @Test fun orderMigrationKeepsUnknownAndDuplicateKeysSafe() {
+        val result = RatesPreferences.decodeOrder("eth_usdt,usd_rub,eth_usdt,unknown")
+        assertEquals(listOf(RateInstrument.ETH, RateInstrument.USD), result.take(2))
+        assertEquals(RateInstrument.entries.toSet(), result.toSet())
+        assertEquals(9, result.size)
+    }
+
+    @Test fun periodsFitWithinBybitLimitAndCachesAreSeparate() {
+        for (period in RatePeriod.entries) assertTrue(period.durationMs / period.candleMs + 3 <= 1000)
+        assertEquals(5, RatePeriod.entries.map { it.cacheKey(RateInstrument.ETH) }.distinct().size)
+        assertEquals(365L, RatePeriod.YEAR.days)
+    }
+
+    @Test fun changeUsesValidReferenceOnly() {
+        assertEquals(10.0, RateBadge.change(110.0, 100.0)!!, 0.00001)
+        assertEquals(-10.0, RateBadge.change(90.0, 100.0)!!, 0.00001)
+        assertNull(RateBadge.change(90.0, null))
+        assertNull(RateBadge.change(90.0, 0.0))
+        assertNull(RateBadge.change(Double.NaN, 1.0))
+    }
+
+    @Test fun bybitReferenceIsLastClosedCandleBeforeCutoff() {
+        val json = """{"retCode":0,"result":{"list":[
+            ["80","","","","100"], ["90","","","","110"], ["100","","","","120"], ["110","","","","130"]
+        ]}}"""
+        val series = BybitRates.parseSeries(json, "ETHUSDT", 105, 115, 10)
+        assertEquals(110.0, series.reference!!, 0.0)
+        assertEquals(listOf(110.0, 120.0, 130.0), series.values)
+        assertNull(BybitRates.parseSeries(json, "ETHUSDT", 75, 115, 10).reference)
+    }
+
+    @Test fun cbrReferenceUsesMostRecentOfficialRateBeforeCutoff() {
+        val friday = java.time.LocalDate.of(2026, 11, 27)
+        val monday = friday.plusDays(3)
+        val result = CbrRates.series(mapOf(friday to 80.0, monday to 82.0), monday.minusDays(1), monday)
+        assertEquals(80.0, result.reference!!, 0.0)
+        assertEquals(listOf(80.0, 82.0), result.values)
+    }
+
     private fun currency(code: String, value: String, nominal: Int = 1) =
         "<Valute><CharCode>$code</CharCode><Value>$value</Value><Nominal>$nominal</Nominal></Valute>"
 

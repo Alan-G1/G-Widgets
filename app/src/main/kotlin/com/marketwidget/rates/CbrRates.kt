@@ -92,15 +92,25 @@ internal object CbrRates {
         error("$code valid rate not found in XML response")
     }
 
-    fun history(latestDate: String, currencyId: String): List<Double> {
+    fun history(latestDate: String, currencyId: String, period: RatePeriod): RateSeries {
         val end = try { LocalDate.parse(latestDate, sourceDate) }
             catch (_: java.time.format.DateTimeParseException) { LocalDate.now(moscow) }
         fun encoded(date: LocalDate) = URLEncoder.encode(date.format(requestDate), "UTF-8")
-        val url = "$HISTORY?date_req1=${encoded(end.minusDays(29))}&date_req2=${encoded(end)}&VAL_NM_RQ=$currencyId"
-        return parseHistory(RatesHttp.get(url, 6000, 8000))
+        val cutoff = end.minusDays(period.days)
+        val url = "$HISTORY?date_req1=${encoded(cutoff.minusDays(14))}&date_req2=${encoded(end)}&VAL_NM_RQ=$currencyId"
+        return series(parseDatedHistory(RatesHttp.get(url, 6000, 8000)), cutoff, end)
     }
 
-    internal fun parseHistory(xml: String): List<Double> {
+    internal fun parseHistory(xml: String): List<Double> = parseDatedHistory(xml).values.toList()
+
+    internal fun series(points: Map<LocalDate, Double>, cutoff: LocalDate, end: LocalDate): RateSeries {
+        val ordered = points.toSortedMap()
+        val reference = ordered.entries.lastOrNull { !it.key.isAfter(cutoff) }?.value
+        val values = listOfNotNull(reference) + ordered.filterKeys { it.isAfter(cutoff) && !it.isAfter(end) }.values
+        return RateSeries(values, reference)
+    }
+
+    private fun parseDatedHistory(xml: String): Map<LocalDate, Double> {
         val reader = parser(xml)
         val values = sortedMapOf<LocalDate, Double>()
         while (reader.eventType != XmlPullParser.END_DOCUMENT) {
@@ -122,6 +132,6 @@ internal object CbrRates {
             reader.next()
         }
         check(values.isNotEmpty()) { "No records in CBR dynamic XML" }
-        return values.values.toList()
+        return values
     }
 }

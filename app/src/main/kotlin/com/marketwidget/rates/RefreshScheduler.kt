@@ -24,13 +24,13 @@ internal object RefreshScheduler {
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.KEEP, request)
     }
 
-    fun refreshNow(context: Context) {
+    fun refreshNow(context: Context, replace: Boolean = false) {
         val request = OneTimeWorkRequestBuilder<RatesRefreshWorker>()
             .setInputData(Data.Builder().putBoolean(RatesRefreshWorker.INPUT_FORCE_CHARTS, true).build())
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS).build()
         val manager = WorkManager.getInstance(context)
         manager.cancelUniqueWork(LEGACY_MANUAL)
-        manager.enqueueUniqueWork(MANUAL, ExistingWorkPolicy.KEEP, request)
+        manager.enqueueUniqueWork(MANUAL, if (replace) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP, request)
     }
 
     fun manualRefresh(context: Context) {

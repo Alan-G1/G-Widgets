@@ -21,6 +21,7 @@ class RatesRefreshWorker(context: Context, params: WorkerParameters) : Worker(co
             return Result.retry()
         }
 
+        val period = RatesPreferences.period(context)
         val editor = RatesStore.prefs(context).edit()
         val failures = mutableListOf<String>()
         var cbrDate = ""
@@ -30,8 +31,8 @@ class RatesRefreshWorker(context: Context, params: WorkerParameters) : Worker(co
             try {
                 val value = if (instrument.cbrId != null) {
                     val rate = daily.rate(instrument.name)
+                    cbrDate = rate.date
                     if (instrument == RateInstrument.USD) {
-                        cbrDate = rate.date
                         editor.putString(RatesStore.USD_DATE, rate.date)
                     }
                     rate.value.toPlainString()
@@ -57,22 +58,22 @@ class RatesRefreshWorker(context: Context, params: WorkerParameters) : Worker(co
         WidgetRenderer.updateAll(context)
 
         val forceHistory = inputData.getBoolean(INPUT_FORCE_CHARTS, false)
-        for (instrument in RateInstrument.entries) {
-            if (isStopped) return Result.failure()
-            refreshHistory(context, instrument, cbrDate, forceHistory)
+        for (instrument in RatesPreferences.visible(context)) {
+            if (isStopped || RatesPreferences.period(context) != period) break
+            refreshHistory(context, instrument, cbrDate, forceHistory, period)
         }
         WidgetRenderer.updateAll(context)
         return if (updated == 0) Result.retry() else Result.success()
     }
 
-    private fun refreshHistory(context: Context, instrument: RateInstrument, date: String, force: Boolean) {
-        val key = instrument.quoteKey
+    private fun refreshHistory(context: Context, instrument: RateInstrument, date: String, force: Boolean, period: RatePeriod) {
+        val key = period.cacheKey(instrument)
         val id = instrument.cbrId
-        val interval = if (id == null) 60 * 60_000L else 6 * 60 * 60_000L
+        val interval = if (id == null) minOf(period.candleMs, 60 * 60_000L) else 6 * 60 * 60_000L
         if (!force && !RatesHistory.shouldRefresh(context, key, interval)) return
         RatesHistory.markAttempt(context, key)
         try {
-            val points = if (id == null) BybitRates.history(instrument.spotSymbol) else CbrRates.history(date, id)
+            val points = if (id == null) BybitRates.history(instrument.spotSymbol, period) else CbrRates.history(date, id, period)
             RatesHistory.replaceValues(context, key, points)
         } catch (e: Exception) {
             RatesHistory.markFailure(context, key, shortError(e))
