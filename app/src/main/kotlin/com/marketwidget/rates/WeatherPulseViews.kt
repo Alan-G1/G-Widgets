@@ -49,39 +49,39 @@ internal object WeatherPulseViews {
         val pad = 4f / density
         val p = paint(context, 100f)
         val samples = unit.layoutSamples
-        // Determine the widest advance and outline once at a reference size.
-        // Include actual glyphs, rather than estimating from character counts.
-        val widest = samples.maxByOrNull {
-            maxOf(p.measureText(it), ink(p, it).width().toFloat())
-        }!!
-        val tallest = samples.maxByOrNull { ink(p, it).height() }!!
-        val refWidth = maxOf(ink(p, widest).width().toFloat(), p.measureText(widest), 1f)
-        val refHeight = ink(p, tallest).height().coerceAtLeast(1).toFloat()
-        val preferred = unit.format("-16", null)
-        // The approved -16° appearance is an upper bound, not an instruction
-        // to enlarge short values. Reserve enough space for every valid value.
-        val preferredWidth = maxOf(ink(p, preferred).width().toFloat(), p.measureText(preferred), 1f)
-        val preferredHeight = ink(p, preferred).height().coerceAtLeast(1).toFloat()
+        // Only actual cropped ink occupies the temperature box. Measure
+        // every supported value at each candidate size, independent of the
+        // current reading. Retain the approved 10% outer inset and 5.5% gap.
+        fun envelope(): Pair<Float, Float> {
+            var widthPx = 0
+            var heightPx = 0
+            for (value in samples) {
+                val bounds = ink(p, value)
+                widthPx = maxOf(widthPx, bounds.width())
+                heightPx = maxOf(heightPx, bounds.height())
+            }
+            return widthPx / density to heightPx / density
+        }
+        val (refW, refH) = envelope()
+        val preferred = ink(p, "-16°")
+        val preferredWidth = preferred.width().coerceAtLeast(1) / density
+        val preferredHeight = preferred.height().coerceAtLeast(1) / density
         var low = 0f
-        var high = min(min((usable - pad).coerceAtLeast(1f) * 100f / refWidth,
-            (readingHeight - pad).coerceAtLeast(1f) * 100f / refHeight),
-            usable * 100f / (preferredWidth + preferredHeight)) * density
+        var high = min(min((usable - pad).coerceAtLeast(1f) * 100f / refW.coerceAtLeast(1f),
+            (readingHeight - pad).coerceAtLeast(1f) * 100f / refH.coerceAtLeast(1f)),
+            (usable - pad).coerceAtLeast(1f) * 100f / (preferredWidth + preferredHeight))
         fun fits(px: Float): Boolean {
             p.textSize = px
-            // Extra physical pixel room covers hinting and bitmap rounding.
-            val inkHeight = maxOf(ink(p, tallest).height().toFloat(), refHeight * px / 100f) / density
-            val pill = min(maxPill, inkHeight).coerceAtLeast(1f)
-            val needed = maxOf(ink(p, widest).width().toFloat(), p.measureText(widest),
-                refWidth * px / 100f) / density + pad
-            return inkHeight + pad <= readingHeight && needed + pill <= usable
+            val (maxWidth, maxHeight) = envelope()
+            val pill = min(maxPill, maxHeight).coerceAtLeast(1f)
+            return maxHeight + pad <= readingHeight && maxWidth + pad + pill <= usable
         }
-        repeat(24) {
+        repeat(18) {
             val mid = (low + high) / 2f
             if (fits(mid)) low = mid else high = mid
         }
         p.textSize = low.coerceAtLeast(1f)
-        val pillHeight = (maxOf(ink(p, tallest).height().toFloat(),
-            refHeight * p.textSize / 100f) / density).coerceIn(1f, readingHeight)
+        val pillHeight = envelope().second.coerceIn(1f, readingHeight)
         val pill = min(maxPill, pillHeight).coerceAtLeast(1f)
         val reading = usable - pill
         return Geometry(inset, gap, pill, pillHeight, reading, min(pill, pillHeight) * .80f,
@@ -119,8 +119,8 @@ internal object WeatherPulseViews {
         val p = paint(context, g.textDp * density)
         // Center the entire visible row for short readings without changing
         // the font, pill, icon or inter-element gap. Keep both outer insets.
-        val readingWidth = ((maxOf(ink(p, temperature).width().toFloat(),
-            p.measureText(temperature)) + 4f) / density).coerceIn(1f, g.temperatureWidth)
+        val readingWidth = ((ink(p, temperature).width() + 4f) / density)
+            .coerceIn(1f, g.temperatureWidth)
         val rowLeft = ((face.width - g.pillWidth - g.gap - readingWidth) / 2f)
             .coerceAtLeast(g.inset)
         views.setViewLayoutWidth(android.R.id.background, face.width, dp)

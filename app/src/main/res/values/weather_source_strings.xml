@@ -17,9 +17,6 @@
     <string name="weather_update_interval">Open-Meteo updates approximately every 30 minutes, subject to Android scheduling.</string>
     <string name="weather_data_license">Weather data license · CC BY 4.0</string>
     <string name="weather_provider_title">Weather source</string>
-    <string name="weather_temperature_title">Temperature</string>
-    <string name="weather_celsius">Celsius (°C)</string>
-    <string name="weather_fahrenheit">Fahrenheit (°F)</string>
     <string name="weather_update_title">Weather updates</string>
     <string name="weather_update_summary">Approximately every 30 minutes · Tap to refresh</string>
     <string name="weather_data_source_title">Weather data</string>

@@ -35,7 +35,7 @@ internal object WidgetSizing {
         val availableH = (h - 12f).coerceAtLeast(28f)
         val cityDp = classic.dateSp * scale
         val target = classic.timeSp * scale
-        // Reserve the widest possible integer reading for this unit once.
+        // Reserve the widest valid two-digit Celsius reading once.
         // Both the icon and the natural text size remain fixed when values change.
         val textFactor = unit.layoutSamples.maxOf { value ->
             value.sumOf { c ->

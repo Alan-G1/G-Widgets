@@ -57,8 +57,7 @@ class WeatherPulseTest {
                 val ink = Rect()
                 for (value in unit.layoutSamples) {
                     paint.getTextBounds(value, 0, value.length, ink)
-                    assertTrue("$value fits ${w}x$h", maxOf(paint.measureText(value),
-                        ink.width().toFloat()) + 2 <= g.temperatureWidth)
+                    assertTrue("$value fits ${w}x$h", ink.width() + 2 <= g.temperatureWidth)
                     assertTrue("$value height", ink.height() + 2 <= g.readingHeight)
                 }
                 for (value in listOf(unit.format("-16", null), unit.format("9", null),
@@ -74,7 +73,7 @@ class WeatherPulseTest {
             for (unit in WeatherTemperature.entries) {
                 var reference: List<Float>? = null
                 for (value in listOf(unit.format("-16", null), unit.format("9", null),
-                    unit.format("0", null), unit.format("-150", null), unit.format("100", null),
+                    unit.format("0", null), unit.format("-99", null), unit.format("99", null),
                     unit.format(null, null))) {
                     val root = WeatherPulseViews.views(context, w.toFloat(), h.toFloat(), value,
                         R.drawable.weather_sun, unit = unit).apply(context, FrameLayout(context))
@@ -125,5 +124,17 @@ class WeatherPulseTest {
         assertEquals(1f, reading.textScaleX, .001f)
         assertEquals(View.VISIBLE, ink.visibility)
         assertNotNull(ink.drawable)
+    }
+    @Test fun normalCelsiusUsesLargeNaturalInkAtCompactSize() {
+        val geometry = WeatherPulseViews.geometry(context, 140f, 96f, WeatherTemperature.CELSIUS)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = Typeface.create(context.resources.getFont(R.font.google_sans), 700, false)
+            textSize = geometry.textDp
+        }
+        val bounds = Rect()
+        p.getTextBounds("-16°", 0, 4, bounds)
+        // The rejected alpha24 had about 25% of the face height in ink.
+        // At this reference size the fixed two-digit design must exceed it.
+        assertTrue("Temperature too small: ${bounds.height()}", bounds.height() >= 96f * .29f)
     }
 }
