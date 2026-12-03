@@ -1,7 +1,6 @@
 package com.marketwidget.rates
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
@@ -25,8 +24,7 @@ class MainActivity : Activity() {
         })
         categories.addView(SettingsUi.category(this, R.string.home_clocks, R.string.home_clocks_hint,
             R.drawable.ic_category_clock, R.color.widget_icon_mnt) {
-            AlertDialog.Builder(this).setTitle(R.string.home_clocks)
-                .setMessage(R.string.home_clocks_info).setPositiveButton(android.R.string.ok, null).show()
+            WeatherChoiceDialog.showInfo(this, R.string.home_clocks, R.string.home_clocks_info)
         })
         root.addView(SettingsUi.label(this, getString(R.string.widget_collection_hint), 14f))
 

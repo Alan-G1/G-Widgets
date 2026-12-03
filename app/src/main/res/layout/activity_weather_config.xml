@@ -25,9 +25,9 @@
         <LinearLayout android:id="@+id/weather_source_picker"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" android:layout_marginTop="16dp" />
-        <Button android:id="@+id/weather_save_source" android:fontFamily="@font/google_sans"
+        <Button android:id="@+id/weather_save_source" style="@style/ExpressiveFilledButton"
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:minHeight="48dp" android:text="@string/weather_save" android:textAllCaps="false"
+            android:layout_marginTop="8dp" android:text="@string/weather_save"
             android:visibility="gone" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="26dp" android:orientation="vertical" android:background="@drawable/bg_settings_hero"
@@ -48,11 +48,9 @@
                     android:textColor="@color/widget_text_primary" android:textColorHint="@color/widget_text_secondary"
                     android:textSize="16sp" />
             </LinearLayout>
-            <Button android:fontFamily="@font/google_sans" android:id="@+id/weather_search" android:layout_width="match_parent" android:layout_height="58dp"
-                android:layout_marginTop="12dp" android:background="@drawable/bg_refresh_button"
-                android:backgroundTint="@null" android:elevation="0dp" android:stateListAnimator="@null"
-                android:text="@string/weather_search_button" android:textAllCaps="false"
-                android:textColor="@color/widget_button_text" android:textSize="15sp" android:textStyle="bold" />
+            <Button android:id="@+id/weather_search" style="@style/ExpressiveFilledButton"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:text="@string/weather_search_button" />
         </LinearLayout>
         <TextView android:fontFamily="@font/google_sans" android:id="@+id/weather_search_status" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="18dp" android:text="@string/weather_search_initial"

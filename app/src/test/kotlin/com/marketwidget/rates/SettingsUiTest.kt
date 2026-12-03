@@ -72,4 +72,25 @@ class SettingsUiTest {
             assertEquals(WeatherSource.DWD_ICON, picker.selected())
         }
     }
+    @Test fun appButtonsShareRoundedDynamicFilledStyle() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val themed = android.view.ContextThemeWrapper(activity, R.style.AppTheme)
+        val inflater = android.view.LayoutInflater.from(themed)
+        val weather = inflater.inflate(R.layout.activity_weather_config, null)
+        val rates = inflater.inflate(R.layout.activity_main, null)
+        val buttons = listOf(
+            weather.findViewById<android.widget.Button>(R.id.weather_save_source),
+            weather.findViewById<android.widget.Button>(R.id.weather_search),
+            rates.findViewById<android.widget.Button>(R.id.refresh_now),
+            SettingsUi.button(activity, android.R.string.ok) {}
+        )
+        for (button in buttons) {
+            assertTrue(button.background is android.graphics.drawable.RippleDrawable)
+            assertFalse(button.isAllCaps)
+            assertTrue(button.minimumHeight >= SettingsUi.dp(activity, 56))
+            assertEquals(activity.getColor(R.color.widget_button_text), button.currentTextColor)
+            button.isEnabled = false
+            assertNotEquals(activity.getColor(R.color.widget_button_text), button.currentTextColor)
+        }
+    }
 }

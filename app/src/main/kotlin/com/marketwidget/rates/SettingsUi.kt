@@ -51,12 +51,8 @@ internal object SettingsUi {
         }
 
     fun button(activity: Activity, title: Int, action: () -> Unit): Button =
-        Button(activity).apply {
+        Button(activity, null, 0, R.style.ExpressiveFilledButton).apply {
             setText(title)
-            isAllCaps = false
-            typeface = activity.resources.getFont(R.font.google_sans)
-            textSize = 16f
-            minHeight = dp(activity, 52)
             setOnClickListener { action() }
         }
 
@@ -67,7 +63,9 @@ internal object SettingsUi {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(activity, 68)
-            setPaddingRelative(0, dp(activity, 8), 0, dp(activity, 8))
+            setPaddingRelative(dp(activity, 16), dp(activity, 10), dp(activity, 16), dp(activity, 10))
+            background = activity.getDrawable(R.drawable.bg_instrument_card)
+            clipToOutline = true
         }
         val labels = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
         labels.addView(label(activity, activity.getString(title), 17f, true).apply {
@@ -90,7 +88,9 @@ internal object SettingsUi {
             row.isFocusable = true
             row.setOnClickListener { action() }
         }
-        root.addView(row, LinearLayout.LayoutParams(-1, -2))
+        root.addView(row, LinearLayout.LayoutParams(-1, -2).apply {
+            bottomMargin = dp(activity, 4)
+        })
         return summary
     }
 
@@ -140,6 +140,7 @@ internal object SettingsUi {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             background = activity.getDrawable(R.drawable.bg_instrument_card)
+            clipToOutline = true
             val pad = dp(activity, 12)
             setPaddingRelative(pad, dp(activity, 10), pad, dp(activity, 10))
             minimumHeight = dp(activity, 76)
