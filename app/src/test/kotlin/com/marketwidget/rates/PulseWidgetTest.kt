@@ -119,7 +119,7 @@ class PulseWidgetTest {
         for ((w, h) in listOf(120 to 80, 140 to 96, 172 to 115, 232 to 160, 100 to 48, 120 to 172)) {
             val face = PulseViews.face(w.toFloat(), h.toFloat())
             val before = PulseViews.alpha19Geometry(context, face, font)
-            val after = PulseViews.geometry(context, face, font)
+            val after = PulseViews.alpha02Geometry(context, face, font)
             val factor = after.fields.getValue(PulseViews.Part.HOUR).sizePx /
                 before.fields.getValue(PulseViews.Part.HOUR).sizePx
             assertTrue(factor >= 1f && factor <= PulseViews.CONTENT_GROWTH + .001f)
@@ -136,6 +136,38 @@ class PulseWidgetTest {
             assertEquals(w, after.width)
             assertEquals(h, after.height)
             assertTrue(after.inkTop >= 0 && after.inkBottom <= h)
+        }
+    }
+
+    @Test fun wideFacesReduceNaturalTypeTogetherAndKeepCompactGeometry() {
+        val font = Typeface.create(context.resources.getFont(R.font.google_sans), 700, false)
+        val compact = PulseViews.Face(145f, 100f)
+        assertEquals(PulseViews.alpha02Geometry(context, compact, font),
+            PulseViews.geometry(context, compact, font))
+        assertEquals(1f, PulseViews.wideScale(PulseViews.Face(150f, 100f)), .001f)
+        assertEquals(.925f, PulseViews.wideScale(PulseViews.Face(185f, 100f)), .001f)
+        assertEquals(.85f, PulseViews.wideScale(PulseViews.Face(224f, 100f)), .001f)
+        for ((w,h) in listOf(185 to 100, 224 to 100, 300 to 100)) {
+            val face = PulseViews.Face(w.toFloat(), h.toFloat())
+            val before = PulseViews.alpha02Geometry(context, face, font)
+            val after = PulseViews.geometry(context, face, font)
+            val factor = PulseViews.wideScale(face)
+            assertEquals(before.width, after.width)
+            assertEquals(before.height, after.height)
+            assertTrue(after.inkBottom - after.inkTop < before.inkBottom - before.inkTop)
+            assertTrue(abs(after.inkTop - (h - after.inkBottom)) <= 1)
+            assertEquals(after.inkBottom, after.fields.getValue(PulseViews.Part.SECOND).let { it.y + it.height })
+            for (part in PulseViews.Part.entries) {
+                val field = after.fields.getValue(part)
+                assertEquals(before.fields.getValue(part).sizePx * factor, field.sizePx, .01f)
+                assertTrue(field.x >= 0 && field.x + field.width <= w)
+            }
+            val live = inflate(PulseViews.live(context, w.toFloat(), h.toFloat()), w, h)
+            checkRectangle(live, w, h)
+            natural(live)
+            val preview = inflate(PulseViews.preview(context, w.toFloat(), h.toFloat()), w, h)
+            checkRectangle(preview, w, h)
+            natural(preview)
         }
     }
 

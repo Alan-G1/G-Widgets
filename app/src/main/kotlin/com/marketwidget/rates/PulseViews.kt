@@ -77,7 +77,51 @@ internal object PulseViews {
      * derive both column widths from the natural advances of the widest pairs. */
     const val CONTENT_GROWTH = 1.45f
 
+    /** Keep compact faces exactly as before. Extra width gradually reduces
+     * the previous growth, reaching a 15% reduction at a 2.2:1 aspect ratio. */
+    internal fun wideScale(face: Face): Float {
+        val progress = ((face.width / face.height - 1.5f) / .7f).coerceIn(0f, 1f)
+        return 1f - .15f * progress
+    }
+
     internal fun geometry(context: Context, face: Face, font: Typeface): Geometry {
+        val previous = alpha02Geometry(context, face, font)
+        val factor = wideScale(face)
+        if (factor >= 1f) return previous
+        val hour = previous.fields.getValue(Part.HOUR)
+        val minute = previous.fields.getValue(Part.MINUTE)
+        val second = previous.fields.getValue(Part.SECOND)
+        val w = previous.width
+        val h = previous.height
+        val hourSize = hour.sizePx * factor
+        val minuteSize = minute.sizePx * factor
+        val secondSize = second.sizePx * factor
+        val hourPaint = paint(font, hourSize)
+        val hourInk = digitEnvelope(hourPaint, Part.HOUR).height()
+        val minuteInk = digitEnvelope(paint(font, minuteSize), Part.MINUTE).height()
+        val secondPaint = paint(font, secondSize)
+        val hourW = ceil(hour.width * factor).toInt().coerceAtLeast(1)
+        val rightW = ceil(maxOf(minute.width, second.width) * factor).toInt().coerceAtLeast(1)
+        val gapX = ((minute.x - hour.x - hour.width) * factor).roundToInt().coerceAtLeast(1)
+        val totalW = hourW + gapX + rightW
+        val minPillH = ceil(secondPaint.descent() - secondPaint.ascent()).toInt() + 1
+        val gapY = minOf(((second.y - previous.minuteBottom) * factor).roundToInt().coerceAtLeast(1),
+            hourInk - minuteInk - minPillH)
+        // Retain the old fitting geometry for degenerate, sub-cell host sizes.
+        if (gapY < 1 || totalW > w || hourInk > h) return previous
+        val pillH = hourInk - minuteInk - gapY
+        val leftBearing = leftInkInset(hourPaint, Part.HOUR, hourW)
+        val x = ((w - totalW - leftBearing) / 2f).roundToInt().coerceIn(0, w - totalW)
+        val top = (h - hourInk) / 2
+        val minuteBottom = top + minuteInk
+        val rightX = x + hourW + gapX
+        return Geometry(w, h, top, top + hourInk, minuteBottom, mapOf(
+            Part.HOUR to Field(x, 0, hourW, maxOf(h, ceil(hour.height * factor).toInt()), hourSize),
+            Part.MINUTE to Field(rightX, 0, rightW, maxOf(h, ceil(minute.height * factor).toInt()), minuteSize),
+            Part.SECOND to Field(rightX, minuteBottom + gapY, rightW, pillH, secondSize)))
+    }
+
+    internal fun alpha02Geometry(context: Context, face: Face, font: Typeface): Geometry {
         val old = alpha19Geometry(context, face, font)
         val hour = old.fields.getValue(Part.HOUR)
         val minute = old.fields.getValue(Part.MINUTE)
