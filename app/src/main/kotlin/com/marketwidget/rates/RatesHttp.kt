@@ -5,14 +5,16 @@ import java.net.URL
 import java.nio.charset.Charset
 
 internal object RatesHttp {
-    fun get(address: String, connectTimeoutMs: Int = 10_000, readTimeoutMs: Int = 12_000): String {
+    fun get(address: String, connectTimeoutMs: Int = 10_000, readTimeoutMs: Int = 12_000,
+            accept: String = "application/json, application/xml, text/xml, */*",
+            userAgent: String = "ALAN-G-RATES/1.1 Android"): String {
         val connection = URL(address).openConnection() as HttpURLConnection
         try {
             connection.connectTimeout = connectTimeoutMs
             connection.readTimeout = readTimeoutMs
             connection.useCaches = false
-            connection.setRequestProperty("Accept", "application/json, application/xml, text/xml, */*")
-            connection.setRequestProperty("User-Agent", "ALAN-G-RATES/1.1 Android")
+            connection.setRequestProperty("Accept", accept)
+            connection.setRequestProperty("User-Agent", userAgent)
             val status = connection.responseCode
             check(status in 200..299) { "HTTP $status" }
             val charset = if (connection.contentType.orEmpty().contains("windows-1251", ignoreCase = true)) {

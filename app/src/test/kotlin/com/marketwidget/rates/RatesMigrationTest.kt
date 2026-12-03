@@ -92,6 +92,27 @@ class RatesMigrationTest {
         assertEquals(listOf(82.0, 83.0), result.values)
     }
 
+    @Test fun moexUsesFullBrowserVerifiedEndpoints() {
+        assertEquals("https://iss.moex.com/iss/engines/futures/markets/forts/boards/RFUD/securities/USDRUBF.json?iss.meta=off",
+            MoexRates.quoteUrl(RateInstrument.USD))
+        assertEquals("https://iss.moex.com/iss/engines/currency/markets/selt/boards/CETS/securities/CNYRUB_TOM.json?iss.meta=off",
+            MoexRates.quoteUrl(RateInstrument.CNY))
+        val json = """{"securities":{"columns":["SECID","PREVSETTLEPRICE"],"data":[["EURRUBF",90.57]]},
+            "marketdata":{"columns":["SECID","BOARDID","BID","OFFER","SPREAD","OPEN","HIGH","LOW","LAST","QUANTITY","LASTCHANGE"],
+            "data":[["EURRUBF","RFUD",89.84,89.86,0.02,90.15,90.48,89.72,89.84,47,-0.03]]}}"""
+        assertEquals("89.84", MoexRates.parsePrice(json, "EURRUBF"))
+        val yuan = """{"marketdata":{"columns":["HIGH","LOW","OPEN","LAST","SECID"],"data":[[12.462,12.3865,12.4355,12.4115,"CNYRUB_TOM"]]}}"""
+        assertEquals("12.4115", MoexRates.parsePrice(yuan, "CNYRUB_TOM"))
+    }
+
+    @Test fun moexDiagnosticsIdentifyNetworkAndDataErrors() {
+        assertEquals("DNS", MoexDiagnostics.errorCode(java.net.UnknownHostException()))
+        assertEquals("TIMEOUT", MoexDiagnostics.errorCode(java.net.SocketTimeoutException()))
+        assertEquals("TLS", MoexDiagnostics.errorCode(javax.net.ssl.SSLException("handshake")))
+        assertEquals("HTTP 403", MoexDiagnostics.errorCode(IllegalStateException("HTTP 403")))
+        assertEquals("NO_LAST", MoexDiagnostics.errorCode(IllegalStateException("No MOEX last trade for USDRUBF")))
+    }
+
     private fun currency(code: String, value: String, nominal: Int = 1) =
         "<Valute><CharCode>$code</CharCode><Value>$value</Value><Nominal>$nominal</Nominal></Valute>"
 

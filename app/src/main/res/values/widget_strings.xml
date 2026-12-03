@@ -88,4 +88,7 @@
     <string name="rates_sources_moex">MOEX • Bybit Spot</string>
     <string name="rates_source_moex_hint">USD and EUR: perpetual futures (F). CNY: spot. MOEX data delayed by 15 minutes; market gaps are normal.</string>
     <string name="rates_refresh_interval">Automatic refresh: every 20 minutes (subject to Android scheduling).</string>
+    <string name="rates_diag_title">MOEX diagnostics</string>
+    <string name="rates_diag_quote">Quote</string>
+    <string name="rates_diag_chart">Chart</string>
 </resources>

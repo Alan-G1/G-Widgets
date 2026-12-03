@@ -1,7 +1,6 @@
 package com.marketwidget.rates
 
 import org.json.JSONObject
-import org.json.JSONArray
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -30,10 +29,12 @@ internal object MoexRates {
         RatePeriod.QUARTER, RatePeriod.YEAR -> 24
     }
 
-    fun price(instrument: RateInstrument): String {
-        val url = endpoint(instrument) + ".json?iss.meta=off&iss.only=marketdata&marketdata.columns=SECID,LAST"
-        return parsePrice(RatesHttp.get(url, 6000, 8000), ticker(instrument))
-    }
+    internal fun quoteUrl(instrument: RateInstrument) = endpoint(instrument) + ".json?iss.meta=off"
+
+    private fun get(url: String): String = RatesHttp.get(url, 10_000, 15_000,
+        accept = "application/json, text/plain, */*", userAgent = "G-Widgets/2.3 Android")
+
+    fun price(instrument: RateInstrument): String = parsePrice(get(quoteUrl(instrument)), ticker(instrument))
 
     internal fun parsePrice(json: String, ticker: String): String {
         val table = JSONObject(json).getJSONObject("marketdata")
@@ -42,7 +43,7 @@ internal object MoexRates {
         val rows = table.getJSONArray("data")
         for (i in 0 until rows.length()) {
             val row = rows.optJSONArray(i) ?: continue
-            if (row.optString(id) != ticker) continue
+            if (!row.optString(id).equals(ticker, ignoreCase = true)) continue
             val price = row.optString(last).toBigDecimalOrNull()
             if (price != null && price.signum() > 0) return price.stripTrailingZeros().toPlainString()
         }
@@ -89,13 +90,12 @@ internal object MoexRates {
         val cutoff = end.minusDays(period.days)
         // Include prior trading sessions for a baseline on weekends and holidays.
         // For an intraday graph the extra 14 days can require multiple ISS pages.
-        val from = cutoff.toLocalDate().minusDays(14)
-        val url = endpoint(instrument) + "/candles.json?iss.meta=off&iss.only=candles&candles.columns=begin,end,close" +
-            "&from=$from&till=${end.toLocalDate()}&interval=${interval(period)}"
+        val from = cutoff.toLocalDate().minusDays(if (period == RatePeriod.DAY) 7 else 14)
+        val url = endpoint(instrument) + "/candles.json?from=$from&till=${end.toLocalDate()}&interval=${interval(period)}&iss.meta=off"
         val candles = mutableListOf<Candle>()
         var offset = 0
         repeat(30) {
-            val (count, page) = parsePage(RatesHttp.get("$url&start=$offset", 6000, 8000))
+            val (count, page) = parsePage(get(if (offset == 0) url else "$url&start=$offset"))
             if (count == 0) {
                 val result = series(candles, cutoff, end)
                 check(result.values.isNotEmpty()) { "No MOEX candles" }
