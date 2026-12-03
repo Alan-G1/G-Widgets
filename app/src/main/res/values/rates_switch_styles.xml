@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Local Material theme: the activity and other screens keep their existing theme. -->
+    <style name="Theme.GWidgets.RatesSwitch" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/widget_button_bg</item>
+        <item name="colorOnPrimary">@color/widget_button_icon</item>
+        <item name="colorOnPrimaryContainer">@color/widget_button_bg</item>
+        <item name="colorSurfaceContainerHighest">@color/rates_switch_off_track</item>
+        <item name="colorOutline">@color/rates_switch_outline</item>
+    </style>
+    <style name="Widget.GWidgets.RatesSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="android:minHeight">48dp</item>
+        <item name="thumbTint">@color/expressive_switch_thumb</item>
+        <item name="trackTint">@color/expressive_switch_track</item>
+        <item name="trackDecorationTint">@color/rates_switch_outline_tint</item>
+        <item name="thumbIcon">@drawable/rates_switch_state_icon</item>
+        <item name="thumbIconTint">@color/rates_switch_icon_tint</item>
+        <item name="thumbIconSize">16dp</item>
+    </style>
+</resources>
