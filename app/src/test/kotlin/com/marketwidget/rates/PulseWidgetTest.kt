@@ -84,6 +84,41 @@ class PulseWidgetTest {
         }
     }
 
+    @Test fun proportionalFiguresMakeElevenNarrowerWithoutChangingFontSizeOrSlots() {
+        val font = Typeface.create(context.resources.getFont(R.font.google_sans), 700, false)
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = font
+            fontFeatureSettings = "pnum"
+            textSize = 100f
+        }
+        assertTrue("Google Sans 11 must use less width than 88",
+            paint.measureText("11") < paint.measureText("88"))
+        for ((w,h) in listOf(140 to 96, 140 to 140, 224 to 100)) {
+            val face = PulseViews.face(w.toFloat(), h.toFloat())
+            val before = PulseViews.geometry(context, face, font)
+            for (views in listOf(PulseViews.live(context, w.toFloat(), h.toFloat()),
+                PulseViews.preview(context, w.toFloat(), h.toFloat()))) {
+                val root = inflate(views, w, h)
+                checkRectangle(root, w, h)
+                natural(root)
+                for (part in PulseViews.Part.entries) {
+                    val label = root.findViewById<TextView>(part.id)
+                    assertEquals("pnum", label.fontFeatureSettings)
+                    val width = label.width
+                    val textSize = label.textSize
+                    for (value in 0..part.limit) {
+                        val pair = value.toString().padStart(2, '0')
+                        assertTrue("$pair in ${part.name} at ${w}x$h",
+                            label.paint.measureText(pair) <= width)
+                        assertEquals(textSize, label.textSize, .001f)
+                        assertEquals(width, label.width)
+                    }
+                }
+            }
+            assertEquals(before, PulseViews.geometry(context, face, font))
+        }
+    }
+
     @Test fun liveClocksKeepLeadingZerosAndLauncherSeconds() {
         for (layout in listOf(R.layout.widget_pulse, R.layout.widget_pulse_bundled)) {
             val root = inflate(RemoteViews(context.packageName, layout), 120, 66)
