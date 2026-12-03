@@ -71,13 +71,15 @@ class PulseWidgetTest {
             assertEquals(bottom, second.bottom.toFloat(), 1.5f)
             assertTrue(edge(minute, PulseViews.Part.MINUTE, false) < second.top)
             assertTrue(abs(top - (face.height - bottom)) <= 2f)
-            assertTrue(hour.right < minute.left)
+            val column = root.findViewById<View>(R.id.pulse_right_column)
+            assertTrue(hour.right < column.left)
             assertTrue(hour.textSize > minute.textSize && minute.textSize > second.textSize)
             for (part in PulseViews.Part.entries) {
                 val clock = root.findViewById<TextClock>(part.id)
                 for (value in 0..part.limit) {
                     val pair = value.toString().padStart(2, '0')
-                    assertTrue("$pair in ${part.name} at ${w}x$h", clock.paint.measureText(pair) <= clock.width)
+                    val maxWidth = PulseViews.geometry(context, face, hour.typeface).fields.getValue(part).width
+                    assertTrue("$pair in ${part.name} at ${w}x$h", clock.paint.measureText(pair) <= maxWidth)
                 }
                 assertTrue("${part.name} line fits", clock.paint.descent() - clock.paint.ascent() <= clock.height)
             }
@@ -98,8 +100,8 @@ class PulseWidgetTest {
             val approved = PulseViews.alpha09Geometry(context, face, font)
             val actual = PulseViews.geometry(context, face, font)
             for (part in PulseViews.Part.entries)
-                assertEquals("$part must retain alpha09 size at ${w}x$h",
-                    approved.fields.getValue(part).sizePx, actual.fields.getValue(part).sizePx, .01f)
+                assertTrue("$part must retain at least 85% of alpha09 at ${w}x$h",
+                    actual.fields.getValue(part).sizePx >= approved.fields.getValue(part).sizePx * .85f)
             for (views in listOf(PulseViews.live(context, w.toFloat(), h.toFloat()),
                 PulseViews.preview(context, w.toFloat(), h.toFloat()))) {
                 val root = inflate(views, w, h)
@@ -112,13 +114,55 @@ class PulseWidgetTest {
                     val textSize = label.textSize
                     for (value in 0..part.limit) {
                         val pair = value.toString().padStart(2, '0')
+                        val maxWidth = PulseViews.geometry(context, face,
+                            root.findViewById<TextView>(R.id.pulse_hour).typeface).fields.getValue(part).width
                         assertTrue("$pair in ${part.name} at ${w}x$h",
-                            label.paint.measureText(pair) <= width)
+                            label.paint.measureText(pair) <= maxWidth)
                         assertEquals(textSize, label.textSize, .001f)
                         assertEquals(width, label.width)
                     }
                 }
             }
+        }
+    }
+
+    @Test fun hourWrapsAndWholeRowKeepsInsetsForEveryHourAndWideMinute() {
+        for ((w,h) in listOf(100 to 48, 120 to 80, 140 to 96, 140 to 140, 120 to 172, 224 to 100)) {
+            val root = inflate(PulseViews.live(context, w.toFloat(), h.toFloat()), w, h)
+            val face = root.findViewById<View>(android.R.id.background)
+            val row = root.findViewById<View>(R.id.pulse_content)
+            val column = root.findViewById<View>(R.id.pulse_right_column)
+            val hour = root.findViewById<TextClock>(R.id.pulse_hour)
+            val minute = root.findViewById<TextClock>(R.id.pulse_minute)
+            val second = root.findViewById<TextClock>(R.id.pulse_second)
+            val inset = PulseViews.horizontalInset(face.width, face.height)
+            val gap = PulseViews.columnGap(face.width, face.height)
+            val size = hour.textSize
+            minute.text = "58"
+            second.text = "59"
+            val widths = mutableMapOf<String, Int>()
+            for (n in 0..23) {
+                val pair = n.toString().padStart(2, '0')
+                hour.text = pair
+                root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+                root.layout(0, 0, w, h)
+                widths[pair] = hour.width
+                assertTrue("$pair left inset at ${w}x$h", row.left >= inset - 1)
+                assertTrue("$pair right inset at ${w}x$h", face.width - row.right >= inset - 1)
+                assertTrue(abs(row.left - (face.width - row.right)) <= 1)
+                assertEquals(gap, column.left - hour.right)
+                assertEquals(column.width, minute.width)
+                assertEquals(column.width, second.width)
+                assertEquals(size, hour.textSize, .001f)
+                assertTrue(hour.paint.measureText(pair) <= hour.width + 1f)
+                val ink = Rect()
+                hour.paint.getTextBounds(pair, 0, pair.length, ink)
+                val actualGap = column.left - (hour.left +
+                    (hour.width - hour.paint.measureText(pair)) / 2f + ink.right)
+                assertTrue("Visible gap $actualGap for $pair", actualGap in 0f..(gap + size * .20f + 2))
+            }
+            assertTrue("11 must take less space than 20", widths.getValue("11") < widths.getValue("20"))
         }
     }
 
@@ -183,8 +227,8 @@ class PulseWidgetTest {
         val compactReference = PulseViews.alpha09Geometry(context, compact, font)
         val compactActual = PulseViews.geometry(context, compact, font)
         for (part in PulseViews.Part.entries)
-            assertEquals(compactReference.fields.getValue(part).sizePx,
-                compactActual.fields.getValue(part).sizePx, .01f)
+            assertTrue(compactActual.fields.getValue(part).sizePx >=
+                compactReference.fields.getValue(part).sizePx * .85f)
         assertEquals(1f, PulseViews.wideScale(PulseViews.Face(150f, 100f)), .001f)
         assertEquals(.925f, PulseViews.wideScale(PulseViews.Face(185f, 100f)), .001f)
         assertEquals(.85f, PulseViews.wideScale(PulseViews.Face(224f, 100f)), .001f)
@@ -200,7 +244,8 @@ class PulseWidgetTest {
             assertEquals(after.inkBottom, after.fields.getValue(PulseViews.Part.SECOND).let { it.y + it.height })
             for (part in PulseViews.Part.entries) {
                 val field = after.fields.getValue(part)
-                assertEquals(before.fields.getValue(part).sizePx * factor, field.sizePx, .01f)
+                assertTrue(field.sizePx <= before.fields.getValue(part).sizePx * factor + .01f)
+                assertTrue(field.sizePx >= before.fields.getValue(part).sizePx * factor * .85f)
                 assertTrue(field.x >= 0 && field.x + field.width <= w)
             }
             val live = inflate(PulseViews.live(context, w.toFloat(), h.toFloat()), w, h)

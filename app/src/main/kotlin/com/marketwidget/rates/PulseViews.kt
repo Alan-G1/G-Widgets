@@ -102,9 +102,17 @@ internal object PulseViews {
         return 1f - .15f * progress
     }
 
-    /** Retain the approved font sizes, even though proportional figures have
-     * different horizontal advances. Check actual ink and widths separately,
-     * and spend spare column/outer space before considering a smaller size. */
+    /** Keep a hard inset even for the widest possible hour/minute pair.
+     * Fields describe maximum widths for fitting; live hour width wraps its
+     * actual text and the centered native row follows it automatically. */
+    internal fun horizontalInset(width: Int, height: Int): Int =
+        (minOf(width, height) * .065f).roundToInt().coerceAtLeast(2)
+
+    internal fun columnGap(width: Int, height: Int): Int =
+        (minOf(width, height) * .035f).roundToInt().coerceAtLeast(2)
+
+    /** Start at approved alpha09 font sizes; reduce uniformly only when
+     * the largest proportional pairs cannot fit with protected insets. */
     internal fun geometry(context: Context, face: Face, font: Typeface): Geometry {
         val approved = alpha09Geometry(context, face, font)
         val families = listOf(font, bold(context.resources.getFont(R.font.google_sans)),
@@ -112,10 +120,12 @@ internal object PulseViews {
         val oldHour = approved.fields.getValue(Part.HOUR)
         val oldMinute = approved.fields.getValue(Part.MINUTE)
         val oldSecond = approved.fields.getValue(Part.SECOND)
-        val originalGapX = (oldMinute.x - oldHour.x - oldHour.width).coerceAtLeast(1)
         val originalGapY = (oldSecond.y - approved.minuteBottom).coerceAtLeast(1)
         val w = approved.width
         val h = approved.height
+        val inset = horizontalInset(w, h)
+        val gapX = columnGap(w, h)
+        val pillPadding = (minOf(w, h) * .018f).roundToInt().coerceAtLeast(1)
 
         for (percent in 100 downTo 1) {
             val scale = percent / 100f
@@ -127,14 +137,14 @@ internal object PulseViews {
                     for (n in 0..part.limit)
                         widest = maxOf(widest, p.measureText(n.toString().padStart(2, '0')))
                 }
-                return ceil(widest).toInt().coerceAtLeast(1)
+                return ceil(widest).toInt().coerceAtLeast(1) + 2
             }
-            val hourW = maxOf(ceil(oldHour.width * scale).toInt(), advance(Part.HOUR))
-            val rightW = maxOf(ceil(maxOf(oldMinute.width, oldSecond.width) * scale).toInt(),
-                advance(Part.MINUTE), advance(Part.SECOND))
-            val gapX = minOf((originalGapX * scale).roundToInt().coerceAtLeast(1), w - hourW - rightW)
-            if (gapX < 1) continue
+            // Do not preserve redundant width from the tabular reference.
+            // Reserve enough for any hour, but let the live TextClock wrap.
+            val hourW = advance(Part.HOUR)
+            val rightW = maxOf(advance(Part.MINUTE), advance(Part.SECOND) + 2 * pillPadding)
             val totalW = hourW + gapX + rightW
+            if (totalW + 2 * inset > w) continue
             val hourInk = digitEnvelope(paint(font, sizes.getValue(Part.HOUR)), Part.HOUR).height()
             val minuteInk = digitEnvelope(paint(font, sizes.getValue(Part.MINUTE)), Part.MINUTE).height()
             val secondPaint = paint(font, sizes.getValue(Part.SECOND))
@@ -144,11 +154,8 @@ internal object PulseViews {
                 hourInk - minuteInk - minPillH)
             if (gapY < 1) continue
             val pillH = hourInk - minuteInk - gapY
-            // Keep the approved horizontal position when the existing fields fit.
-            val x = if (scale == 1f && hourW == oldHour.width &&
-                rightW == oldMinute.width && gapX == originalGapX) oldHour.x
-                else ((w - totalW) / 2).coerceAtLeast(0)
-            if (x + totalW > w) continue
+            val x = (w - totalW) / 2
+            if (x < inset || w - x - totalW < inset) continue
             val rightX = x + hourW + gapX
             val top = (h - hourInk) / 2
             val minuteBottom = top + minuteInk
@@ -161,8 +168,15 @@ internal object PulseViews {
                 Part.MINUTE to Field(rightX, oldMinute.y, rightW, labelHeight(Part.MINUTE, oldMinute), sizes.getValue(Part.MINUTE)),
                 Part.SECOND to Field(rightX, minuteBottom + gapY, rightW, pillH, sizes.getValue(Part.SECOND))))
         }
-        // Only a degenerate sub-cell size can exhaust the fitting search.
-        return approved
+        // Only degenerate sub-cell allocations can exhaust the search.
+        // Retain a protected horizontal inset even there.
+        val inner = (w - inset * 2 - gapX).coerceAtLeast(2)
+        val leftW = (inner * .60f).toInt().coerceAtLeast(1)
+        val rightW = (inner - leftW).coerceAtLeast(1)
+        return approved.copy(fields = approved.fields.mapValues { (part, field) ->
+            if (part == Part.HOUR) field.copy(x = inset, width = leftW, sizePx = 1f)
+            else field.copy(x = inset + leftW + gapX, width = rightW, sizePx = 1f)
+        })
     }
 
     /** The exact font-size selection used by the owner-approved alpha09. */
@@ -367,24 +381,36 @@ internal object PulseViews {
         val px = TypedValue.COMPLEX_UNIT_PX
         setViewLayoutWidth(android.R.id.background, g.width.toFloat(), px)
         setViewLayoutHeight(android.R.id.background, g.height.toFloat(), px)
+        val hour = g.fields.getValue(Part.HOUR)
+        val minute = g.fields.getValue(Part.MINUTE)
+        setViewLayoutWidth(R.id.pulse_right_column, minute.width.toFloat(), px)
+        setViewLayoutMargin(R.id.pulse_right_column, RemoteViews.MARGIN_LEFT,
+            (minute.x - hour.x - hour.width).toFloat(), px)
         for ((part, field) in g.fields) {
-            setViewLayoutWidth(part.id, field.width.toFloat(), px)
+            // Hour is wrap_content in XML, so native TextClock requests layout
+            // when the actual two-digit string changes. Do not set its width.
+            if (part != Part.HOUR) setViewLayoutWidth(part.id, field.width.toFloat(), px)
             setViewLayoutHeight(part.id, field.height.toFloat(), px)
-            setViewLayoutMargin(part.id, RemoteViews.MARGIN_LEFT, field.x.toFloat(), px)
+            setViewLayoutMargin(part.id, RemoteViews.MARGIN_LEFT, 0f, px)
             setViewLayoutMargin(part.id, RemoteViews.MARGIN_TOP, field.y.toFloat(), px)
             setTextViewTextSize(part.id, px, field.sizePx)
         }
     }
 
-    private fun alignInk(context: Context, views: RemoteViews, g: Geometry) {
+    private fun measured(context: Context, views: RemoteViews, g: Geometry): View {
         val root = views.apply(context, FrameLayout(context))
         root.measure(View.MeasureSpec.makeMeasureSpec(g.width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(g.height, View.MeasureSpec.EXACTLY))
         root.layout(0, 0, g.width, g.height)
+        return root
+    }
+
+    private fun alignInk(context: Context, views: RemoteViews, g: Geometry) {
+        val root = measured(context, views, g)
         for (part in listOf(Part.HOUR, Part.MINUTE)) {
             val label = root.findViewById<TextView>(part.id)
             val ink = digitEnvelope(label.paint, part)
-            // Translation changes position only. The glyph proportions remain natural.
+            // The row and right column both start at the face's top.
             views.setFloat(part.id, "setTranslationY",
                 (g.inkTop - label.top - label.baseline - ink.top).toFloat())
         }
@@ -415,6 +441,9 @@ internal object PulseViews {
         val views = applyGeometry(RemoteViews(context.packageName, R.layout.widget_pulse_preview), g)
         val image = Bitmap.createBitmap(g.width, g.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(image)
+        val root = measured(context, views, g)
+        val row = root.findViewById<View>(R.id.pulse_content)
+        val column = root.findViewById<View>(R.id.pulse_right_column)
         for ((part, field) in g.fields) {
             val p = paint(font, field.sizePx).apply {
                 color = context.getColor(if (part == Part.SECOND) R.color.widget_button_text
@@ -426,7 +455,10 @@ internal object PulseViews {
             val baseline = if (part == Part.SECOND)
                 field.y + field.height / 2f - ink.exactCenterY()
             else g.inkTop - ink.top.toFloat()
-            canvas.drawText(part.sample, field.x + field.width / 2f, baseline, p)
+            val label = root.findViewById<TextView>(part.id)
+            val center = row.left + (if (part == Part.HOUR) 0 else column.left) +
+                label.left + label.width / 2f
+            canvas.drawText(part.sample, center, baseline, p)
             views.setTextColor(part.id, Color.TRANSPARENT)
         }
         views.setImageViewBitmap(R.id.pulse_preview_ink, image)
