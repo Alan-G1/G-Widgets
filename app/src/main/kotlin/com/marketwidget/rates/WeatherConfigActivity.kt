@@ -58,7 +58,7 @@ class WeatherConfigActivity : Activity() {
         selectedStyle = if (state?.containsKey("draft_style") == true)
             WeatherStyle.fromKey(state.getString("draft_style")) else WeatherWidgets.style(this, widgetId)
         lateinit var styleSummary: TextView
-        styleSummary = SettingsUi.preference(this, settings, R.string.weather_style_title, selectedStyle.label) {
+        styleSummary = SettingsUi.preference(this, settings, R.string.weather_style_title, getString(selectedStyle.labelId)) {
             val width = (resources.configuration.screenWidthDp - 112).coerceIn(100, 220)
             val height = (width * .65f).toInt()
             val choices = WeatherStyle.entries
@@ -67,10 +67,10 @@ class WeatherConfigActivity : Activity() {
                     WeatherStyle.CLASSIC -> android.widget.RemoteViews(packageName, R.layout.widget_weather_preview)
                     WeatherStyle.PULSE -> WeatherPulseViews.preview(this, width.toFloat(), height.toFloat())
                 }
-                WeatherChoiceDialog.Option(style.label, preview = preview, previewWidth = width, previewHeight = height)
+                WeatherChoiceDialog.Option(getString(style.labelId), preview = preview, previewWidth = width, previewHeight = height)
             }, choices.indexOf(selectedStyle)) { index ->
                 selectedStyle = choices[index]
-                styleSummary.text = selectedStyle.label
+                styleSummary.text = getString(selectedStyle.labelId)
             }
         }
         sourcePicker = WeatherSourcePicker(this, settings, initialModel, true)
