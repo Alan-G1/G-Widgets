@@ -308,7 +308,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:text="Gram · Bybit Spot"
+                    android:text="@string/rates_instrument_gram"
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -362,7 +362,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:text="Mantle · Bybit Spot"
+                    android:text="@string/rates_instrument_mnt"
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -416,7 +416,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:text="Bitcoin · Bybit Spot"
+                    android:text="@string/rates_instrument_btc"
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -470,7 +470,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:text="Ethereum · Bybit Spot"
+                    android:text="@string/rates_instrument_eth"
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -524,7 +524,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:text="BNB · Bybit Spot"
+                    android:text="@string/rates_instrument_bnb"
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -578,7 +578,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:text="Solana · Bybit Spot"
+                    android:text="@string/rates_instrument_sol"
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>

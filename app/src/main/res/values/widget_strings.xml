@@ -5,9 +5,9 @@
     <string name="rates_settings_title">Choose the rates you follow</string>
     <string name="rates_selection_count">%1$d of %2$d selected</string>
     <string name="rates_instruments">INSTRUMENTS</string>
-    <string name="rates_instrument_usd">US dollar · Bank of Russia</string>
-    <string name="rates_instrument_eur">Euro · Bank of Russia</string>
-    <string name="rates_instrument_cny">Chinese yuan · Bank of Russia</string>
+    <string name="rates_instrument_usd">US dollar</string>
+    <string name="rates_instrument_eur">Euro</string>
+    <string name="rates_instrument_cny">Chinese yuan</string>
     <string name="rates_refresh">Refresh prices</string>
     <string name="rates_autosave">Settings are saved automatically</string>
     <string name="rates_sources">Bank of Russia • Bybit Spot</string>
@@ -88,4 +88,10 @@
     <string name="rates_sources_moex">MOEX • Bybit Spot</string>
     <string name="rates_source_moex_hint">USD and EUR: perpetual futures. CNY: spot. MOEX data delayed by 15 minutes; market gaps are normal.</string>
     <string name="rates_refresh_interval">Automatic refresh: every 20 minutes (subject to Android scheduling).</string>
+    <string name="rates_instrument_gram">Gram</string>
+    <string name="rates_instrument_mnt">Mantle</string>
+    <string name="rates_instrument_btc">Bitcoin</string>
+    <string name="rates_instrument_eth">Ethereum</string>
+    <string name="rates_instrument_bnb">BNB</string>
+    <string name="rates_instrument_sol">Solana</string>
 </resources>
