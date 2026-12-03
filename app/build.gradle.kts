@@ -23,8 +23,8 @@ android {
         applicationId = "com.marketwidget.rates"
         minSdk = 31
         targetSdk = 35
-        versionCode = 76
-        versionName = "2.3.0-alpha22"
+        versionCode = 77
+        versionName = "2.3.0-alpha23"
     }
 
     signingConfigs {
@@ -63,6 +63,7 @@ android {
 
 dependencies {
     implementation("androidx.work:work-runtime:2.10.1")
+    implementation("com.google.android.material:material:1.13.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.15.1")
     testImplementation("net.sf.kxml:kxml2:2.3.0")

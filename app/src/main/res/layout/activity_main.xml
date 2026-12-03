@@ -151,14 +151,14 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <Switch android:fontFamily="@font/google_sans"
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:theme="@style/Theme.GWidgets.RatesSwitch"
+                style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_usd"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:contentDescription="@string/rates_show_usd"
-                android:showText="false"
-                android:thumbTint="@color/expressive_switch_thumb"
-                android:trackTint="@color/expressive_switch_track" />
+                android:showText="false" />
         </LinearLayout>
 
         <LinearLayout
@@ -205,14 +205,14 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <Switch android:fontFamily="@font/google_sans"
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:theme="@style/Theme.GWidgets.RatesSwitch"
+                style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_eur"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:contentDescription="@string/rates_show_eur"
-                android:showText="false"
-                android:thumbTint="@color/expressive_switch_thumb"
-                android:trackTint="@color/expressive_switch_track" />
+                android:showText="false" />
         </LinearLayout>
 
         <LinearLayout
@@ -259,14 +259,14 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <Switch android:fontFamily="@font/google_sans"
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:theme="@style/Theme.GWidgets.RatesSwitch"
+                style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_cny"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:contentDescription="@string/rates_show_cny"
-                android:showText="false"
-                android:thumbTint="@color/expressive_switch_thumb"
-                android:trackTint="@color/expressive_switch_track" />
+                android:showText="false" />
         </LinearLayout>
 
         <LinearLayout
@@ -313,14 +313,14 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <Switch android:fontFamily="@font/google_sans"
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:theme="@style/Theme.GWidgets.RatesSwitch"
+                style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_gram"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:contentDescription="@string/rates_show_gram"
-                android:showText="false"
-                android:thumbTint="@color/expressive_switch_thumb"
-                android:trackTint="@color/expressive_switch_track" />
+                android:showText="false" />
         </LinearLayout>
 
         <LinearLayout
@@ -367,14 +367,14 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <Switch android:fontFamily="@font/google_sans"
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:theme="@style/Theme.GWidgets.RatesSwitch"
+                style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_mnt"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:contentDescription="@string/rates_show_mnt"
-                android:showText="false"
-                android:thumbTint="@color/expressive_switch_thumb"
-                android:trackTint="@color/expressive_switch_track" />
+                android:showText="false" />
         </LinearLayout>
 
         <LinearLayout
@@ -421,14 +421,14 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <Switch android:fontFamily="@font/google_sans"
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:theme="@style/Theme.GWidgets.RatesSwitch"
+                style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_btc"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:contentDescription="@string/rates_show_btc"
-                android:showText="false"
-                android:thumbTint="@color/expressive_switch_thumb"
-                android:trackTint="@color/expressive_switch_track" />
+                android:showText="false" />
         </LinearLayout>
 
         <LinearLayout
@@ -475,14 +475,14 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <Switch android:fontFamily="@font/google_sans"
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:theme="@style/Theme.GWidgets.RatesSwitch"
+                style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_eth"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:contentDescription="@string/rates_show_eth"
-                android:showText="false"
-                android:thumbTint="@color/expressive_switch_thumb"
-                android:trackTint="@color/expressive_switch_track" />
+                android:showText="false" />
         </LinearLayout>
 
         <LinearLayout
@@ -529,14 +529,14 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <Switch android:fontFamily="@font/google_sans"
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:theme="@style/Theme.GWidgets.RatesSwitch"
+                style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_bnb"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:contentDescription="@string/rates_show_bnb"
-                android:showText="false"
-                android:thumbTint="@color/expressive_switch_thumb"
-                android:trackTint="@color/expressive_switch_track" />
+                android:showText="false" />
         </LinearLayout>
 
         <LinearLayout
@@ -583,14 +583,14 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <Switch android:fontFamily="@font/google_sans"
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:theme="@style/Theme.GWidgets.RatesSwitch"
+                style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_sol"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:contentDescription="@string/rates_show_sol"
-                android:showText="false"
-                android:thumbTint="@color/expressive_switch_thumb"
-                android:trackTint="@color/expressive_switch_track" />
+                android:showText="false" />
         </LinearLayout>
 
         </LinearLayout>

@@ -57,6 +57,39 @@ class SettingsUiTest {
         assertNotNull(root.getChildAt(1).findViewById<View>(R.id.selection_count))
     }
 
+    @Test fun ratesSwitchesHaveMaterialTrackOutlineAndStateIcons() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        for (night in listOf(android.content.res.Configuration.UI_MODE_NIGHT_NO,
+                android.content.res.Configuration.UI_MODE_NIGHT_YES)) {
+            val configuration = android.content.res.Configuration(activity.resources.configuration)
+            configuration.uiMode = (configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or night
+            val themed = android.view.ContextThemeWrapper(activity.createConfigurationContext(configuration), R.style.AppTheme)
+            val root = android.view.LayoutInflater.from(themed).inflate(R.layout.activity_main, null)
+            for (instrument in RateInstrument.entries) {
+                val control = root.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(instrument.switchId)
+                assertNotNull(control.thumbIconDrawable)
+                assertNotNull(control.trackDecorationDrawable)
+                val on = intArrayOf(android.R.attr.state_enabled, android.R.attr.state_checked)
+                val off = intArrayOf(android.R.attr.state_enabled, -android.R.attr.state_checked)
+                val track = requireNotNull(control.trackTintList)
+                val thumb = requireNotNull(control.thumbTintList)
+                val border = requireNotNull(control.trackDecorationTintList)
+                assertEquals(themed.getColor(R.color.widget_button_bg), track.getColorForState(on, 0))
+                assertEquals(themed.getColor(R.color.widget_button_icon), thumb.getColorForState(on, 0))
+                assertEquals(themed.getColor(R.color.rates_switch_outline), border.getColorForState(off, 0))
+                assertEquals(android.graphics.Color.TRANSPARENT, border.getColorForState(on, 1))
+                assertNotEquals(track.getColorForState(off, 0), border.getColorForState(off, 0))
+                control.isChecked = false
+                assertFalse(control.isChecked)
+                control.performClick()
+                assertTrue(control.isChecked)
+                control.performClick()
+                assertFalse(control.isChecked)
+                assertTrue(control.minimumHeight >= SettingsUi.dp(activity, 48))
+            }
+        }
+    }
+
     @Test fun onlyOpenMeteoIsShownAndModelRemainsSelectable() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         for (allowDefault in listOf(false, true)) {
