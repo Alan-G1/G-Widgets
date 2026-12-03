@@ -62,3 +62,6 @@ Material 3 Expressive is mandatory in AGENTS.md. Existing native Views are style
 
 ## Style name Plus (2.3.0-alpha06)
 Clock and weather share the visible, nontranslatable name Plus in all locales. The existing `pulse` persisted keys, resource identifiers and rendering classes are retained to preserve installed widgets. Historical release notes retain their original terminology. [Android string localization](https://developer.android.com/guide/topics/resources/localization) · [Untranslatable names](https://developer.android.com/studio/write/translations-editor).
+
+## Paired widget sizing (2.3.0-alpha07)
+Clock and Weather providers share dimensions via `paired_widget_dimensions.xml`: default 3×2 cells, fallback 150×100 dp, minimum resize 100×48 dp, horizontal and vertical resizing, no explicit maximum. Existing component IDs, rendering, style preferences and signing remain unchanged. Launcher grid metrics and cached provider metadata determine actual available sizes; installed widgets may need the launcher to reload metadata. [Android flexible widget layouts](https://developer.android.com/develop/ui/views/appwidgets/layouts).
