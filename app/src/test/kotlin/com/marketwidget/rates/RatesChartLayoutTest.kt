@@ -119,6 +119,48 @@ class RatesChartLayoutTest {
         }
     }
 
+    @Test fun metadataHasIdenticalNativePixelHeightAndNoImageScaling() {
+        val prefs = RatesStore.prefs(context)
+        prefs.edit().clear().commit()
+        try {
+            RatesPreferences.saveSource(context, FiatSource.MOEX)
+            RatesPreferences.savePeriod(context, RatePeriod.MONTH)
+            for (instrument in RateInstrument.entries) prefs.edit().putBoolean(instrument.showKey,
+                instrument in setOf(RateInstrument.USD, RateInstrument.EUR, RateInstrument.CNY,
+                    RateInstrument.GRAM, RateInstrument.MNT)).commit()
+            prefs.edit().putLong(RatesStore.UPDATED_AT, System.currentTimeMillis()).commit()
+            RatesStore.setStatus(context, QuoteStatus.UPDATED)
+            for (width in listOf(215, 250)) {
+                val root = WidgetRenderer.build(context, listOf(SizeF(width.toFloat(), 400f)))
+                    .apply(context, FrameLayout(context))
+                root.measure(View.MeasureSpec.makeMeasureSpec(px(width), View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(px(400), View.MeasureSpec.EXACTLY))
+                root.layout(0, 0, root.measuredWidth, root.measuredHeight)
+                val sources = root.findViewById<ImageView>(R.id.header_sources_ink)
+                val status = root.findViewById<ImageView>(R.id.widget_status_ink)
+                val title = root.findViewById<ImageView>(R.id.header_title_ink)
+                for (image in listOf(title, sources, status)) {
+                    val bitmap = (image.drawable as android.graphics.drawable.BitmapDrawable).bitmap
+                    assertEquals("Native width", bitmap.width, image.width)
+                    assertEquals("Native height", bitmap.height, image.height)
+                    assertEquals(android.graphics.Bitmap.DENSITY_NONE, bitmap.density)
+                    val matrix = FloatArray(9)
+                    image.imageMatrix.getValues(matrix)
+                    assertEquals(1f, matrix[android.graphics.Matrix.MSCALE_X], .001f)
+                    assertEquals(1f, matrix[android.graphics.Matrix.MSCALE_Y], .001f)
+                }
+                assertEquals("Sources and footer must have the same rendered height", status.height, sources.height)
+                val header = root.findViewById<View>(R.id.rates_header)
+                val sourceBox = root.findViewById<View>(R.id.header_sources_box)
+                val titleBox = root.findViewById<View>(R.id.header_title_box)
+                assertTrue(titleBox.bottom <= sourceBox.top)
+                assertTrue(sourceBox.bottom <= header.height)
+            }
+        } finally {
+            prefs.edit().clear().commit()
+        }
+    }
+
     @Test fun fourRatesHaveTallerChartsInWidget() {
         val visible = setOf(RateInstrument.USD, RateInstrument.GRAM, RateInstrument.MNT, RateInstrument.BTC)
         verifyLayout(R.layout.widget_rates, visible, 320, true)
