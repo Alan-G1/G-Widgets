@@ -46,9 +46,10 @@ class WeatherPulseTest {
         for ((w,h) in listOf(100 to 48, 140 to 100, 172 to 80, 150 to 200, 320 to 180)) {
             for (value in listOf("-8°", "-25°", "104°F", "-40°F*", "—°F")) {
                 val g = WeatherPulseViews.geometry(context, w.toFloat(), h.toFloat(), value)
-                assertEquals(w.toFloat() - g.inset, g.temperatureStart + g.temperatureWidth, .01f)
-                assertEquals(h.toFloat() - 2*g.inset, g.readingHeight, .01f)
-                assertEquals(h.toFloat(), g.pillTop * 2 + g.height, .01f)
+                val face = PulseViews.face(w.toFloat(), h.toFloat())
+                assertEquals(face.width - g.inset, g.temperatureStart + g.temperatureWidth, .01f)
+                assertEquals(face.height - 2*g.inset, g.readingHeight, .01f)
+                assertEquals(face.height, g.pillTop * 2 + g.height, .01f)
                 assertTrue(g.height <= g.readingHeight)
                 assertTrue(g.pillWidth <= g.height + .01f)
                 assertTrue(g.icon <= g.pillWidth && g.icon <= g.height)

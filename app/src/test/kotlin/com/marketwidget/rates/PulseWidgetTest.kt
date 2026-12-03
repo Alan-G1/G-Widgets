@@ -56,7 +56,7 @@ class PulseWidgetTest {
         for ((w, h) in listOf(100 to 48, 120 to 60, 120 to 80, 120 to 172, 172 to 80, 232 to 333)) {
             val face = PulseViews.face(w.toFloat(), h.toFloat())
             val root = inflate(PulseViews.live(context, w.toFloat(), h.toFloat()), w, h)
-            checkRectangle(root, w, face.height.roundToInt())
+            checkRectangle(root, face.width.roundToInt(), face.height.roundToInt())
             natural(root)
             val hour = root.findViewById<TextClock>(R.id.pulse_hour)
             val minute = root.findViewById<TextClock>(R.id.pulse_minute)
@@ -133,9 +133,9 @@ class PulseWidgetTest {
                 assertEquals(b.sizePx * factor, a.sizePx, .01f)
                 assertTrue(a.x >= 0 && a.x + a.width <= w)
             }
-            assertEquals(w, after.width)
-            assertEquals(h, after.height)
-            assertTrue(after.inkTop >= 0 && after.inkBottom <= h)
+            assertEquals(face.width.roundToInt(), after.width)
+            assertEquals(face.height.roundToInt(), after.height)
+            assertTrue(after.inkTop >= 0 && after.inkBottom <= after.height)
         }
     }
 
@@ -168,6 +168,35 @@ class PulseWidgetTest {
             val preview = inflate(PulseViews.preview(context, w.toFloat(), h.toFloat()), w, h)
             checkRectangle(preview, w, h)
             natural(preview)
+        }
+    }
+
+    @Test fun bothPlusStylesRenderTheSameCenteredSquareInTwoRowHosts() {
+        // Host dimensions are in dp, not launcher cells. Include the
+        // proportions reported by the owner (approximately 250x357 px).
+        for ((w,h) in listOf(120 to 172, 140 to 140, 150 to 200, 156 to 150, 100 to 106)) {
+            val side = minOf(w,h)
+            assertEquals(PulseViews.Face(side.toFloat(), side.toFloat()),
+                PulseViews.face(w.toFloat(), h.toFloat()))
+            val candidates = listOf(
+                PulseViews.live(context, w.toFloat(), h.toFloat()),
+                PulseViews.preview(context, w.toFloat(), h.toFloat()),
+                WeatherPulseViews.views(context, w.toFloat(), h.toFloat(), "-17°", R.drawable.weather_sun),
+                WeatherPulseViews.preview(context, w.toFloat(), h.toFloat()))
+            for (views in candidates) {
+                val root = inflate(views, w, h)
+                checkRectangle(root, side, side)
+                natural(root)
+            }
+        }
+        // Horizontal 2x1 and wider allocations still fill the host.
+        for ((w,h) in listOf(140 to 96, 224 to 100, 100 to 48)) {
+            for (views in listOf(PulseViews.live(context, w.toFloat(), h.toFloat()),
+                WeatherPulseViews.views(context, w.toFloat(), h.toFloat(), "-17°", R.drawable.weather_sun))) {
+                val root = inflate(views, w, h)
+                checkRectangle(root, w, h)
+                natural(root)
+            }
         }
     }
 

@@ -20,8 +20,8 @@ class PairedWidgetSizeTest {
                 while (parser.eventType != XmlPullParser.START_TAG &&
                     parser.eventType != XmlPullParser.END_DOCUMENT) parser.next()
                 assertEquals("appwidget-provider", parser.name)
-                assertEquals(3, parser.getAttributeIntValue(ns, "targetCellWidth", -1))
-                assertEquals(2, parser.getAttributeIntValue(ns, "targetCellHeight", -1))
+                assertEquals(2, parser.getAttributeIntValue(ns, "targetCellWidth", -1))
+                assertEquals(1, parser.getAttributeIntValue(ns, "targetCellHeight", -1))
                 for ((name, resource) in listOf(
                     "minWidth" to R.dimen.paired_widget_default_width,
                     "minHeight" to R.dimen.paired_widget_default_height,
@@ -34,7 +34,7 @@ class PairedWidgetSizeTest {
             } finally { parser.close() }
         }
         assertEquals(72f, res.getDimension(R.dimen.paired_widget_default_width), .01f)
-        assertEquals(72f, res.getDimension(R.dimen.paired_widget_default_height), .01f)
+        assertEquals(48f, res.getDimension(R.dimen.paired_widget_default_height), .01f)
         assertEquals(72f, res.getDimension(R.dimen.paired_widget_min_width), .01f)
         assertEquals(48f, res.getDimension(R.dimen.paired_widget_min_height), .01f)
     }
