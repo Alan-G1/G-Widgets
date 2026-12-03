@@ -40,7 +40,7 @@ internal object WidgetRenderer {
         val source = RatesPreferences.source(context)
         val sourceText = context.getString(source.header) + " · " + context.getString(period.label)
         val statusText = RatesStore.statusText(context)
-        RatesHeaderTypography.apply(context, views, sizes, sourceText, statusText)
+        val headerTextHeight = RatesHeaderTypography.apply(context, views, sizes, sourceText, statusText)
         val now = System.currentTimeMillis()
         for ((index, slot) in RateInstrument.entries.withIndex()) {
             val instrument = ordered.getOrNull(index)
@@ -74,7 +74,7 @@ internal object WidgetRenderer {
         val action = PendingIntent.getBroadcast(context, 1107, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         views.setOnClickPendingIntent(R.id.refresh_button, action)
-        compactIfNeeded(context, views, visible, sizes)
+        compactIfNeeded(context, views, visible, sizes, headerTextHeight)
         WidgetTypography.apply(context, views, imageCount = maxOf(20, visible.size * 4 + 3))
         fitCharts(context, views, visible, sizes)
         fitBadges(context, views, visible, sizes)
@@ -118,14 +118,14 @@ internal object WidgetRenderer {
 
     // Preserve the usual layout for existing selections. With eight or nine
     // instruments on a short widget, recover space from the header and padding.
-    internal fun compactIfNeeded(context: Context, views: RemoteViews, visible: Set<RateInstrument>, sizes: List<SizeF>) {
+    internal fun compactIfNeeded(context: Context, views: RemoteViews, visible: Set<RateInstrument>, sizes: List<SizeF>, headerTextHeight: Int = 0) {
         val compact = visible.size > 7 && sizes.any { it.height < 400f }
         val density = context.resources.displayMetrics.density
         fun dp(value: Int) = (value * density).roundToInt()
         val outer = dp(if (compact) 8 else 15)
         // Explicitly restore defaults on reapply when the selection or size changes.
         views.setViewPadding(android.R.id.background, dp(15), outer, dp(15), outer)
-        views.setViewLayoutHeight(R.id.rates_header, if (compact) 36f else 48f, TypedValue.COMPLEX_UNIT_DIP)
+        views.setViewLayoutHeight(R.id.rates_header, maxOf(dp(if (compact) 36 else 48), headerTextHeight).toFloat(), TypedValue.COMPLEX_UNIT_PX)
         val root = views.apply(context, FrameLayout(context))
         for (instrument in RateInstrument.entries) {
             val column = root.findViewById<View>(instrument.chartId).parent as View
