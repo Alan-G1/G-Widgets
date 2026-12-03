@@ -18,6 +18,7 @@ class WidgetBackgroundTest {
         val context = RuntimeEnvironment.getApplication()
         val layouts = listOf(
             R.layout.widget_clock, R.layout.widget_clock_tall, R.layout.widget_clock_preview,
+            R.layout.widget_clock_square, R.layout.widget_weather_square,
             R.layout.widget_weather, R.layout.widget_weather_tall, R.layout.widget_weather_preview,
             R.layout.widget_rates, R.layout.widget_rates_preview,
             R.layout.widget_pulse, R.layout.widget_pulse_bundled, R.layout.widget_pulse_preview
