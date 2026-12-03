@@ -51,7 +51,9 @@ internal object PulseViews {
     private fun paint(font: Typeface, size: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = font
         textSize = size
-        fontFeatureSettings = "tnum"
+        // Use natural proportional figures, not equal-width tabular digits.
+        // Match live TextClocks and the static/bundled preview layouts.
+        fontFeatureSettings = "pnum"
     }
 
     /** Union of actual outlines, with a fixed font size for every two-digit value. */
