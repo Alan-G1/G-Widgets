@@ -60,6 +60,38 @@ class RatesMigrationTest {
         assertEquals(listOf(80.0, 82.0), result.values)
     }
 
+    @Test fun moexUsesSeparateFiatKeysButSharedCryptoCache() {
+        assertEquals("moex_usd_rub", FiatSource.MOEX.quoteKey(RateInstrument.USD))
+        assertEquals("usd_rub", FiatSource.CBR.quoteKey(RateInstrument.USD))
+        assertNotEquals(RatePeriod.WEEK.cacheKey(RateInstrument.USD, FiatSource.CBR),
+            RatePeriod.WEEK.cacheKey(RateInstrument.USD, FiatSource.MOEX))
+        assertEquals(RatePeriod.WEEK.cacheKey(RateInstrument.ETH, FiatSource.CBR),
+            RatePeriod.WEEK.cacheKey(RateInstrument.ETH, FiatSource.MOEX))
+        assertEquals(20L, RefreshScheduler.REFRESH_MINUTES)
+    }
+
+    @Test fun moexParsesMarketdataByColumnNameAndDoesNotUseSettlementPrice() {
+        val json = """{"marketdata":{"columns":["LAST","SECID","SETTLEPRICE"],"data":[[89.84,"EURRUBF",90.57]]}}"""
+        assertEquals("89.84", MoexRates.parsePrice(json, "EURRUBF"))
+        assertEquals("USDRUBF", MoexRates.ticker(RateInstrument.USD))
+        assertEquals("CNYRUB_TOM", MoexRates.ticker(RateInstrument.CNY))
+        assertEquals(10, MoexRates.interval(RatePeriod.DAY))
+        assertEquals(24, MoexRates.interval(RatePeriod.YEAR))
+    }
+
+    @Test fun moexCandleReferenceCrossesWeekendWithoutInventingTrades() {
+        val json = """{"candles":{"columns":["close","end","begin"],"data":[
+            [82.0,"2026-11-27 23:59:59","2026-11-27 23:00:00"],
+            [83.0,"2026-11-30 07:59:59","2026-11-30 07:00:00"]
+        ]}}"""
+        val (count, candles) = MoexRates.parsePage(json)
+        assertEquals(2, count)
+        val result = MoexRates.series(candles, java.time.LocalDateTime.parse("2026-11-29T08:00:00"),
+            java.time.LocalDateTime.parse("2026-11-30T08:00:00"))
+        assertEquals(82.0, result.reference!!, 0.0)
+        assertEquals(listOf(82.0, 83.0), result.values)
+    }
+
     private fun currency(code: String, value: String, nominal: Int = 1) =
         "<Valute><CharCode>$code</CharCode><Value>$value</Value><Nominal>$nominal</Nominal></Valute>"
 

@@ -82,4 +82,10 @@
     <string name="rates_chart_description">%1$s chart · %2$s</string>
     <string name="rates_change_description">%1$s change: %2$s</string>
     <string name="rates_sources_preview">Bank of Russia • Bybit Spot · 7d</string>
+    <string name="rates_source_title">Currency data source</string>
+    <string name="rates_source_cbr">Bank of Russia</string>
+    <string name="rates_source_moex">MOEX</string>
+    <string name="rates_sources_moex">MOEX • Bybit Spot</string>
+    <string name="rates_source_moex_hint">USD and EUR: perpetual futures (F). CNY: spot. MOEX data delayed by 15 minutes; market gaps are normal.</string>
+    <string name="rates_refresh_interval">Automatic refresh: every 20 minutes (subject to Android scheduling).</string>
 </resources>

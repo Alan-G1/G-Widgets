@@ -13,15 +13,16 @@ import androidx.work.WorkManager
 import java.util.concurrent.TimeUnit
 
 internal object RefreshScheduler {
+    internal const val REFRESH_MINUTES = 20L
     private const val PERIODIC = "market-rates-periodic-refresh"
     private const val LEGACY_MANUAL = "market-rates-manual-refresh"
     private const val MANUAL = "market-rates-manual-refresh-v2"
 
     fun schedulePeriodic(context: Context) {
-        val request = PeriodicWorkRequestBuilder<RatesRefreshWorker>(15, TimeUnit.MINUTES)
+        val request = PeriodicWorkRequestBuilder<RatesRefreshWorker>(REFRESH_MINUTES, TimeUnit.MINUTES)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .build()
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.KEEP, request)
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 
     fun refreshNow(context: Context, replace: Boolean = false) {

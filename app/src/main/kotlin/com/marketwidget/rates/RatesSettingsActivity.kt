@@ -37,12 +37,54 @@ class RatesSettingsActivity : Activity() {
         bindSelection()
         bindOrder()
         bindPeriod()
+        bindSource()
         requireViewById<View>(R.id.refresh_now).setOnClickListener {
             RefreshScheduler.manualRefresh(this)
             Toast.makeText(this, R.string.rates_refresh_started, Toast.LENGTH_SHORT).show()
         }
 
 
+    }
+
+    private fun bindSource() {
+        val group = requireViewById<LinearLayout>(R.id.rates_source_buttons)
+        val hint = requireViewById<TextView>(R.id.rates_source_hint)
+        val font = resources.getFont(R.font.google_sans)
+        val buttons = FiatSource.entries.associateWith { source ->
+            Button(this).apply {
+                text = getString(source.label)
+                textSize = 14f
+                typeface = Typeface.create(font, 500, false)
+                isAllCaps = false
+                minWidth = 0
+                minimumWidth = 0
+                setPadding(0, 0, 0, 0)
+                elevation = 0f
+                stateListAnimator = null
+                group.addView(this, LinearLayout.LayoutParams(0, SettingsUi.dp(this@RatesSettingsActivity, 44), 1f).apply {
+                    marginEnd = SettingsUi.dp(this@RatesSettingsActivity, 4)
+                })
+            }
+        }
+        fun paint() {
+            val selected = RatesPreferences.source(this)
+            for ((source, button) in buttons) {
+                button.isSelected = source == selected
+                button.setBackgroundResource(if (button.isSelected) R.drawable.bg_count_pill else R.drawable.bg_instrument_card)
+                button.setTextColor(getColor(R.color.widget_text_primary))
+            }
+            hint.setText(if (selected == FiatSource.MOEX) R.string.rates_source_moex_hint else R.string.rates_period_hint)
+        }
+        for ((source, button) in buttons) button.setOnClickListener {
+            if (source != RatesPreferences.source(this)) {
+                RatesPreferences.saveSource(this, source)
+                RatesStore.setStatus(this, QuoteStatus.REFRESHING)
+                paint()
+                WidgetRenderer.updateAll(this)
+                RefreshScheduler.refreshNow(this, replace = true)
+            }
+        }
+        paint()
     }
 
     private fun bindPeriod() {

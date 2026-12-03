@@ -81,4 +81,10 @@
     <string name="rates_chart_description">График %1$s · %2$s</string>
     <string name="rates_change_description">Изменение за %1$s: %2$s</string>
     <string name="rates_sources_preview">ЦБ РФ • Bybit Spot · 7д</string>
+    <string name="rates_source_title">Источник валютных курсов</string>
+    <string name="rates_source_cbr">ЦБ РФ</string>
+    <string name="rates_source_moex">MOEX</string>
+    <string name="rates_sources_moex">MOEX • Bybit Spot</string>
+    <string name="rates_source_moex_hint">USD и EUR — вечные фьючерсы (F), CNY — спот. Данные MOEX с задержкой 15 минут; вне торгов возможны паузы.</string>
+    <string name="rates_refresh_interval">Автообновление: каждые 20 минут (с учётом ограничений Android).</string>
 </resources>
