@@ -26,6 +26,9 @@ class WeatherSettingsActivity : Activity() {
             }
         }
         SettingsUi.divider(this, root)
-        SettingsUi.preference(this, root, R.string.weather_update_title, getString(R.string.weather_update_summary))
+        SettingsUi.preference(this, root, R.string.weather_update_title, getString(R.string.weather_update_summary)) {
+            WeatherWidgets.refresh(this)
+            android.widget.Toast.makeText(this, R.string.weather_refresh_requested, android.widget.Toast.LENGTH_SHORT).show()
+        }
     }
 }

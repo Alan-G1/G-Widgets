@@ -21,9 +21,11 @@
     <string name="weather_celsius">По Цельсию (°C)</string>
     <string name="weather_fahrenheit">По Фаренгейту (°F)</string>
     <string name="weather_update_title">Обновление погоды</string>
-    <string name="weather_update_summary">Примерно каждые 30 минут</string>
+    <string name="weather_update_summary">Примерно каждые 30 минут · Нажмите для обновления</string>
     <string name="weather_data_source_title">Погодные данные</string>
     <string name="weather_data_license_title">Лицензия данных</string>
     <string name="weather_style_title">Стиль виджета</string>
     <string name="weather_pulse_configure">%1$s · %2$s · Выбрать город или стиль виджета</string>
+    <string name="weather_stale_refresh">Данные погоды устарели. Нажмите для обновления.</string>
+    <string name="weather_refresh_requested">Запрошено обновление погоды</string>
 </resources>

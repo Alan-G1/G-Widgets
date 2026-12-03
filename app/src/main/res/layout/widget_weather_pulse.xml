@@ -25,4 +25,9 @@
             android:tag="w700" android:importantForAccessibility="no"
             android:visibility="gone" android:tint="@color/widget_text_primary" android:scaleType="centerInside" />
     </FrameLayout>
+    <ImageView android:id="@+id/weather_stale_indicator"
+        android:layout_width="18dp" android:layout_height="18dp"
+        android:layout_gravity="top|end" android:layout_marginTop="8dp" android:layout_marginEnd="10dp"
+        android:src="@drawable/weather_stale_clock" android:tint="@color/widget_text_secondary"
+        android:contentDescription="@string/weather_stale_refresh" android:visibility="gone" />
 </FrameLayout>
