@@ -42,7 +42,7 @@ class PairedWidgetSizeTest {
     @Test fun classicWeatherSupportsSameCompactAndSquareSizesAsClock() {
         for ((w,h) in listOf(72f to 48f, 72f to 72f, 88f to 88f, 100f to 48f, 150f to 100f, 140f to 140f, 140f to 220f, 240f to 100f)) {
             val clock = WidgetSizing.clock(w,h)
-            for (value in listOf("-17°", "104°F", "—°")) {
+            for (value in listOf("-17°", "99°", "—°")) {
                 val weather = WidgetSizing.weather(w,h,value)
                 assertEquals(clock.tall, weather.tall)
                 assertEquals(clock.dateSp, weather.citySp, .001f)

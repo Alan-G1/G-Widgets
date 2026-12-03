@@ -63,7 +63,7 @@ internal object WeatherApi {
     fun forecast(city: WeatherCity, source: WeatherSource = WeatherSource.BEST_MATCH): WeatherSnapshot {
         val current = getJson(forecastUrl(city, source)).getJSONObject("current")
         val temp = current.getDouble("temperature_2m")
-        require(temp.isFinite())
+        require(WeatherTemperature.valid(temp)) { "Invalid near-surface air temperature" }
         return WeatherSnapshot(temp.roundToInt().toString() + "°",
             current.optInt("weather_code", -1), current.optInt("is_day", 1) == 1, temp)
     }
