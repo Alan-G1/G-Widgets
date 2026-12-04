@@ -105,9 +105,10 @@ internal object CbrRates {
 
     internal fun series(points: Map<LocalDate, Double>, cutoff: LocalDate, end: LocalDate): RateSeries {
         val ordered = points.toSortedMap()
-        val reference = ordered.entries.lastOrNull { !it.key.isAfter(cutoff) }?.value
-        val values = listOfNotNull(reference) + ordered.filterKeys { it.isAfter(cutoff) && !it.isAfter(end) }.values
-        return RateSeries(values, reference)
+        val baseline = ordered.entries.lastOrNull { !it.key.isAfter(cutoff) }
+        val samples = listOfNotNull(baseline) + ordered.entries.filter { it.key.isAfter(cutoff) && !it.key.isAfter(end) }
+        return RateSeries(samples.map { it.value }, baseline?.value,
+            samples.map { it.key.atStartOfDay(moscow).toInstant().toEpochMilli() })
     }
 
     private fun parseDatedHistory(xml: String): Map<LocalDate, Double> {

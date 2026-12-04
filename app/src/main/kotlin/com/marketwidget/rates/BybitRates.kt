@@ -19,12 +19,51 @@ internal object BybitRates {
         throw IllegalStateException("Bybit " + primaryFailure?.message.orEmpty(), primaryFailure)
     }
 
+    // A single-symbol request stays small. For multiple symbols the Spot endpoint
+    // returns all tickers; retain only the requested pairs, then try the mirror
+    // once for any missing/invalid pairs. Never substitute another market.
+    fun prices(symbols: Set<String>, fetch: (String) -> String = {
+        RatesHttp.get(it, maxChars = 4 * 1024 * 1024)
+    }): Map<String, String> {
+        if (symbols.isEmpty()) return emptyMap()
+        if (symbols.size == 1) return mapOf(symbols.single() to price(symbols.single(), fetch))
+        val found = linkedMapOf<String, String>()
+        var firstFailure: Exception? = null
+        for (host in listOf(PRIMARY, MIRROR)) {
+            try {
+                found.putAll(parsePrices(fetch("$host/v5/market/tickers?category=spot"), symbols - found.keys))
+                if (found.keys.containsAll(symbols)) break
+            } catch (e: Exception) {
+                if (firstFailure == null) firstFailure = e
+            }
+        }
+        if (found.isEmpty()) throw IllegalStateException("No valid Bybit Spot tickers", firstFailure)
+        return found
+    }
+
+    internal fun parsePrices(json: String, symbols: Set<String>): Map<String, String> {
+        val response = JSONObject(json)
+        check(response.optInt("retCode", -1) == 0) { "Bybit API error" }
+        val tickers = response.getJSONObject("result").getJSONArray("list")
+        val prices = linkedMapOf<String, String>()
+        for (i in 0 until tickers.length()) {
+            val row = tickers.optJSONObject(i) ?: continue
+            val symbol = row.optString("symbol")
+            if (symbol !in symbols || symbol in prices) continue
+            val price = row.optString("lastPrice").toBigDecimalOrNull() ?: continue
+            if (price.signum() > 0) prices[symbol] = price.stripTrailingZeros().toPlainString()
+        }
+        return prices
+    }
+
     private fun parsePrice(json: String, symbol: String): String {
         val response = JSONObject(json)
         check(response.optInt("retCode", -1) == 0) { "Bybit API error: " + response.optString("retMsg") }
         val tickers = response.getJSONObject("result").getJSONArray("list")
         check(tickers.length() > 0) { "No Spot ticker for $symbol" }
-        val price = tickers.getJSONObject(0).getString("lastPrice").toBigDecimal()
+        val row = tickers.getJSONObject(0)
+        check(row.optString("symbol", symbol) == symbol) { "Unexpected Spot symbol" }
+        val price = row.getString("lastPrice").toBigDecimal()
         check(price.signum() > 0) { "Invalid price for $symbol" }
         return price.stripTrailingZeros().toPlainString()
     }
@@ -51,9 +90,9 @@ internal object BybitRates {
     internal fun parseSeries(json: String, symbol: String, cutoff: Long, end: Long, step: Long): RateSeries {
         val points = candles(json, symbol, cutoff - 2 * step, end)
         // A candle timestamp is its opening time; use the last closed candle at or before cutoff.
-        val reference = points.entries.lastOrNull { (time, _) -> time + step <= cutoff && time + step > cutoff - step }?.value
-        val values = listOfNotNull(reference) + points.filterKeys { it + step > cutoff }.values
-        return RateSeries(values, reference)
+        val baseline = points.entries.lastOrNull { (time, _) -> time + step <= cutoff && time + step > cutoff - step }
+        val samples = listOfNotNull(baseline) + points.entries.filter { it.key + step > cutoff }
+        return RateSeries(samples.map { it.value }, baseline?.value, samples.map { minOf(it.key + step, end) })
     }
 
     private fun candles(json: String, symbol: String, start: Long, end: Long): Map<Long, Double> {

@@ -7,7 +7,7 @@ import java.nio.charset.Charset
 internal object RatesHttp {
     fun get(address: String, connectTimeoutMs: Int = 10_000, readTimeoutMs: Int = 12_000,
             accept: String = "application/json, application/xml, text/xml, */*",
-            userAgent: String = "ALAN-G-RATES/1.1 Android"): String {
+            userAgent: String = "ALAN-G-RATES/1.1 Android", maxChars: Int = 1024 * 1024): String {
         val connection = URL(address).openConnection() as HttpURLConnection
         try {
             connection.connectTimeout = connectTimeoutMs
@@ -26,7 +26,7 @@ internal object RatesHttp {
                 while (true) {
                     val count = reader.read(buffer)
                     if (count < 0) break
-                    check(body.length + count <= 1024 * 1024) { "Response too large" }
+                    check(body.length + count <= maxChars) { "Response too large" }
                     body.append(buffer, 0, count)
                 }
                 body.toString()

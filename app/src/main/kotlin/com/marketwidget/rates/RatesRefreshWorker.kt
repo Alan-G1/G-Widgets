@@ -21,36 +21,46 @@ class RatesRefreshWorker(context: Context, params: WorkerParameters) : Worker(co
             return Result.retry()
         }
 
-        val period = RatesPreferences.period(context)
-        val source = RatesPreferences.source(context)
+        val configs = RatesPreferences.ids(context).map { RatesPreferences.config(context, it) }
+        val requests = ratesRequests(configs)
+        if (requests.isEmpty()) return Result.success()
+        val quotes = requests.distinctBy { it.quoteKey }
         val editor = RatesStore.prefs(context).edit()
         val failures = mutableListOf<String>()
         var cbrDate = ""
         val daily by lazy { CbrRates.DailySnapshot() }
-        for (instrument in RateInstrument.entries) {
+        val forceHistory = inputData.getBoolean(INPUT_FORCE_CHARTS, false)
+        val cache = RatesStore.prefs(context)
+        val now = System.currentTimeMillis()
+        val pending = quotes.filter { request ->
+            forceHistory || !RatesStore.quoteRecentlyFetched(cache, request.quoteKey, now)
+        }
+        val cryptoSymbols = pending.filter { it.instrument.cbrId == null }.map { it.instrument.spotSymbol }.toSet()
+        val crypto by lazy { runCatching { BybitRates.prices(cryptoSymbols) } }
+        for (request in quotes) {
             if (isStopped) return Result.failure()
+            if (request !in pending) continue
+            val (instrument, source) = request
             try {
                 val value = if (instrument.cbrId != null && source == FiatSource.MOEX) {
                     MoexRates.price(instrument).also { MoexDiagnostics.record(context, instrument, null) }
                 } else if (instrument.cbrId != null) {
                     val rate = daily.rate(instrument.name)
                     cbrDate = rate.date
-                    if (instrument == RateInstrument.USD) {
-                        editor.putString(RatesStore.USD_DATE, rate.date)
-                    }
+                    if (instrument == RateInstrument.USD) editor.putString(RatesStore.USD_DATE, rate.date)
                     rate.value.toPlainString()
-                } else BybitRates.price(instrument.spotSymbol)
+                } else crypto.getOrThrow()[instrument.spotSymbol] ?: error("No Spot ticker")
                 RatesStore.recordQuote(editor, instrument, value, source)
             } catch (e: Exception) {
-                editor.putBoolean(RatesStore.QUOTE_FAILED_PREFIX + source.quoteKey(instrument), true)
+                editor.putBoolean(RatesStore.QUOTE_FAILED_PREFIX + request.quoteKey, true)
                 val moex = instrument.cbrId != null && source == FiatSource.MOEX
                 if (moex) MoexDiagnostics.record(context, instrument, null, e)
                 failures += "${instrument.name} ${if (moex) MoexDiagnostics.errorCode(e) else shortError(e)}"
             }
         }
 
-        if (isStopped || RatesPreferences.source(context) != source) return Result.failure()
-        val total = RateInstrument.entries.size
+        if (isStopped) return Result.failure()
+        val total = quotes.size
         val updated = total - failures.size
         if (updated > 0) editor.putLong(RatesStore.UPDATED_AT, System.currentTimeMillis())
         val status = when (updated) {
@@ -59,12 +69,10 @@ class RatesRefreshWorker(context: Context, params: WorkerParameters) : Worker(co
             else -> QuoteStatus.PARTIAL
         }
         RatesStore.writeStatus(editor, status, updated, failures.joinToString(", ")).apply()
-        // Publish fresh quotes before fetching potentially slow history endpoints.
         WidgetRenderer.updateAll(context)
 
-        val forceHistory = inputData.getBoolean(INPUT_FORCE_CHARTS, false)
-        for (instrument in RatesPreferences.visible(context)) {
-            if (isStopped || RatesPreferences.period(context) != period || RatesPreferences.source(context) != source) break
+        for ((instrument, source, period) in requests) {
+            if (isStopped) break
             refreshHistory(context, instrument, cbrDate, forceHistory, period, source)
         }
         WidgetRenderer.updateAll(context)
@@ -75,7 +83,8 @@ class RatesRefreshWorker(context: Context, params: WorkerParameters) : Worker(co
         val key = period.cacheKey(instrument, source)
         val id = instrument.cbrId
         val interval = when {
-            id == null || source == FiatSource.MOEX -> RefreshScheduler.REFRESH_MINUTES * 60_000L
+            id == null || source == FiatSource.MOEX -> maxOf(RefreshScheduler.REFRESH_MINUTES * 60_000L,
+                minOf(period.candleMs, 60 * 60_000L))
             else -> 6 * 60 * 60_000L
         }
         if (!force && !RatesHistory.shouldRefresh(context, key, interval)) return

@@ -18,8 +18,22 @@ import android.widget.TextView
 import android.widget.Toast
 
 class RatesSettingsActivity : Activity() {
+    private var widgetId: Int? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val requested = intent.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID,
+            android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID)
+        if (intent.hasExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID)) {
+            if (requested !in RatesPreferences.ids(this)) {
+                setResult(RESULT_CANCELED)
+                finish()
+                return
+            }
+            widgetId = requested
+            setResult(RESULT_OK, android.content.Intent().putExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, requested))
+        }
+        // Preserve old selections before the defaults screen can change them.
+        RatesPreferences.ids(this).forEach { RatesPreferences.prefs(this, it) }
         setContentView(R.layout.activity_main)
         val root = requireViewById<View>(R.id.main_root)
         val left = root.paddingLeft
@@ -34,6 +48,8 @@ class RatesSettingsActivity : Activity() {
         }
         root.requestApplyInsets()
         requireViewById<View>(R.id.rates_back).setOnClickListener { finish() }
+        requireViewById<TextView>(R.id.rates_scope).setText(
+            if (widgetId == null) R.string.rates_defaults_scope else R.string.rates_instance_scope)
         bindSelection()
         bindOrder()
         bindPeriod()
@@ -61,13 +77,13 @@ class RatesSettingsActivity : Activity() {
                 setPadding(0, 0, 0, 0)
                 elevation = 0f
                 stateListAnimator = null
-                group.addView(this, LinearLayout.LayoutParams(0, SettingsUi.dp(this@RatesSettingsActivity, 44), 1f).apply {
+                group.addView(this, LinearLayout.LayoutParams(0, SettingsUi.dp(this@RatesSettingsActivity, 48), 1f).apply {
                     marginEnd = SettingsUi.dp(this@RatesSettingsActivity, 4)
                 })
             }
         }
         fun paint() {
-            val selected = RatesPreferences.source(this)
+            val selected = RatesPreferences.source(this, widgetId)
             for ((source, button) in buttons) {
                 button.isSelected = source == selected
                 button.setBackgroundResource(if (button.isSelected) R.drawable.bg_count_pill else R.drawable.bg_instrument_card)
@@ -76,8 +92,8 @@ class RatesSettingsActivity : Activity() {
             hint.setText(if (selected == FiatSource.MOEX) R.string.rates_source_moex_hint else R.string.rates_period_hint)
         }
         for ((source, button) in buttons) button.setOnClickListener {
-            if (source != RatesPreferences.source(this)) {
-                RatesPreferences.saveSource(this, source)
+            if (source != RatesPreferences.source(this, widgetId)) {
+                RatesPreferences.saveSource(this, source, widgetId)
                 RatesStore.setStatus(this, QuoteStatus.REFRESHING)
                 paint()
                 WidgetRenderer.updateAll(this)
@@ -101,13 +117,13 @@ class RatesSettingsActivity : Activity() {
                 setPadding(0, 0, 0, 0)
                 elevation = 0f
                 stateListAnimator = null
-                group.addView(this, LinearLayout.LayoutParams(0, SettingsUi.dp(this@RatesSettingsActivity, 44), 1f).apply {
+                group.addView(this, LinearLayout.LayoutParams(0, SettingsUi.dp(this@RatesSettingsActivity, 48), 1f).apply {
                     marginEnd = SettingsUi.dp(this@RatesSettingsActivity, 3)
                 })
             }
         }
         fun paint() {
-            val selected = RatesPreferences.period(this)
+            val selected = RatesPreferences.period(this, widgetId)
             for ((period, button) in buttons) {
                 button.isSelected = period == selected
                 button.setBackgroundResource(if (button.isSelected) R.drawable.bg_count_pill else R.drawable.bg_instrument_card)
@@ -115,8 +131,8 @@ class RatesSettingsActivity : Activity() {
             }
         }
         for ((period, button) in buttons) button.setOnClickListener {
-            if (period != RatesPreferences.period(this)) {
-                RatesPreferences.savePeriod(this, period)
+            if (period != RatesPreferences.period(this, widgetId)) {
+                RatesPreferences.savePeriod(this, period, widgetId)
                 paint()
                 WidgetRenderer.updateAll(this)
                 RefreshScheduler.refreshNow(this, replace = true)
@@ -128,7 +144,7 @@ class RatesSettingsActivity : Activity() {
     private fun bindOrder() {
         val list = requireViewById<LinearLayout>(R.id.rates_order_list)
         val scroll = requireViewById<ScrollView>(R.id.main_root)
-        val order = RatesPreferences.order(this).toMutableList()
+        val order = RatesPreferences.order(this, widgetId).toMutableList()
         val cards = RateInstrument.entries.associateWith { instrument ->
             val control = requireViewById<CompoundButton>(instrument.switchId)
             control.parent as LinearLayout
@@ -143,7 +159,7 @@ class RatesSettingsActivity : Activity() {
             order.removeAt(index)
             order.add(target, from)
             arrange()
-            RatesPreferences.saveOrder(this, order)
+            RatesPreferences.saveOrder(this, order, widgetId)
             WidgetRenderer.updateAll(this)
         }
         // Keep scrolling while a dragged card is near the viewport edge.
@@ -184,7 +200,7 @@ class RatesSettingsActivity : Activity() {
                 imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.widget_text_secondary))
                 setBackgroundResource(android.R.color.transparent)
                 contentDescription = getString(R.string.rates_reorder_item, instrument.pair)
-                layoutParams = LinearLayout.LayoutParams(SettingsUi.dp(this@RatesSettingsActivity, 36), SettingsUi.dp(this@RatesSettingsActivity, 48))
+                layoutParams = LinearLayout.LayoutParams(SettingsUi.dp(this@RatesSettingsActivity, 48), SettingsUi.dp(this@RatesSettingsActivity, 48))
                 setOnLongClickListener {
                     card.startDragAndDrop(ClipData.newPlainText("rate", instrument.quoteKey),
                         View.DragShadowBuilder(card), instrument, 0)
@@ -222,7 +238,7 @@ class RatesSettingsActivity : Activity() {
     }
 
     private fun bindSelection() {
-        val prefs = RatesStore.prefs(this)
+        val prefs = RatesPreferences.prefs(this, widgetId)
         val controls = RateInstrument.entries.associateWith { instrument ->
             requireViewById<CompoundButton>(instrument.switchId).apply {
                 isChecked = prefs.getBoolean(instrument.showKey, instrument.defaultVisible)

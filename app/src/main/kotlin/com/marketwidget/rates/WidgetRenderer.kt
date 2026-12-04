@@ -26,20 +26,20 @@ internal object WidgetRenderer {
     fun update(context: Context, manager: AppWidgetManager, ids: IntArray) {
         for (id in ids) {
             val sizes = AdaptiveWidgetViews.sizes(manager.getAppWidgetOptions(id), SizeF(250f, 320f))
-            manager.updateAppWidget(id, build(context, sizes))
+            manager.updateAppWidget(id, build(context, sizes, id))
         }
     }
 
-    internal fun build(context: Context, sizes: List<SizeF>): RemoteViews {
+    internal fun build(context: Context, sizes: List<SizeF>, id: Int? = null): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_rates)
         val prefs = RatesStore.prefs(context)
-        val ordered = RatesPreferences.visible(context)
+        val ordered = RatesPreferences.visible(context, id)
         val visible = RateInstrument.entries.take(ordered.size).toSet()
         val lastVisible = visible.lastOrNull()
-        val period = RatesPreferences.period(context)
-        val source = RatesPreferences.source(context)
+        val period = RatesPreferences.period(context, id)
+        val source = RatesPreferences.source(context, id)
         val sourceText = context.getString(source.header) + " · " + context.getString(period.label)
-        val statusText = RatesStore.statusText(context)
+        val statusText = RatesStore.statusText(context, if (id != null) RatesPreferences.config(context, id) else null)
         val headerTextHeight = RatesHeaderTypography.apply(context, views, sizes, sourceText, statusText)
         val now = System.currentTimeMillis()
         for ((index, slot) in RateInstrument.entries.withIndex()) {
@@ -68,12 +68,21 @@ internal object WidgetRenderer {
             val badge = RateBadge.render(context, percent)
             views.setImageViewBitmap(ids.badge, badge.bitmap)
             views.setContentDescription(ids.badge, context.getString(R.string.rates_change_description, context.getString(period.label), badge.text))
-            views.setImageViewBitmap(slot.chartId, sparkline(context, RatesHistory.getValues(context, historyKey)))
+            views.setImageViewBitmap(slot.chartId, RatesHistory.chart(context, historyKey).let { sparkline(context, it.values, it.timestamps) })
         }
         val intent = Intent(context, RatesWidgetProvider::class.java).setAction(RatesWidgetProvider.ACTION_REFRESH)
         val action = PendingIntent.getBroadcast(context, 1107, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         views.setOnClickPendingIntent(R.id.refresh_button, action)
+        if (id != null) {
+            val settings = Intent(context, RatesSettingsActivity::class.java)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val config = PendingIntent.getActivity(context, id, settings,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            views.setOnClickPendingIntent(R.id.header_title_box, config)
+            views.setOnClickPendingIntent(R.id.header_sources_box, config)
+        }
         compactIfNeeded(context, views, visible, sizes, headerTextHeight)
         WidgetTypography.apply(context, views, imageCount = maxOf(20, visible.size * 4 + 3))
         fitCharts(context, views, visible, sizes)
