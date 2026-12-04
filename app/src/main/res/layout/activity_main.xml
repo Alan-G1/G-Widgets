@@ -48,6 +48,11 @@
                 android:textSize="21sp"
                 android:textStyle="bold" />
 
+            <TextView android:id="@+id/rates_scope" android:fontFamily="@font/google_sans"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:textSize="12sp"
+                android:textColor="@color/widget_hero_on" />
+
             <TextView android:fontFamily="@font/google_sans"
                 android:id="@+id/selection_count"
                 android:layout_width="wrap_content"

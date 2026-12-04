@@ -41,6 +41,16 @@ class RatesWidgetProvider : AppWidgetProvider() {
         }
     }
 
+    override fun onDeleted(context: Context, ids: IntArray) {
+        ids.forEach { RatesPreferences.delete(context, it) }
+        super.onDeleted(context, ids)
+    }
+
+    override fun onRestored(context: Context, oldIds: IntArray, newIds: IntArray) {
+        RatesPreferences.restore(context, oldIds, newIds)
+        super.onRestored(context, oldIds, newIds)
+    }
+
     override fun onDisabled(context: Context) {
         RefreshScheduler.cancelPeriodic(context)
         super.onDisabled(context)

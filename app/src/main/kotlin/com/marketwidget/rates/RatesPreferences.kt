@@ -1,6 +1,9 @@
 package com.marketwidget.rates
 
 import android.content.Context
+import android.content.SharedPreferences
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 
 internal enum class RatePeriod(val days: Long, val interval: String, val candleMinutes: Long, val label: Int) {
     DAY(1, "15", 15, R.string.rates_period_day),
@@ -22,7 +25,19 @@ internal enum class FiatSource(val label: Int, val header: Int) {
         if (this == MOEX && instrument.cbrId != null) "moex_" + instrument.quoteKey else instrument.quoteKey
 }
 
-internal data class RateSeries(val values: List<Double>, val reference: Double?)
+internal data class RateSeries(val values: List<Double>, val reference: Double?, val timestamps: List<Long> = emptyList()) {
+    init { require(timestamps.isEmpty() || timestamps.size == values.size) }
+}
+
+internal data class RatesConfig(val visible: List<RateInstrument>, val period: RatePeriod, val source: FiatSource)
+internal data class RatesRequest(val instrument: RateInstrument, val source: FiatSource, val period: RatePeriod) {
+    val quoteKey get() = source.quoteKey(instrument)
+    val historyKey get() = period.cacheKey(instrument, source)
+}
+
+internal fun ratesRequests(configs: List<RatesConfig>): List<RatesRequest> =
+    configs.flatMap { config -> config.visible.map { RatesRequest(it, config.source, config.period) } }
+        .distinctBy { it.historyKey }
 
 internal object RatesPreferences {
     private const val ORDER = "instrument_order_v1"
@@ -35,27 +50,62 @@ internal object RatesPreferences {
         return saved + RateInstrument.entries.filterNot { it in saved }
     }
 
-    fun order(context: Context) = decodeOrder(RatesStore.prefs(context).getString(ORDER, null))
-    fun visible(context: Context): List<RateInstrument> {
-        val prefs = RatesStore.prefs(context)
-        return order(context).filter { prefs.getBoolean(it.showKey, it.defaultVisible) }
+    fun ids(context: Context): IntArray = AppWidgetManager.getInstance(context)
+        .getAppWidgetIds(ComponentName(context, RatesWidgetProvider::class.java))
+
+    private fun local(context: Context, id: Int): SharedPreferences =
+        context.applicationContext.getSharedPreferences("rates_widget_$id", Context.MODE_PRIVATE)
+
+    // Snapshot the legacy defaults once, before any individual settings are edited.
+    @Synchronized fun prefs(context: Context, id: Int? = null): SharedPreferences {
+        val defaults = RatesStore.prefs(context)
+        if (id == null) return defaults
+        val target = local(context, id)
+        if (!target.getBoolean("configured_v1", false)) copySettings(defaults, target)
+        return target
     }
-    fun saveOrder(context: Context, order: List<RateInstrument>) {
+
+    private fun copySettings(from: SharedPreferences, to: SharedPreferences) {
+        val edit = to.edit().clear().putBoolean("configured_v1", true)
+        for (key in listOf(ORDER, PERIOD, SOURCE)) from.getString(key, null)?.let { edit.putString(key, it) }
+        for (instrument in RateInstrument.entries)
+            edit.putBoolean(instrument.showKey, from.getBoolean(instrument.showKey, instrument.defaultVisible))
+        edit.apply()
+    }
+
+    @Synchronized fun restore(context: Context, oldIds: IntArray, newIds: IntArray) {
+        oldIds.zip(newIds).filter { (old, new) -> old != new }.forEach { (old, new) ->
+            copySettings(prefs(context, old), local(context, new))
+        }
+        oldIds.filter { it !in newIds }.forEach { delete(context, it) }
+    }
+
+    fun delete(context: Context, id: Int) { context.applicationContext.deleteSharedPreferences("rates_widget_$id") }
+
+    fun config(context: Context, id: Int? = null) =
+        RatesConfig(visible(context, id), period(context, id), source(context, id))
+
+    fun order(context: Context, id: Int? = null) = decodeOrder(prefs(context, id).getString(ORDER, null))
+    fun visible(context: Context, id: Int? = null): List<RateInstrument> {
+        val prefs = prefs(context, id)
+        return order(context, id).filter { prefs.getBoolean(it.showKey, it.defaultVisible) }
+    }
+    fun saveOrder(context: Context, order: List<RateInstrument>, id: Int? = null) {
         require(order.size == RateInstrument.entries.size && order.toSet().size == order.size)
-        RatesStore.prefs(context).edit().putString(ORDER, order.joinToString(",") { it.quoteKey }).apply()
+        prefs(context, id).edit().putString(ORDER, order.joinToString(",") { it.quoteKey }).apply()
     }
-    fun source(context: Context): FiatSource {
-        val raw = RatesStore.prefs(context).getString(SOURCE, null)
+    fun source(context: Context, id: Int? = null): FiatSource {
+        val raw = prefs(context, id).getString(SOURCE, null)
         return FiatSource.entries.find { it.name == raw } ?: FiatSource.CBR
     }
-    fun saveSource(context: Context, source: FiatSource) {
-        RatesStore.prefs(context).edit().putString(SOURCE, source.name).apply()
+    fun saveSource(context: Context, source: FiatSource, id: Int? = null) {
+        prefs(context, id).edit().putString(SOURCE, source.name).apply()
     }
-    fun period(context: Context): RatePeriod {
-        val raw = RatesStore.prefs(context).getString(PERIOD, null)
+    fun period(context: Context, id: Int? = null): RatePeriod {
+        val raw = prefs(context, id).getString(PERIOD, null)
         return RatePeriod.entries.find { it.name == raw } ?: RatePeriod.WEEK
     }
-    fun savePeriod(context: Context, period: RatePeriod) {
-        RatesStore.prefs(context).edit().putString(PERIOD, period.name).apply()
+    fun savePeriod(context: Context, period: RatePeriod, id: Int? = null) {
+        prefs(context, id).edit().putString(PERIOD, period.name).apply()
     }
 }

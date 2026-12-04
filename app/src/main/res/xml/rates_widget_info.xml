@@ -9,4 +9,6 @@
     android:previewLayout="@layout/widget_rates_preview"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
+    android:configure="com.marketwidget.rates.RatesSettingsActivity"
+    android:widgetFeatures="reconfigurable|configuration_optional"
     android:description="@string/widget_description" />

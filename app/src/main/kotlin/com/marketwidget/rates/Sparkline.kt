@@ -11,7 +11,15 @@ import android.graphics.Shader
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-internal fun sparkline(context: Context, values: List<Double>): Bitmap {
+internal fun chartFractions(count: Int, timestamps: List<Long>): List<Float> {
+    if (count < 2) return List(count) { .5f }
+    val valid = timestamps.size == count && timestamps.zipWithNext().all { (a, b) -> a <= b }
+    val span = if (valid) timestamps.last().toDouble() - timestamps.first() else 0.0
+    return if (span > 0) timestamps.map { ((it.toDouble() - timestamps.first()) / span).toFloat() }
+        else List(count) { it.toFloat() / (count - 1) }
+}
+
+internal fun sparkline(context: Context, values: List<Double>, timestamps: List<Long> = emptyList()): Bitmap {
     val density = context.resources.displayMetrics.density
     val width = (100 * density).roundToInt().coerceAtLeast(1)
     val height = (26 * density).roundToInt().coerceAtLeast(1)
@@ -41,8 +49,9 @@ internal fun sparkline(context: Context, values: List<Double>): Bitmap {
     val range = high - low
     val flat = range <= maxOf(abs(high), 1.0) * 1e-12
     val line = Path()
+    val fractions = chartFractions(values.size, timestamps)
     values.forEachIndexed { index, value ->
-        val x = insetX + plotWidth * index / values.lastIndex
+        val x = insetX + plotWidth * fractions[index]
         val normalized = if (flat) 0.5f else ((value - low) / range).toFloat()
         val y = insetY + (1f - normalized) * plotHeight
         if (index == 0) line.moveTo(x, y) else line.lineTo(x, y)

@@ -32,7 +32,9 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".RatesSettingsActivity" android:exported="false" />
+        <activity android:name=".RatesSettingsActivity" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
+        </activity>
         <activity android:name=".WeatherSettingsActivity" android:exported="false" />
 
         <receiver

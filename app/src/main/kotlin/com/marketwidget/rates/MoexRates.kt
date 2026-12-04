@@ -78,11 +78,12 @@ internal object MoexRates {
 
     internal fun series(candles: List<Candle>, cutoff: LocalDateTime, end: LocalDateTime): RateSeries {
         val ordered = candles.distinctBy { it.begin }.sortedBy { it.begin }
-        val reference = ordered.lastOrNull { !it.end.isAfter(cutoff) }?.close
-        val values = listOfNotNull(reference) + ordered.filter {
+        val baseline = ordered.lastOrNull { !it.end.isAfter(cutoff) }
+        val samples = listOfNotNull(baseline) + ordered.filter {
             it.end.isAfter(cutoff) && !it.begin.isAfter(end)
-        }.map { it.close }
-        return RateSeries(values, reference)
+        }
+        return RateSeries(samples.map { it.close }, baseline?.close,
+            samples.map { minOf(it.end, end).atZone(moscow).toInstant().toEpochMilli() })
     }
 
     fun history(instrument: RateInstrument, period: RatePeriod): RateSeries {

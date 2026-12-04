@@ -25,9 +25,9 @@ internal object RefreshScheduler {
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 
-    fun refreshNow(context: Context, replace: Boolean = false) {
+    fun refreshNow(context: Context, replace: Boolean = false, forceHistory: Boolean = false) {
         val request = OneTimeWorkRequestBuilder<RatesRefreshWorker>()
-            .setInputData(Data.Builder().putBoolean(RatesRefreshWorker.INPUT_FORCE_CHARTS, true).build())
+            .setInputData(Data.Builder().putBoolean(RatesRefreshWorker.INPUT_FORCE_CHARTS, forceHistory).build())
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS).build()
         val manager = WorkManager.getInstance(context)
         manager.cancelUniqueWork(LEGACY_MANUAL)
@@ -37,7 +37,7 @@ internal object RefreshScheduler {
     fun manualRefresh(context: Context) {
         RatesStore.setStatus(context, QuoteStatus.REFRESHING)
         WidgetRenderer.updateAll(context)
-        refreshNow(context)
+        refreshNow(context, replace = true, forceHistory = true)
     }
 
     fun cancelPeriodic(context: Context) {

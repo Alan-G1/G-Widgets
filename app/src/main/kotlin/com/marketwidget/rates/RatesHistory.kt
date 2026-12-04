@@ -37,8 +37,13 @@ internal object RatesHistory {
 
     fun replaceValues(context: Context, key: String, series: RateSeries) {
         val samples = JSONArray()
-        series.values.takeLast(MAX_POINTS).filter { it.isFinite() && it > 0 }.forEach {
-            samples.put(JSONObject().put("v", it))
+        series.values.indices.toList().takeLast(MAX_POINTS).forEach { index ->
+            val value = series.values[index]
+            if (value.isFinite() && value > 0) {
+                val point = JSONObject().put("v", value)
+                series.timestamps.getOrNull(index)?.let { point.put("t", it) }
+                samples.put(point)
+            }
         }
         require(samples.length() > 0) { "Historical source returned no valid prices" }
         val editor = RatesStore.prefs(context).edit()
@@ -56,11 +61,21 @@ internal object RatesHistory {
         return prefs.getString(REFERENCE + key, null)?.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 }
     }
 
-    fun getValues(context: Context, key: String): List<Double> {
-        val raw = RatesStore.prefs(context).getString(HISTORY + key, null) ?: return emptyList()
-        val samples = try { JSONArray(raw) } catch (_: org.json.JSONException) { return emptyList() }
-        return (0 until samples.length()).mapNotNull { i ->
-            samples.optJSONObject(i)?.optDouble("v")?.takeIf { it.isFinite() && it > 0 }
+    fun getValues(context: Context, key: String): List<Double> = chart(context, key).values
+
+    fun chart(context: Context, key: String): RateSeries {
+        val empty = RateSeries(emptyList(), null)
+        val raw = RatesStore.prefs(context).getString(HISTORY + key, null) ?: return empty
+        val samples = try { JSONArray(raw) } catch (_: org.json.JSONException) { return empty }
+        val points = (0 until samples.length()).mapNotNull { i ->
+            val point = samples.optJSONObject(i) ?: return@mapNotNull null
+            val value = point.optDouble("v").takeIf { it.isFinite() && it > 0 } ?: return@mapNotNull null
+            value to point.optLong("t", Long.MIN_VALUE)
         }
+        // Old caches remain visible until the next real download. Do not invent timestamps.
+        val times = points.map { it.second }.takeIf { list ->
+            list.none { it == Long.MIN_VALUE } && list.zipWithNext().all { (a, b) -> a <= b }
+        }.orEmpty()
+        return RateSeries(points.map { it.first }, null, times)
     }
 }

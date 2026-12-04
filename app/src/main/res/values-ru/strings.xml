@@ -32,4 +32,6 @@
     <string name="widget_action_weather">Открыть погоду</string>
     <string name="widget_action_unavailable">Подходящее приложение не найдено</string>
     <string name="material_widgets">MATERIAL YOU • ВИДЖЕТЫ</string>
+    <string name="rates_defaults_scope">Настройки для новых виджетов. Для изменения размещённого виджета нажмите на его заголовок.</string>
+    <string name="rates_instance_scope">Настройки только этого виджета</string>
 </resources>
