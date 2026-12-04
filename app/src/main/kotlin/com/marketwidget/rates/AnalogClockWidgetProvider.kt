@@ -24,8 +24,9 @@ internal enum class AnalogFace(val key: String, val layout: Int, val label: Int)
         fun fromKey(key: String?) = entries.firstOrNull { it.key == key } ?: NUMBERS
         // The null option is the classic digital face. DISCS stays in this enum for
         // compatibility with saved widget IDs, not as an analog picker choice.
-        fun pickerChoices(digital: Boolean): List<AnalogFace?> =
-            if (digital) listOf(PULSE, null, DISCS) else entries.filter { it != DISCS && it != PULSE }
+        fun pickerChoices(digital: Boolean, legacyDiscs: Boolean = false): List<AnalogFace?> =
+            if (digital) if (legacyDiscs) listOf(PULSE, null, DISCS) else listOf(PULSE, null)
+            else entries.filter { it != DISCS && it != PULSE }
     }
 }
 
@@ -79,8 +80,9 @@ internal object AnalogClockViews {
             }
         }.let { if (face == AnalogFace.DISCS) it else WidgetTypography.apply(context, it, side, preview = id == null, variants = variants, imageCount = 5) }
 
-    fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle, frame: DiscFrame? = null) {
-        val selected = face(context, id).let { if (it == AnalogFace.PULSE) AnalogFace.NUMBERS else it }
+    fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle,
+               frame: DiscFrame? = null, forcedFace: AnalogFace? = null) {
+        val selected = (forcedFace ?: face(context, id)).let { if (it == AnalogFace.PULSE) AnalogFace.NUMBERS else it }
         val layers = if (selected == AnalogFace.DISCS) frame ?: DiscFrame(context, LocalTime.now()) else null
         val fallback = SizeF(120f, 120f)
         val sizes = AdaptiveWidgetViews.sizes(options, fallback)
@@ -98,7 +100,7 @@ class AnalogClockWidgetProvider : AppWidgetProvider() {
                 val manager = AppWidgetManager.getInstance(context)
                 WidgetRenderer.updateAll(context)
                 WeatherWidgets.ids(context).forEach { WeatherWidgets.render(context, it) }
-                for (provider in listOf(ClockWidgetProvider(), this)) {
+                for (provider in listOf(ClockWidgetProvider(), this, DiscsWidgetProvider())) {
                     val ids = manager.getAppWidgetIds(android.content.ComponentName(context, provider.javaClass))
                     provider.onUpdate(context, manager, ids)
                 }

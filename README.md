@@ -5,11 +5,15 @@
 Нативная коллекция виджетов для Android 12+ с динамическими цветами Material You (Monet), светлой и тёмной темами. Проект вырос из ALAN G • RATES.
 
 ![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84)
-![Version](https://img.shields.io/badge/version-2.3.1-green)
+![Version](https://img.shields.io/badge/version-2.3.2--alpha01-green)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.2.21-7F52FF)
 ![JDK](https://img.shields.io/badge/JDK-17-437291)
 
-> **Версия 2.3.1**, versionCode 82. [Релизы](https://github.com/Alan-G1/G-Widgets/releases) · [Сборки и тесты](https://github.com/Alan-G1/G-Widgets/actions).
+> **Версия 2.3.2-alpha01**, versionCode 83 (стабильная — 2.3.1). [Релизы](https://github.com/Alan-G1/G-Widgets/releases) · [Сборки и тесты](https://github.com/Alan-G1/G-Widgets/actions).
+
+## Что нового в 2.3.2-alpha01
+
+- G•Clock Discs: отдельный виджет с начальным размером 2×2. Уже установленные Discs сохраняются; для нового размещения выбрать G•Clock Discs в меню виджетов.
 
 ## Что нового в 2.3.1
 
@@ -70,7 +74,7 @@
 1. Скачай APK из [GitHub Releases](https://github.com/Alan-G1/G-Widgets/releases) и установи на Android 12 или новее. Тестовые сборки доступны в [GitHub Actions](https://github.com/Alan-G1/G-Widgets/actions).
 2. Открой G•Widgets хотя бы один раз.
 3. Нажми и удерживай свободное место на рабочем столе → **Виджеты** → **G•Widgets**.
-4. Выбери G•Rates, G•Clock, G•Clock Analog или G•Weather и перетащи на экран.
+4. Выбери G•Rates, G•Clock, G•Clock Discs, G•Clock Analog или G•Weather и перетащи на экран.
 5. Для G•Clock выбери цифровой стиль, для G•Clock Analog — циферблат; для G•Weather найди и выбери город. Нажатие на название города открывает настройки, на температуру — открывает Pixel Weather либо веб-прогноз. В Plus нажатие на плашку иконки открывает настройки.
 
 Для G•Rates настройки инструментов доступны в главном экране приложения и пока общие для всех его экземпляров. Для G•Weather город и кеш хранятся отдельно для каждого экземпляра.
@@ -114,8 +118,8 @@
 
 | Параметр | Значение |
 | --- | --- |
-| Версия | 2.3.1 |
-| versionCode | 82 |
+| Версия | 2.3.2-alpha01 |
+| versionCode | 83 |
 | Application ID | `com.marketwidget.rates` |
 | minSdk / targetSdk / compileSdk | 31 / 35 / 36 |
 | JDK / Kotlin | 17 / 2.2.21 |

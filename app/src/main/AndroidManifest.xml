@@ -51,6 +51,10 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/clock_widget_info" />
         </receiver>
+        <receiver android:name=".DiscsWidgetProvider" android:exported="false" android:label="@string/discs_widget_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/discs_widget_info" />
+        </receiver>
         <receiver android:name=".AnalogClockWidgetProvider" android:exported="false" android:label="@string/analog_clock_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

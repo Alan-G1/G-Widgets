@@ -18,6 +18,7 @@ object WidgetPreviews {
             RatesWidgetProvider::class.java to R.layout.widget_rates_preview,
             ClockWidgetProvider::class.java to R.layout.widget_clock_preview,
             AnalogClockWidgetProvider::class.java to R.layout.widget_analog_preview,
+            DiscsWidgetProvider::class.java to R.layout.widget_discs_preview,
             WeatherWidgetProvider::class.java to R.layout.widget_weather_preview
         )
         items.forEach { (provider, layout) ->
@@ -26,7 +27,10 @@ object WidgetPreviews {
                 try {
                     if (manager.setWidgetPreview(ComponentName(context, provider),
                             AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN,
-                            RemoteViews(context.packageName, layout))) {
+                            if (provider == DiscsWidgetProvider::class.java)
+                                AnalogClockViews.views(context, AnalogFace.DISCS, 120f,
+                                    frame = DiscFrame(context, java.time.LocalTime.of(12, 34)))
+                            else RemoteViews(context.packageName, layout))) {
                         prefs.edit().putLong(key, version).putString("$key.language", language).apply()
                     }
                 } catch (_: RuntimeException) {
