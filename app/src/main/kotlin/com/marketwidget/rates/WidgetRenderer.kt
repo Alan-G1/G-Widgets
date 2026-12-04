@@ -32,6 +32,7 @@ internal object WidgetRenderer {
 
     internal fun build(context: Context, sizes: List<SizeF>, id: Int? = null): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_rates)
+        if (id != null) WidgetAppearance.apply(context, views, android.R.id.background, id)
         val prefs = RatesStore.prefs(context)
         val ordered = RatesPreferences.visible(context, id)
         val visible = RateInstrument.entries.take(ordered.size).toSet()

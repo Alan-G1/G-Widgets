@@ -35,4 +35,16 @@
     <string name="clock_face_classic" translatable="false">Classic</string>
     <string name="rates_defaults_scope">Defaults for new widgets. Tap the title of a placed widget to edit it individually.</string>
     <string name="rates_instance_scope">Settings for this widget only</string>
+    <string name="appearance_title">Appearance</string>
+    <string name="appearance_summary">Set a shared background transparency or customize individual widgets.</string>
+    <string name="appearance_global">Shared transparency</string>
+    <string name="appearance_instances">Placed widgets</string>
+    <string name="appearance_no_widgets">Add a widget to the home screen to customize it individually.</string>
+    <string name="appearance_percent">%1$d%%</string>
+    <string name="appearance_inherits">Shared setting · %1$s</string>
+    <string name="appearance_transparency">Background transparency</string>
+    <string name="appearance_background_only">Only the background changes. Text, charts, clock hands and accent elements remain opaque.</string>
+    <string name="appearance_contrast_hint">0% = opaque background; 100% = transparent. Check readability against your wallpaper. Preview uses a sample background.</string>
+    <string name="appearance_apply">Apply</string>
+    <string name="appearance_use_global">Use shared setting</string>
 </resources>

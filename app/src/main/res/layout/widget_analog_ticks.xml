@@ -4,7 +4,10 @@
     <FrameLayout android:id="@+id/analog_face"
         android:layout_width="120dp" android:layout_height="120dp"
         android:layout_gravity="center" android:layoutDirection="ltr"
-        android:background="@drawable/analog_dial_ticks">
+        android:background="@drawable/analog_dial_discs">
+        <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
+            android:src="@drawable/analog_marks_ticks" android:scaleType="fitXY"
+            android:importantForAccessibility="no" />
         <FrameLayout android:id="@+id/analog_date_box" android:layout_width="27dp" android:layout_height="18dp" android:layout_gravity="end|center_vertical" android:layout_marginEnd="7dp">
             <TextClock android:fontFamily="google-sans" android:id="@+id/analog_date"
             android:layout_width="match_parent" android:layout_height="match_parent"

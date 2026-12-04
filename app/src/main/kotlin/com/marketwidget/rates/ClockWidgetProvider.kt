@@ -24,12 +24,14 @@ class ClockWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onDeleted(context: Context, ids: IntArray) {
+        WidgetAppearance.delete(context, ids)
         AnalogClockViews.delete(context, ids)
         DiscUpdates.schedule(context)
         super.onDeleted(context, ids)
     }
 
     override fun onRestored(context: Context, oldIds: IntArray, newIds: IntArray) {
+        WidgetAppearance.restore(context, oldIds, newIds)
         val styles = oldIds.map { AnalogClockViews.face(context, it) }
         AnalogClockViews.delete(context, oldIds)
         newIds.zip(styles).forEach { (id, selected) ->
@@ -42,7 +44,9 @@ class ClockWidgetProvider : AppWidgetProvider() {
     internal fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
         if (AnalogClockViews.face(context, id) == AnalogFace.PULSE) {
             manager.updateAppWidget(id, AdaptiveWidgetViews.build(options, SizeF(140f, 100f)) { size ->
-                PulseViews.live(context, size.width, size.height, id)
+                PulseViews.live(context, size.width, size.height, id).also {
+                    WidgetAppearance.apply(context, it, android.R.id.background, id)
+                }
             })
             return
         }
@@ -71,7 +75,9 @@ class ClockWidgetProvider : AppWidgetProvider() {
                     setCharSequence(R.id.clock_date, "setFormat24Hour", "MM/dd")
                 }
                 setOnClickPendingIntent(R.id.clock_date, WidgetActionActivity.pending(context, id, WidgetActionActivity.CALENDAR))
-            }.let { WidgetTypography.apply(context, it, (face.width - 20f).coerceAtLeast(24f),
+            }.let {
+                WidgetAppearance.apply(context, it, android.R.id.background, id)
+                WidgetTypography.apply(context, it, (face.width - 20f).coerceAtLeast(24f),
                 variants = variants, imageCount = 3) }
         }
         manager.updateAppWidget(id, views)

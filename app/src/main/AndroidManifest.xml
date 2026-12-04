@@ -36,6 +36,7 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
         </activity>
         <activity android:name=".WeatherSettingsActivity" android:exported="false" />
+        <activity android:name=".AppearanceSettingsActivity" android:exported="false" />
 
         <receiver
             android:name=".RatesWidgetProvider"

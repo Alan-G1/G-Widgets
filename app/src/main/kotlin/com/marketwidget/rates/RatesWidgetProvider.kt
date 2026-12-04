@@ -42,11 +42,13 @@ class RatesWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onDeleted(context: Context, ids: IntArray) {
+        WidgetAppearance.delete(context, ids)
         ids.forEach { RatesPreferences.delete(context, it) }
         super.onDeleted(context, ids)
     }
 
     override fun onRestored(context: Context, oldIds: IntArray, newIds: IntArray) {
+        WidgetAppearance.restore(context, oldIds, newIds)
         RatesPreferences.restore(context, oldIds, newIds)
         super.onRestored(context, oldIds, newIds)
     }
