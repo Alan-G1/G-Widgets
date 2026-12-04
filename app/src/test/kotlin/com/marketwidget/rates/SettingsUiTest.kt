@@ -14,6 +14,19 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class SettingsUiTest {
+    @Test fun ratesHomeTargetsInstalledWidgetBeforeDefaults() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        assertEquals(listOf<Int?>(null), RatesSettingsActivity.homeTargets(intArrayOf()))
+        val single = RatesSettingsActivity.homeTargets(intArrayOf(147)).single()
+        assertEquals(147, single)
+        val intent = RatesSettingsActivity.settingsIntent(activity, single)
+        assertEquals(147, intent.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, -1))
+        assertEquals(listOf<Int?>(147, 161, null),
+            RatesSettingsActivity.homeTargets(intArrayOf(161, 147)))
+        assertFalse(RatesSettingsActivity.settingsIntent(activity, null)
+            .hasExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID))
+    }
+
     @Test fun categoriesHaveEqualMeasuredBounds() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val group = SettingsUi.categoryGroup(activity)

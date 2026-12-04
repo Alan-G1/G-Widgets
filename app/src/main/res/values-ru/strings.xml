@@ -48,4 +48,6 @@
     <string name="appearance_contrast_hint">0% — непрозрачный фон, 100% — прозрачный. Проверьте читаемость на обоях. В предпросмотре используется условный фон.</string>
     <string name="appearance_apply">Применить</string>
     <string name="appearance_use_global">Использовать общую настройку</string>
+    <string name="rates_choose_widget">Выберите виджет G•Rates</string>
+    <string name="rates_new_defaults">Настройки новых виджетов</string>
 </resources>

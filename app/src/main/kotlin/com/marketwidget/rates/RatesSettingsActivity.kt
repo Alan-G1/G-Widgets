@@ -2,6 +2,8 @@ package com.marketwidget.rates
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.appwidget.AppWidgetManager
+import android.content.Intent
 import android.content.ClipData
 import android.view.DragEvent
 import android.view.Gravity
@@ -50,6 +52,10 @@ class RatesSettingsActivity : Activity() {
         requireViewById<View>(R.id.rates_back).setOnClickListener { finish() }
         requireViewById<TextView>(R.id.rates_scope).setText(
             if (widgetId == null) R.string.rates_defaults_scope else R.string.rates_instance_scope)
+        requireViewById<View>(R.id.rates_new_defaults).apply {
+            visibility = if (widgetId != null) View.VISIBLE else View.GONE
+            setOnClickListener { startActivity(settingsIntent(this@RatesSettingsActivity, null)) }
+        }
         bindSelection()
         bindOrder()
         bindPeriod()
@@ -60,6 +66,13 @@ class RatesSettingsActivity : Activity() {
         }
 
 
+    }
+
+    /** Defaults are only a template; do not unnecessarily refresh installed widgets. */
+    private fun applyInstanceChange(refresh: Boolean) {
+        val id = widgetId ?: return
+        WidgetRenderer.update(this, AppWidgetManager.getInstance(this), intArrayOf(id))
+        if (refresh) RefreshScheduler.refreshNow(this, replace = true)
     }
 
     private fun bindSource() {
@@ -94,10 +107,8 @@ class RatesSettingsActivity : Activity() {
         for ((source, button) in buttons) button.setOnClickListener {
             if (source != RatesPreferences.source(this, widgetId)) {
                 RatesPreferences.saveSource(this, source, widgetId)
-                RatesStore.setStatus(this, QuoteStatus.REFRESHING)
                 paint()
-                WidgetRenderer.updateAll(this)
-                RefreshScheduler.refreshNow(this, replace = true)
+                applyInstanceChange(refresh = true)
             }
         }
         paint()
@@ -134,8 +145,7 @@ class RatesSettingsActivity : Activity() {
             if (period != RatesPreferences.period(this, widgetId)) {
                 RatesPreferences.savePeriod(this, period, widgetId)
                 paint()
-                WidgetRenderer.updateAll(this)
-                RefreshScheduler.refreshNow(this, replace = true)
+                applyInstanceChange(refresh = true)
             }
         }
         paint()
@@ -160,7 +170,7 @@ class RatesSettingsActivity : Activity() {
             order.add(target, from)
             arrange()
             RatesPreferences.saveOrder(this, order, widgetId)
-            WidgetRenderer.updateAll(this)
+            applyInstanceChange(refresh = false)
         }
         // Keep scrolling while a dragged card is near the viewport edge.
         var scrollStep = 0
@@ -257,9 +267,38 @@ class RatesSettingsActivity : Activity() {
                 } else {
                     prefs.edit().putBoolean(instrument.showKey, checked).apply()
                     updateCount()
-                    WidgetRenderer.updateAll(this)
-                    if (checked) RefreshScheduler.refreshNow(this, replace = true)
+                    applyInstanceChange(refresh = checked)
                 }
+            }
+        }
+    }
+    companion object {
+        internal fun homeTargets(ids: IntArray): List<Int?> =
+            if (ids.size <= 1) listOf(ids.singleOrNull()) else ids.sorted().map<Int, Int?> { it } + listOf(null)
+
+        internal fun settingsIntent(activity: Activity, id: Int?): Intent =
+            Intent(activity, RatesSettingsActivity::class.java).apply {
+                if (id != null) putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+            }
+
+        internal fun openFromHome(activity: Activity) {
+            val targets = homeTargets(RatesPreferences.ids(activity))
+            if (targets.size == 1) {
+                activity.startActivity(settingsIntent(activity, targets.single()))
+                return
+            }
+            val choices = targets.map { id ->
+                if (id == null) WeatherChoiceDialog.Option(activity.getString(R.string.rates_new_defaults))
+                else {
+                    val config = RatesPreferences.config(activity, id)
+                    WeatherChoiceDialog.Option(
+                        activity.getString(R.string.widget_name) + " · #" + id,
+                        config.visible.joinToString(" · ") { it.name } + "\n" +
+                            activity.getString(config.source.label) + " · " + activity.getString(config.period.label))
+                }
+            }
+            WeatherChoiceDialog.show(activity, R.string.rates_choose_widget, choices, -1) { index ->
+                activity.startActivity(settingsIntent(activity, targets[index]))
             }
         }
     }
