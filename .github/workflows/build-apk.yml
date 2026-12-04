@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 20
     runs-on: ubuntu-latest
     env:
-      SIGN_COMPATIBLE: ${{ github.repository_id == '1474014962' && (github.ref == 'refs/heads/main' || (github.event.repository.private == true && (github.ref == 'refs/heads/feature/weather-providers' || github.ref == 'refs/heads/fix/2.3.1-widget-reliability'))) }}
+      SIGN_COMPATIBLE: ${{ github.repository_id == '1474014962' && (github.ref == 'refs/heads/main' || (github.event.repository.private == true && github.ref == 'refs/heads/fix/2.3.1-widget-reliability' && github.event_name == 'push' && github.event.head_commit.message == 'release: 2.3.1')) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -133,8 +133,8 @@ jobs:
       ((github.ref == 'refs/heads/main' &&
       ((github.event_name == 'push' && startsWith(github.event.head_commit.message, 'release:')) ||
       (github.event_name == 'workflow_dispatch' && inputs.publish_release == true))) ||
-      (github.event.repository.private == true && github.ref == 'refs/heads/feature/weather-providers' &&
-      github.event_name == 'push' && github.event.head_commit.message == 'release: 2.3.0'))
+      (github.event.repository.private == true && github.ref == 'refs/heads/fix/2.3.1-widget-reliability' &&
+      github.event_name == 'push' && github.event.head_commit.message == 'release: 2.3.1'))
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -167,14 +167,14 @@ jobs:
             echo "::error::Release already exists; choose a new version."
             exit 1
           fi
-          # One-time promotion of the owner-approved 2.3.0 branch only after
+          # One-time promotion of the owner-approved 2.3.1 branch only after
           # the optimized build, tests and signature verification passed.
-          if [[ "$GITHUB_REF" == "refs/heads/feature/weather-providers" ]]; then
-            test "$VERSION" = "2.3.0"
+          if [[ "$GITHUB_REF" == "refs/heads/fix/2.3.1-widget-reliability" ]]; then
+            test "$VERSION" = "2.3.1"
             gh auth setup-git
-            expected_main="d3828597cf2013a791a5ec5c105b1df1b0c9417d"
+            expected_main="2eb685ef362693f06dff62ae18cfbab3bb011ff1"
             current_main=$(git ls-remote --heads origin refs/heads/main | cut -f1)
-            current_branch=$(git ls-remote --heads origin refs/heads/feature/weather-providers | cut -f1)
+            current_branch=$(git ls-remote --heads origin refs/heads/fix/2.3.1-widget-reliability | cut -f1)
             test "$current_branch" = "$GITHUB_SHA"
             if [[ "$current_main" != "$GITHUB_SHA" ]]; then
               test "$current_main" = "$expected_main"
@@ -184,13 +184,13 @@ jobs:
           fi
           gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "G•Widgets $VERSION" --notes-file "release-notes/$TAG.md" --latest
 
-  cleanup-2-3-0:
+  cleanup-2-3-1:
     # Owner explicitly requested deletion of the merged development branch.
     if: >-
       github.repository_id == '1474014962' &&
       github.event.repository.private == true &&
-      github.ref == 'refs/heads/feature/weather-providers' &&
-      github.event.head_commit.message == 'release: 2.3.0'
+      github.ref == 'refs/heads/fix/2.3.1-widget-reliability' &&
+      github.event.head_commit.message == 'release: 2.3.1'
     needs: release
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -208,8 +208,8 @@ jobs:
         run: |
           set -euo pipefail
           gh auth setup-git
-          gh release view v2.3.0 --repo "$GITHUB_REPOSITORY" >/dev/null
-          ref=refs/heads/feature/weather-providers
+          gh release view v2.3.1 --repo "$GITHUB_REPOSITORY" >/dev/null
+          ref=refs/heads/fix/2.3.1-widget-reliability
           current=$(git ls-remote --heads origin "$ref" | cut -f1)
           [[ -n "$current" ]] || exit 0
           if [[ "$current" != "$GITHUB_SHA" ]]; then

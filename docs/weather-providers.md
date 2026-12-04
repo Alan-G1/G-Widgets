@@ -98,3 +98,7 @@ Release CI correction: use `res/raw/keep_com_marketwidget_rates.xml` (only lower
 ## Widget reliability (2.3.1-alpha01)
 
 Assign missing revision tokens to configured legacy widgets without clearing cached readings. A tap on the stale indicator queues explicit work for that widget; the settings refresh requests all widgets. The first manual attempt bypasses a known transient failure cooldown, not rate limits, permanent errors or unknown legacy cooldowns. Automatic retries keep the existing policy. Isolate the external-app shortcut Activity with empty task affinity and NEW_TASK/CLEAR_TASK, preserving the main settings task. Device verification of Back navigation remains required. [Android special Activity navigation](https://developer.android.com/develop/ui/views/notifications/navigation) · [WorkManager unique work](https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/manage-work) · [Bybit V5 REST endpoints](https://bybit-exchange.github.io/docs/v5/guide).
+
+## Stable 2.3.1
+
+The owner approved 2.3.1-alpha01 on their phone and authorized the stable release. The stable build increments versionCode to 82 without changing the approved widget implementation, dependencies, application ID or signing configuration. CI verifies the optimized signed APK before promotion and publication. [Android app versioning](https://developer.android.com/studio/publish/versioning).
