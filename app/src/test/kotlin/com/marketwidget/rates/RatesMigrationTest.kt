@@ -42,6 +42,21 @@ class RatesMigrationTest {
         assertNull(RateBadge.change(Double.NaN, 1.0))
     }
 
+    @Test fun bybitTickerFallsBackToMirrorOnlyOnFailure() {
+        val urls = mutableListOf<String>()
+        val payload = """{"retCode":0,"result":{"list":[{"lastPrice":"123.4500"}]}}"""
+        assertEquals("123.45", BybitRates.price("BTCUSDT") { url ->
+            urls += url
+            if (url.startsWith("https://api.bybit.com")) throw java.net.SocketTimeoutException()
+            payload
+        })
+        assertEquals(listOf("https://api.bybit.com", "https://api.bytick.com"), urls.map { it.substringBefore("/v5/") })
+        urls.clear()
+        assertEquals("123.45", BybitRates.price("BTCUSDT") { url -> urls += url; payload })
+        assertEquals(1, urls.size)
+        assertTrue(urls.single().startsWith("https://api.bybit.com"))
+    }
+
     @Test fun bybitReferenceIsLastClosedCandleBeforeCutoff() {
         val json = """{"retCode":0,"result":{"list":[
             ["80","","","","100"], ["90","","","","110"], ["100","","","","120"], ["110","","","","130"]

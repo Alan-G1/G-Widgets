@@ -24,6 +24,17 @@ class WeatherRefreshPolicyTest {
         assertTrue(WeatherRefreshPolicy.due(0, true, now, now))
     }
 
+    @Test fun explicitRefreshBypassesOnlyTransientCooldown() {
+        val p = WeatherRefreshPolicy
+        val blocked = now + p.RETRY_DELAY
+        assertTrue(p.due(now - 1000, true, blocked, now, manual = true, failure = WeatherRefreshPolicy.Failure.TRANSIENT))
+        assertFalse(p.due(now - 1000, true, blocked, now, failure = WeatherRefreshPolicy.Failure.TRANSIENT))
+        assertFalse(p.due(0, true, blocked, now, manual = true, failure = WeatherRefreshPolicy.Failure.RATE_LIMIT))
+        assertFalse(p.due(0, true, blocked, now, manual = true, failure = WeatherRefreshPolicy.Failure.CLIENT))
+        assertFalse(p.due(0, true, blocked, now, manual = true))
+        assertTrue(p.due(now - 1000, false, 0, now, manual = true))
+    }
+
     @Test fun retryNetworkAndServerErrorsButRespectLimits() {
         val p = WeatherRefreshPolicy
         for (error in listOf(SocketTimeoutException(), UnknownHostException(), WeatherHttpException(503), WeatherHttpException(408))) {

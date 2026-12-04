@@ -11,6 +11,7 @@ import android.util.SizeF
 import android.widget.RemoteViews
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
+import androidx.work.Data
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
@@ -35,8 +36,16 @@ internal object WeatherWidgets {
     }
     internal fun invalidateReading(edit: android.content.SharedPreferences.Editor) = edit
         .remove("temp").remove("temp_celsius").remove("weather_code").remove("is_day").remove("updated")
-        .remove("failed").remove("condition").remove("forecast").remove("retry_after")
+        .remove("failed").remove("condition").remove("forecast").remove("retry_after").remove("failure_kind")
         .putString("revision", java.util.UUID.randomUUID().toString())
+
+    // Assign a revision to a configured legacy widget without clearing cached readings.
+    internal fun ensureRevision(p: android.content.SharedPreferences): String =
+        synchronized(lock) {
+            p.getString("revision", null) ?: java.util.UUID.randomUUID().toString().also {
+                p.edit().putString("revision", it).apply()
+            }
+        }
 
     fun style(context: Context, id: Int): WeatherStyle =
         WeatherStyle.fromKey(prefs(context, id).getString("style", null))
@@ -51,8 +60,9 @@ internal object WeatherWidgets {
             .putString("lat", city.latitude.toString()).putString("lon", city.longitude.toString())
             .putString("style", style.key)
         if (source == null) edit.remove("model_override") else edit.putString("model_override", source.apiModel)
-        val changed = oldCity != city || oldSource != effective || p.getString("revision", null) == null
+        val changed = oldCity != city || oldSource != effective
         if (changed) invalidateReading(edit)
+        else if (p.getString("revision", null) == null) edit.putString("revision", java.util.UUID.randomUUID().toString())
         val needsFetch = changed || p.getLong("updated", 0L) == 0L
         edit.apply()
         needsFetch
@@ -144,6 +154,7 @@ internal object WeatherWidgets {
         views.setContentDescription(R.id.weather_stale_indicator,
             context.getString(R.string.weather_stale_refresh))
         val intent = Intent(context, WeatherWidgetProvider::class.java).setAction(ACTION_REFRESH)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
         views.setOnClickPendingIntent(R.id.weather_stale_indicator, PendingIntent.getBroadcast(context, id, intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
     }
@@ -172,9 +183,26 @@ internal object WeatherWidgets {
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork("g-weather-manual", if (replace) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP, request)
     }
+    fun manualRefresh(context: Context, id: Int = AppWidgetManager.INVALID_APPWIDGET_ID) {
+        val active = ids(context)
+        if (active.isEmpty()) return
+        if (id != AppWidgetManager.INVALID_APPWIDGET_ID && (id !in active || city(context, id) == null)) return
+        val request = OneTimeWorkRequestBuilder<WeatherWorker>()
+            .setInputData(Data.Builder().putBoolean(WeatherWorker.INPUT_MANUAL, true)
+                .putInt(WeatherWorker.INPUT_MANUAL_WIDGET, id).build())
+            .setConstraints(constraints())
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, WeatherRefreshPolicy.RETRY_DELAY, TimeUnit.MILLISECONDS)
+            .build()
+        WorkManager.getInstance(context).enqueueUniqueWork("g-weather-user-$id", ExistingWorkPolicy.REPLACE, request)
+    }
+    fun cancelManual(context: Context, id: Int) {
+        WorkManager.getInstance(context).cancelUniqueWork("g-weather-user-$id")
+    }
+
     fun cancel(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(PERIODIC)
         WorkManager.getInstance(context).cancelUniqueWork("g-weather-manual")
+        cancelManual(context, AppWidgetManager.INVALID_APPWIDGET_ID)
     }
 }
 
@@ -191,10 +219,17 @@ class WeatherWidgetProvider : AppWidgetProvider() {
     }
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        if (intent.action == WeatherWidgets.ACTION_REFRESH) WeatherWidgets.refresh(context)
+        if (intent.action == WeatherWidgets.ACTION_REFRESH) {
+            WeatherWidgets.manualRefresh(context, intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,
+                AppWidgetManager.INVALID_APPWIDGET_ID))
+        } else if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            val ids = WeatherWidgets.ids(context)
+            if (ids.isNotEmpty()) onUpdate(context, AppWidgetManager.getInstance(context), ids)
+        }
     }
     override fun onDeleted(context: Context, ids: IntArray) {
         synchronized(WeatherWidgets.lock) { ids.forEach { WeatherWidgets.prefs(context, it).edit().clear().apply() } }
+        ids.forEach { WeatherWidgets.cancelManual(context, it) }
         super.onDeleted(context, ids)
     }
     override fun onDisabled(context: Context) {
