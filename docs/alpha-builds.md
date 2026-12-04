@@ -11,3 +11,5 @@
 - Android Developers: [Version your app](https://developer.android.com/studio/publish/versioning), [Sign your app](https://developer.android.com/studio/publish/app-signing), [How app updates work](https://developer.android.com/google/play/app-updates).
 
 С 2.3.0 CI собирает release-вариант с R8 и удалением неиспользуемых ресурсов; локальные debug-сборки и модульные тесты остаются доступны. Артефакт `G-Widgets-r8-mapping` — только для диагностики, не устанавливать. [R8](https://developer.android.com/topic/performance/app-optimization/enable-app-optimization).
+
+- Для 2.3.1 владелец подтвердил alpha01 (versionCode 81) на устройстве и согласовал стабильный выпуск (82). Релизный коммит переносится из `fix/2.3.1-widget-reliability` в `main` только после успешной подписанной сборки и проверок; после публикации удаляется только неизменившаяся объединённая ветка. Временное разрешение подписи ограничено этой веткой и событием релизного push.
