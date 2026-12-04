@@ -23,6 +23,8 @@ class SettingsUiTest {
             R.drawable.weather_partly, R.color.widget_icon_gram) {})
         group.addView(SettingsUi.category(activity, R.string.home_clocks, R.string.home_clocks_hint,
             R.drawable.ic_category_clock, R.color.widget_icon_mnt) {})
+        group.addView(SettingsUi.category(activity, R.string.appearance_title, R.string.appearance_home_hint,
+            R.drawable.ic_category_transparency, R.color.widget_icon_btc) {})
         for (width in listOf(320, 400)) {
             group.measure(View.MeasureSpec.makeMeasureSpec(SettingsUi.dp(activity, width), View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
@@ -34,6 +36,18 @@ class SettingsUiTest {
                 assertEquals(first.measuredWidth, group.getChildAt(i).measuredWidth)
             }
         }
+    }
+
+    @Test fun transparencySummaryIsCompactWithoutChangingTitle() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val root = LinearLayout(activity)
+        val summary = SettingsUi.preference(activity, root, R.string.appearance_global, "35%", summarySp = 13f) {}
+        val labels = (root.getChildAt(0) as LinearLayout).getChildAt(0) as LinearLayout
+        val title = labels.getChildAt(0) as android.widget.TextView
+        fun sp(value: Float) = android.util.TypedValue.applyDimension(
+            android.util.TypedValue.COMPLEX_UNIT_SP, value, activity.resources.displayMetrics)
+        assertEquals(sp(17f), title.textSize, .01f)
+        assertEquals(sp(13f), summary.textSize, .01f)
     }
 
     @Test fun settingsScrollWithoutVisibleScrollbar() {

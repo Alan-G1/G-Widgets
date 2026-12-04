@@ -58,7 +58,7 @@ internal object SettingsUi {
 
     /** Compact settings row, with the current value below its title. */
     fun preference(activity: Activity, root: LinearLayout, title: Int, value: String,
-                   action: (() -> Unit)? = null): TextView {
+                   summarySp: Float = 15f, action: (() -> Unit)? = null): TextView {
         val row = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -71,7 +71,7 @@ internal object SettingsUi {
         labels.addView(label(activity, activity.getString(title), 17f, true).apply {
             setPadding(0, 0, 0, dp(activity, 4))
         })
-        val summary = label(activity, value, 15f).apply { setPadding(0, 0, 0, 0) }
+        val summary = label(activity, value, summarySp).apply { setPadding(0, 0, 0, 0) }
         labels.addView(summary)
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
         if (action != null) {

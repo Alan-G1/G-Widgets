@@ -68,6 +68,11 @@ internal object WeatherWidgets {
         needsFetch
     }
     fun render(context: Context, id: Int, options: Bundle? = null) = synchronized(lock) {
+        AppWidgetManager.getInstance(context).updateAppWidget(id, buildViews(context, id, options))
+    }
+
+    /** The appearance editor uses the same cached weather rendering without publishing. */
+    internal fun buildViews(context: Context, id: Int, options: Bundle? = null): RemoteViews = synchronized(lock) {
         val p = prefs(context, id)
         val city = city(context, id)
         val time = p.getLong("updated", 0L)
@@ -100,7 +105,7 @@ internal object WeatherWidgets {
         val hostOptions = options ?: manager.getAppWidgetOptions(id)
         val variants = AdaptiveWidgetViews.sizes(hostOptions, fallback).size
         val selectedStyle = style(context, id)
-        val views = AdaptiveWidgetViews.build(hostOptions, fallback) { size ->
+        AdaptiveWidgetViews.build(hostOptions, fallback) { size ->
             if (selectedStyle == WeatherStyle.PULSE) {
                 val pulse = WeatherPulseViews.views(context, size.width, size.height, displayed, icon, variants, unit)
                 val configure = Intent(context, WeatherConfigActivity::class.java)
@@ -148,7 +153,6 @@ internal object WeatherWidgets {
             WidgetTypography.apply(context, views, (face.width - 20f).coerceAtLeast(24f),
                 variants = variants, imageCount = 2)
         }
-        manager.updateAppWidget(id, views)
     }
     internal fun applyFreshnessIndicator(context: Context, views: RemoteViews, id: Int, stale: Boolean) {
         views.setViewVisibility(R.id.weather_stale_indicator,

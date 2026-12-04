@@ -35,7 +35,9 @@
     <string name="clock_face_classic" translatable="false">Classic</string>
     <string name="rates_defaults_scope">Defaults for new widgets. Tap the title of a placed widget to edit it individually.</string>
     <string name="rates_instance_scope">Settings for this widget only</string>
-    <string name="appearance_title">Appearance</string>
+    <string name="appearance_title">Transparency</string>
+    <string name="appearance_home_hint">Widget background transparency</string>
+    <string name="appearance_preview_example">Example: %1$s · %2$s</string>
     <string name="appearance_summary">Set a shared background transparency or customize individual widgets.</string>
     <string name="appearance_global">Shared transparency</string>
     <string name="appearance_instances">Placed widgets</string>
