@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 20
     runs-on: ubuntu-latest
     env:
-      SIGN_COMPATIBLE: ${{ github.repository_id == '1474014962' && (github.ref == 'refs/heads/main' || (github.event.repository.private == true && github.ref == 'refs/heads/feature/weather-providers')) }}
+      SIGN_COMPATIBLE: ${{ github.repository_id == '1474014962' && (github.ref == 'refs/heads/main' || (github.event.repository.private == true && (github.ref == 'refs/heads/feature/weather-providers' || github.ref == 'refs/heads/fix/2.3.1-widget-reliability'))) }}
     steps:
       - uses: actions/checkout@v4
         with:
