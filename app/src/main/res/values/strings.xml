@@ -49,4 +49,6 @@
     <string name="appearance_contrast_hint">0% = opaque background; 100% = transparent. Check readability against your wallpaper. Preview uses a sample background.</string>
     <string name="appearance_apply">Apply</string>
     <string name="appearance_use_global">Use shared setting</string>
+    <string name="rates_choose_widget">Choose a G•Rates widget</string>
+    <string name="rates_new_defaults">Settings for new widgets</string>
 </resources>

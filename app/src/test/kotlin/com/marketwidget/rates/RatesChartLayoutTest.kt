@@ -71,6 +71,50 @@ class RatesChartLayoutTest {
         }
     }
 
+    @Test fun changingInstalledPeriodUpdatesHeaderChartAndBadgeWithoutChangingOtherWidget() {
+        val first = 801
+        val second = 802
+        val prefs = RatesStore.prefs(context)
+        prefs.edit().clear().commit()
+        RatesPreferences.delete(context, first)
+        RatesPreferences.delete(context, second)
+        try {
+            RatesPreferences.savePeriod(context, RatePeriod.MONTH)
+            for (id in listOf(first, second)) {
+                val local = RatesPreferences.prefs(context, id)
+                for (instrument in RateInstrument.entries)
+                    local.edit().putBoolean(instrument.showKey, instrument == RateInstrument.USD).commit()
+            }
+            val key = RateInstrument.USD.quoteKey
+            prefs.edit().putString(key, "100")
+                .putLong(RatesStore.QUOTE_TIME_PREFIX + key, System.currentTimeMillis()).commit()
+            RatesHistory.replaceValues(context, RatePeriod.MONTH.cacheKey(RateInstrument.USD),
+                RateSeries(listOf(80.0, 100.0), 80.0))
+            RatesHistory.replaceValues(context, RatePeriod.WEEK.cacheKey(RateInstrument.USD),
+                RateSeries(listOf(125.0, 100.0), 125.0))
+            fun render(id: Int) = WidgetRenderer.build(context, listOf(SizeF(250f, 320f)), id)
+                .apply(context, FrameLayout(context))
+            fun header(root: View) = root.findViewById<android.widget.TextView>(R.id.header_sources).text.toString()
+            fun badge(root: View) = root.findViewById<ImageView>(R.id.usd_badge).contentDescription.toString()
+            assertTrue(header(render(first)).contains(context.getString(R.string.rates_period_month)))
+            val target = requireNotNull(RatesSettingsActivity.homeTargets(intArrayOf(first)).single())
+            RatesPreferences.savePeriod(context, RatePeriod.WEEK, target)
+            val changed = render(first)
+            assertTrue(header(changed).contains(context.getString(R.string.rates_period_week)))
+            assertTrue(changed.findViewById<ImageView>(R.id.usd_chart).contentDescription.toString()
+                .contains(context.getString(R.string.rates_period_week)))
+            assertTrue(badge(changed).contains("20"))
+            val unchanged = render(second)
+            assertTrue(header(unchanged).contains(context.getString(R.string.rates_period_month)))
+            assertTrue(badge(unchanged).contains("25"))
+            assertEquals(RatePeriod.MONTH, RatesPreferences.period(context))
+        } finally {
+            RatesPreferences.delete(context, first)
+            RatesPreferences.delete(context, second)
+            prefs.edit().clear().commit()
+        }
+    }
+
     @Test fun sortedWidgetUsesFirstSlotForEthAndPreservesPreferenceKeys() {
         val prefs = RatesStore.prefs(context)
         prefs.edit().clear().commit()

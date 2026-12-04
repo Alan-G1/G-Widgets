@@ -600,6 +600,13 @@
 
         </LinearLayout>
 
+        <Button android:id="@+id/rates_new_defaults" style="@style/ExpressiveFilledButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:visibility="gone"
+            android:text="@string/rates_new_defaults" />
+
         <Button android:id="@+id/refresh_now" style="@style/ExpressiveFilledButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

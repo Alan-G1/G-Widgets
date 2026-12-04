@@ -16,7 +16,7 @@ class MainActivity : Activity() {
         root.addView(categories, android.widget.LinearLayout.LayoutParams(-1, -2))
         categories.addView(SettingsUi.category(this, R.string.home_rates, R.string.home_rates_hint,
             R.drawable.ic_category_rates, R.color.widget_icon_usd) {
-            startActivity(Intent(this, RatesSettingsActivity::class.java))
+            RatesSettingsActivity.openFromHome(this)
         })
         categories.addView(SettingsUi.category(this, R.string.home_weather, R.string.home_weather_hint,
             R.drawable.weather_partly, R.color.widget_icon_gram) {
