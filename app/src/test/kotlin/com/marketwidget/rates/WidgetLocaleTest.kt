@@ -87,8 +87,9 @@ class WidgetLocaleTest {
         }
     }
 
-    @Test fun discsAreOfferedOnlyByDigitalPickerWithoutInvalidatingLegacyKeys() {
-        assertEquals(listOf(AnalogFace.PULSE, null, AnalogFace.DISCS), AnalogFace.pickerChoices(true))
+    @Test fun newDiscsUseDedicatedProviderWithoutInvalidatingLegacyKeys() {
+        assertEquals(listOf(AnalogFace.PULSE, null), AnalogFace.pickerChoices(true))
+        assertEquals(listOf(AnalogFace.PULSE, null, AnalogFace.DISCS), AnalogFace.pickerChoices(true, legacyDiscs = true))
         assertEquals(5, AnalogFace.pickerChoices(false).size)
         assertFalse(AnalogFace.pickerChoices(false).contains(AnalogFace.DISCS))
         assertFalse(AnalogFace.pickerChoices(false).contains(AnalogFace.PULSE))
@@ -129,7 +130,7 @@ class WidgetLocaleTest {
             assertNotNull(root.findViewById<View>(R.id.analog_face))
         }
         for (layout in listOf(R.layout.widget_clock_preview, R.layout.widget_weather_preview,
-                R.layout.widget_rates_preview, R.layout.widget_analog_preview)) {
+                R.layout.widget_rates_preview, R.layout.widget_analog_preview, R.layout.widget_discs_preview)) {
             assertNotNull(RemoteViews(context.packageName, layout).apply(context, FrameLayout(context)))
         }
     }

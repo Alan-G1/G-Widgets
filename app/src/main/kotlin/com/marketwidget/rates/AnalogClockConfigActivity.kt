@@ -58,9 +58,10 @@ class AnalogClockConfigActivity : Activity() {
         val manager = AppWidgetManager.getInstance(this)
         val provider = manager.getAppWidgetInfo(id)?.provider
         val digital = provider?.className == ClockWidgetProvider::class.java.name
+        val discs = provider?.className == DiscsWidgetProvider::class.java.name
         if (id == AppWidgetManager.INVALID_APPWIDGET_ID ||
             provider?.packageName != packageName ||
-            (!digital && provider.className != AnalogClockWidgetProvider::class.java.name)) {
+            (!digital && !discs && provider.className != AnalogClockWidgetProvider::class.java.name)) {
             finish()
             return
         }
@@ -103,7 +104,8 @@ class AnalogClockConfigActivity : Activity() {
         val previewSide = (resources.configuration.screenWidthDp - 64).coerceIn(100, 220)
         // Null represents the existing digital time-and-date style. Preserve the legacy
         // Discs preference for analog instances, but never offer it to new analog widgets.
-        val choices = AnalogFace.pickerChoices(digital)
+        val choices = if (discs) listOf(AnalogFace.DISCS)
+            else AnalogFace.pickerChoices(digital, digital && AnalogClockViews.face(this, id) == AnalogFace.DISCS)
         choices.forEach { face ->
             val label = face?.label ?: R.string.clock_face_classic
             val previewHeight = if (face == null || face == AnalogFace.PULSE)
@@ -145,7 +147,8 @@ class AnalogClockConfigActivity : Activity() {
                 if (face == null) AnalogClockViews.delete(this, intArrayOf(id))
                 else AnalogClockViews.save(this, id, face)
                 if (digital) ClockWidgetProvider().render(this, manager, id, manager.getAppWidgetOptions(id))
-                else AnalogClockViews.render(this, manager, id, manager.getAppWidgetOptions(id))
+                else AnalogClockViews.render(this, manager, id, manager.getAppWidgetOptions(id),
+                    forcedFace = if (discs) AnalogFace.DISCS else null)
                 DiscUpdates.schedule(this)
                 setResult(RESULT_OK, result)
                 finish()

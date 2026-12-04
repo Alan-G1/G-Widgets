@@ -102,3 +102,7 @@ Assign missing revision tokens to configured legacy widgets without clearing cac
 ## Stable 2.3.1
 
 The owner approved 2.3.1-alpha01 on their phone and authorized the stable release. The stable build increments versionCode to 82 without changing the approved widget implementation, dependencies, application ID or signing configuration. CI verifies the optimized signed APK before promotion and publication. [Android app versioning](https://developer.android.com/studio/publish/versioning).
+
+## Square Discs default (2.3.2-alpha01)
+
+The shared digital provider advertises a 2×1 default, so a square Discs face is constrained by its height. A separate G•Clock Discs provider requests 2×2 while keeping the existing rendering, alarm scheduling, preferences for legacy instances, and Classic/Plus/Weather sizing unchanged. The launcher owns the widget allocation; installed legacy widgets can be resized manually. Test new placement on Pixel Launcher and Smart Launcher. [Android sizing](https://developer.android.com/develop/ui/views/appwidgets/layouts).

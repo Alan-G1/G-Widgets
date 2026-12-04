@@ -39,7 +39,7 @@ internal object DiscUpdates {
         (manager.getAppWidgetIds(ComponentName(context, AnalogClockWidgetProvider::class.java)) +
             manager.getAppWidgetIds(ComponentName(context, ClockWidgetProvider::class.java))).filter {
             AnalogClockViews.face(context, it) == AnalogFace.DISCS
-        }
+        } + manager.getAppWidgetIds(ComponentName(context, DiscsWidgetProvider::class.java)).toList()
 
     fun schedule(context: Context) {
         val now = System.currentTimeMillis()
@@ -105,7 +105,7 @@ internal object DiscUpdates {
         val selected = ids(context, manager)
         if (selected.isNotEmpty()) {
             val frame = DiscFrame(context, local, if (now - due in 0L..3000L) local.minusMinutes(1) else null)
-            for (id in selected) AnalogClockViews.render(context, manager, id, manager.getAppWidgetOptions(id), frame)
+            for (id in selected) AnalogClockViews.render(context, manager, id, manager.getAppWidgetOptions(id), frame, AnalogFace.DISCS)
         }
         if (due == 0L || WidgetTypography.needsClockUpdates(context)) refreshLive(context)
         schedule(context)
