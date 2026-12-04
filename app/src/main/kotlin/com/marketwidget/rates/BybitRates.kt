@@ -6,8 +6,21 @@ internal object BybitRates {
     private const val PRIMARY = "https://api.bybit.com"
     private const val MIRROR = "https://api.bytick.com"
 
-    fun price(symbol: String): String {
-        val response = JSONObject(RatesHttp.get("$PRIMARY/v5/market/tickers?category=spot&symbol=$symbol"))
+    fun price(symbol: String, fetch: (String) -> String = { RatesHttp.get(it) }): String {
+        val path = "/v5/market/tickers?category=spot&symbol=$symbol"
+        var primaryFailure: Exception? = null
+        for (host in listOf(PRIMARY, MIRROR)) {
+            try {
+                return parsePrice(fetch(host + path), symbol)
+            } catch (e: Exception) {
+                if (primaryFailure == null) primaryFailure = e
+            }
+        }
+        throw IllegalStateException("Bybit " + primaryFailure?.message.orEmpty(), primaryFailure)
+    }
+
+    private fun parsePrice(json: String, symbol: String): String {
+        val response = JSONObject(json)
         check(response.optInt("retCode", -1) == 0) { "Bybit API error: " + response.optString("retMsg") }
         val tickers = response.getJSONObject("result").getJSONArray("list")
         check(tickers.length() > 0) { "No Spot ticker for $symbol" }

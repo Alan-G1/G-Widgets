@@ -5,11 +5,17 @@
 Нативная коллекция виджетов для Android 12+ с динамическими цветами Material You (Monet), светлой и тёмной темами. Проект вырос из ALAN G • RATES.
 
 ![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84)
-![Version](https://img.shields.io/badge/version-2.3.0-green)
+![Version](https://img.shields.io/badge/version-2.3.1--alpha01-green)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.2.21-7F52FF)
 ![JDK](https://img.shields.io/badge/JDK-17-437291)
 
-> **Версия 2.3.0**, versionCode 80. [Релизы](https://github.com/Alan-G1/G-Widgets/releases) · [Сборки и тесты](https://github.com/Alan-G1/G-Widgets/actions).
+> **Версия в этой ветке 2.3.1-alpha01**, versionCode 81 (последний стабильный релиз — 2.3.0). [Релизы](https://github.com/Alan-G1/G-Widgets/releases) · [Сборки и тесты](https://github.com/Alan-G1/G-Widgets/actions).
+
+## Что нового в 2.3.1-alpha01
+
+- G•Rates: резервный REST API Bybit для текущих котировок.
+- G•Weather: миграция старых виджетов без потери кэша; ручное обновление после временной ошибки с сохранением ограничений HTTP 429.
+- G•Clock/G•Weather: отдельный стек для перехода в сторонние приложения. Требуется проверка жеста «Назад» на устройстве.
 
 ## Что нового в 2.3.0
 
@@ -106,8 +112,8 @@
 
 | Параметр | Значение |
 | --- | --- |
-| Версия | 2.3.0 |
-| versionCode | 80 |
+| Версия | 2.3.1-alpha01 |
+| versionCode | 81 |
 | Application ID | `com.marketwidget.rates` |
 | minSdk / targetSdk / compileSdk | 31 / 35 / 36 |
 | JDK / Kotlin | 17 / 2.2.21 |

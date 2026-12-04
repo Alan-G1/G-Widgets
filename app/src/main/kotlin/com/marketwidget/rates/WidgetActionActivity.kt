@@ -27,7 +27,8 @@ class WidgetActionActivity : Activity() {
             val launch = Intent(context, WidgetActionActivity::class.java)
                 .setAction(action)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            // Empty manifest affinity keeps the settings task untouched.
             // Action differentiates clock/calendar/weather; requestCode differentiates instances.
             return PendingIntent.getActivity(context, widgetId, launch,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

@@ -40,6 +40,25 @@ class WeatherPulseTest {
         p.edit().clear().commit()
     }
 
+    @Test fun legacyRevisionMigrationPreservesCacheAndIsIdempotent() {
+        val id = 12346
+        val p = WeatherWidgets.prefs(context, id)
+        p.edit().clear().putString("city", "Berlin").putString("lat", "52.52")
+            .putString("lon", "13.405").putString("temp_celsius", "12.5")
+            .putLong("updated", 42L).commit()
+        val revision = WeatherWidgets.ensureRevision(p)
+        assertTrue(revision.isNotBlank())
+        assertEquals(revision, WeatherWidgets.ensureRevision(p))
+        assertEquals("Berlin", p.getString("city", null))
+        assertEquals("12.5", p.getString("temp_celsius", null))
+        assertEquals(42L, p.getLong("updated", 0))
+        p.edit().remove("revision").commit()
+        assertFalse(WeatherWidgets.saveConfig(context, id, WeatherCity("Berlin", 52.52, 13.405), null))
+        assertNotNull(p.getString("revision", null))
+        assertEquals("12.5", p.getString("temp_celsius", null))
+        p.edit().clear().commit()
+    }
+
     @Test fun geometryNeverDependsOnTemperatureAndFitsAllSupportedValues() {
         val font = Typeface.create(context.resources.getFont(R.font.google_sans), 700, false)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = font }

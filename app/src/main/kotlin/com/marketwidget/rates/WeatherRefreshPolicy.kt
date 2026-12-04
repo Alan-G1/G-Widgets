@@ -31,9 +31,12 @@ internal object WeatherRefreshPolicy {
     fun stale(updated: Long, now: Long): Boolean =
         updated > 0 && now - updated !in 0..STALE_AFTER
 
-    fun due(updated: Long, failed: Boolean, blockedUntil: Long, now: Long): Boolean =
-        (blockedUntil <= now || blockedUntil - now > RATE_LIMIT_DELAY) &&
-            (failed || updated <= 0 || now - updated !in 0 until FRESH_FOR)
+    fun due(updated: Long, failed: Boolean, blockedUntil: Long, now: Long,
+            manual: Boolean = false, failure: Failure? = null): Boolean {
+        val blocked = blockedUntil > now && blockedUntil - now <= RATE_LIMIT_DELAY
+        if (blocked && !(manual && failure == Failure.TRANSIENT)) return false
+        return manual || failed || updated <= 0 || now - updated !in 0 until FRESH_FOR
+    }
 
     fun shouldRetry(failure: Failure, attempt: Int): Boolean =
         failure.retryable && attempt < MAX_RETRIES
