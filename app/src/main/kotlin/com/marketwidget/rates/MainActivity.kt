@@ -26,9 +26,10 @@ class MainActivity : Activity() {
             R.drawable.ic_category_clock, R.color.widget_icon_mnt) {
             WeatherChoiceDialog.showInfo(this, R.string.home_clocks, R.string.home_clocks_info)
         })
-        SettingsUi.preference(this, root, R.string.appearance_title, getString(R.string.appearance_summary)) {
+        categories.addView(SettingsUi.category(this, R.string.appearance_title, R.string.appearance_home_hint,
+            R.drawable.ic_category_transparency, R.color.widget_icon_btc) {
             startActivity(Intent(this, AppearanceSettingsActivity::class.java))
-        }
+        })
         root.addView(SettingsUi.label(this, getString(R.string.widget_collection_hint), 14f))
 
         WidgetPreviews.publish(this)

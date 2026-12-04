@@ -34,7 +34,9 @@
     <string name="material_widgets">MATERIAL YOU • ВИДЖЕТЫ</string>
     <string name="rates_defaults_scope">Настройки для новых виджетов. Для изменения размещённого виджета нажмите на его заголовок.</string>
     <string name="rates_instance_scope">Настройки только этого виджета</string>
-    <string name="appearance_title">Оформление</string>
+    <string name="appearance_title">Прозрачность</string>
+    <string name="appearance_home_hint">Прозрачность фона виджетов</string>
+    <string name="appearance_preview_example">Пример: %1$s · %2$s</string>
     <string name="appearance_summary">Общая прозрачность фона или индивидуальная настройка виджетов.</string>
     <string name="appearance_global">Общая прозрачность</string>
     <string name="appearance_instances">Размещённые виджеты</string>

@@ -11,7 +11,7 @@ import android.widget.LinearLayout
 import android.view.ContextThemeWrapper
 import com.google.android.material.slider.Slider
 import com.google.android.material.slider.LabelFormatter
-import android.widget.TextView
+import com.google.android.material.slider.TickVisibilityMode
 
 class AppearanceSettingsActivity : Activity() {
     private var draft = 0
@@ -46,7 +46,7 @@ class AppearanceSettingsActivity : Activity() {
         root.addView(SettingsUi.label(this, getString(R.string.appearance_title), 28f, true))
         root.addView(SettingsUi.label(this, getString(R.string.appearance_summary), 15f))
         SettingsUi.preference(this, root, R.string.appearance_global,
-            percent(WidgetAppearance.default(this))) { open(GLOBAL) }
+            percent(WidgetAppearance.default(this)), summarySp = 13f) { open(GLOBAL) }
         root.addView(SettingsUi.label(this, getString(R.string.appearance_instances), 19f, true))
         val targets = WidgetAppearance.targets(this)
         if (targets.isEmpty()) root.addView(SettingsUi.label(this, getString(R.string.appearance_no_widgets), 15f))
@@ -55,7 +55,7 @@ class AppearanceSettingsActivity : Activity() {
             val state = if (own == null) getString(R.string.appearance_inherits, percent(WidgetAppearance.default(this)))
                 else percent(own)
             val detail = "${target.detail} · #${target.id}\n$state"
-            SettingsUi.preference(this, root, target.title, detail) { open(target.id) }
+            SettingsUi.preference(this, root, target.title, detail, summarySp = 13f) { open(target.id) }
         }
     }
 
@@ -75,18 +75,25 @@ class AppearanceSettingsActivity : Activity() {
                 getColor(R.color.widget_icon_gram))).apply { cornerRadius = dp(24).toFloat() }
             setPadding(dp(24), dp(24), dp(24), dp(24))
         }
-        val sample = TextView(this).apply {
-            text = "12:34"
-            typeface = android.graphics.Typeface.create(resources.getFont(R.font.google_sans), 700, false)
-            textSize = 34f
-            gravity = Gravity.CENTER
-            setTextColor(getColor(R.color.widget_text_primary))
-            setBackgroundResource(R.drawable.widget_background)
-            backgroundTintList = WidgetAppearance.tint(this@AppearanceSettingsActivity, draft)
-            importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        val previewTarget = target ?: WidgetAppearance.targets(this).let { targets ->
+            targets.firstOrNull { WidgetAppearance.override(this, it.id) == null } ?: targets.firstOrNull()
         }
-        preview.addView(sample, FrameLayout.LayoutParams(-1, dp(96), Gravity.CENTER))
-        root.addView(preview, LinearLayout.LayoutParams(-1, dp(144)))
+        if (target == null && previewTarget != null) {
+            root.addView(SettingsUi.label(this, getString(R.string.appearance_preview_example,
+                getString(previewTarget.title), previewTarget.detail), 13f))
+        }
+        val rendered = AppearancePreview.create(this, previewTarget, preview)
+        val maxWidth = (resources.configuration.screenWidthDp - 44 - 48).coerceAtLeast(72)
+        val scale = minOf(1f, maxWidth / rendered.size.width, 320f / rendered.size.height)
+        preview.setPadding(0, 0, 0, 0)
+        rendered.view.scaleX = scale
+        rendered.view.scaleY = scale
+        preview.addView(rendered.view, FrameLayout.LayoutParams(
+            dp(rendered.size.width.toInt().coerceAtLeast(1)),
+            dp(rendered.size.height.toInt().coerceAtLeast(1)), Gravity.CENTER))
+        root.addView(preview, LinearLayout.LayoutParams(-1,
+            dp((rendered.size.height * scale).toInt() + 40)))
+        rendered.background.backgroundTintList = WidgetAppearance.tint(this, draft)
         val value = SettingsUi.label(this, percent(draft), 20f, true)
         root.addView(value)
         val slider = Slider(ContextThemeWrapper(this, com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar)).apply {
@@ -95,6 +102,7 @@ class AppearanceSettingsActivity : Activity() {
             stepSize = 5f
             this.value = draft.toFloat()
             labelBehavior = LabelFormatter.LABEL_GONE
+            tickVisibilityMode = TickVisibilityMode.TICK_VISIBILITY_HIDDEN
             contentDescription = getString(R.string.appearance_transparency)
             trackActiveTintList = ColorStateList.valueOf(getColor(R.color.widget_button_bg))
             trackInactiveTintList = ColorStateList.valueOf(getColor(R.color.widget_divider))
@@ -107,7 +115,7 @@ class AppearanceSettingsActivity : Activity() {
             draft = selected.toInt()
             value.text = percent(draft)
             bar.stateDescription = percent(draft)
-            sample.backgroundTintList = WidgetAppearance.tint(this@AppearanceSettingsActivity, draft)
+            rendered.background.backgroundTintList = WidgetAppearance.tint(this@AppearanceSettingsActivity, draft)
         }
         slider.stateDescription = percent(draft)
         root.addView(SettingsUi.label(this, getString(R.string.appearance_contrast_hint), 13f))
