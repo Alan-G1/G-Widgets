@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SIGN_COMPATIBLE: >-
-        ${{ github.repository_id == '1474014962' && (github.ref == 'refs/heads/main' || (github.event.repository.private == true && github.ref == 'refs/heads/fix/2.3.1-widget-reliability' && github.event_name == 'push' && github.event.head_commit.message == 'release: 2.3.1')) }}
+        ${{ github.repository_id == '1474014962' && (github.ref == 'refs/heads/main' || (github.event.repository.private == true && (github.ref == 'refs/heads/fix/rates-optimization' || (github.ref == 'refs/heads/fix/2.3.1-widget-reliability' && github.event_name == 'push' && github.event.head_commit.message == 'release: 2.3.1')))) }}
     steps:
       - uses: actions/checkout@v4
         with:
