@@ -34,4 +34,16 @@
     <string name="material_widgets">MATERIAL YOU • ВИДЖЕТЫ</string>
     <string name="rates_defaults_scope">Настройки для новых виджетов. Для изменения размещённого виджета нажмите на его заголовок.</string>
     <string name="rates_instance_scope">Настройки только этого виджета</string>
+    <string name="appearance_title">Оформление</string>
+    <string name="appearance_summary">Общая прозрачность фона или индивидуальная настройка виджетов.</string>
+    <string name="appearance_global">Общая прозрачность</string>
+    <string name="appearance_instances">Размещённые виджеты</string>
+    <string name="appearance_no_widgets">Добавьте виджет на рабочий стол для индивидуальной настройки.</string>
+    <string name="appearance_percent">%1$d%%</string>
+    <string name="appearance_inherits">Общая настройка · %1$s</string>
+    <string name="appearance_transparency">Прозрачность фона</string>
+    <string name="appearance_background_only">Меняется только фон. Текст, графики, стрелки и акцентные элементы остаются непрозрачными.</string>
+    <string name="appearance_contrast_hint">0% — непрозрачный фон, 100% — прозрачный. Проверьте читаемость на обоях. В предпросмотре используется условный фон.</string>
+    <string name="appearance_apply">Применить</string>
+    <string name="appearance_use_global">Использовать общую настройку</string>
 </resources>

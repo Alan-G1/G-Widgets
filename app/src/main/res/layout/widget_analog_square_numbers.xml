@@ -4,7 +4,10 @@
     <FrameLayout android:id="@+id/analog_face"
         android:layout_width="120dp" android:layout_height="120dp"
         android:layout_gravity="center" android:layoutDirection="ltr"
-        android:background="@drawable/analog_dial_square_numbers">
+        android:background="@drawable/analog_dial_discs">
+        <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
+            android:src="@drawable/analog_marks_square_numbers" android:scaleType="fitXY"
+            android:importantForAccessibility="no" />
         <FrameLayout android:id="@+id/analog_number_12_box" android:layout_width="48dp" android:layout_height="34dp" android:layout_gravity="top|center_horizontal" android:layout_marginTop="2dp">
             <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500" android:id="@+id/analog_number_12"
             android:layout_width="match_parent" android:layout_height="match_parent"

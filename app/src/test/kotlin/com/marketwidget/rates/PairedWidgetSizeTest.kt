@@ -48,8 +48,14 @@ class PairedWidgetSizeTest {
                 parser.eventType != XmlPullParser.END_DOCUMENT) parser.next()
             assertEquals(2, parser.getAttributeIntValue(ns, "targetCellWidth", -1))
             assertEquals(2, parser.getAttributeIntValue(ns, "targetCellHeight", -1))
-            assertEquals(R.dimen.paired_widget_min_width, parser.getAttributeResourceValue(ns, "minResizeWidth", 0))
-            assertEquals(R.dimen.paired_widget_min_width, parser.getAttributeResourceValue(ns, "minResizeHeight", 0))
+            val dims = res.obtainAttributes(parser, intArrayOf(android.R.attr.minWidth, android.R.attr.minHeight,
+                android.R.attr.minResizeWidth, android.R.attr.minResizeHeight))
+            try {
+                assertEquals(110f, dims.getDimension(0, -1f), .01f)
+                assertEquals(110f, dims.getDimension(1, -1f), .01f)
+                assertEquals(100f, dims.getDimension(2, -1f), .01f)
+                assertEquals(100f, dims.getDimension(3, -1f), .01f)
+            } finally { dims.recycle() }
         } finally { parser.close() }
         assertEquals(144f, AnalogClockViews.side(144f, 160f), .01f)
     }

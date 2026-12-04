@@ -56,6 +56,7 @@ internal object AnalogClockViews {
             setViewLayoutWidth(R.id.analog_face, side, dp)
             setViewLayoutHeight(R.id.analog_face, side, dp)
             if (id != null) {
+                WidgetAppearance.apply(context, this, R.id.analog_face, id)
                 setOnClickPendingIntent(R.id.analog_face,
                     WidgetActionActivity.pending(context, id, WidgetActionActivity.CLOCK))
             }
@@ -126,12 +127,14 @@ class AnalogClockWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onDeleted(context: Context, ids: IntArray) {
+        WidgetAppearance.delete(context, ids)
         AnalogClockViews.delete(context, ids)
         DiscUpdates.schedule(context)
         super.onDeleted(context, ids)
     }
 
     override fun onRestored(context: Context, oldIds: IntArray, newIds: IntArray) {
+        WidgetAppearance.restore(context, oldIds, newIds)
         val faces = oldIds.map { AnalogClockViews.face(context, it) }
         AnalogClockViews.delete(context, oldIds)
         newIds.zip(faces).forEach { (id, face) -> AnalogClockViews.save(context, id, face) }

@@ -22,9 +22,15 @@ class DiscsWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onDeleted(context: Context, ids: IntArray) {
+        WidgetAppearance.delete(context, ids)
         AnalogClockViews.delete(context, ids)
         super.onDeleted(context, ids)
         DiscUpdates.schedule(context)
+    }
+
+    override fun onRestored(context: Context, oldIds: IntArray, newIds: IntArray) {
+        WidgetAppearance.restore(context, oldIds, newIds)
+        super.onRestored(context, oldIds, newIds)
     }
 
     override fun onDisabled(context: Context) {

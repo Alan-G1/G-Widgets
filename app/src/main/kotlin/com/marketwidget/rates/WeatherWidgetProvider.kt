@@ -119,6 +119,7 @@ internal object WeatherWidgets {
                 pulse.setContentDescription(R.id.weather_pulse_temp, context.getString(R.string.weather_reading_description,
                     condition, reading, context.getString(R.string.widget_action_weather)))
                 applyFreshnessIndicator(context, pulse, id, stale)
+                WidgetAppearance.apply(context, pulse, android.R.id.background, id)
                 return@build pulse
             }
             val face = ClassicWidgetViews.face(size)
@@ -143,6 +144,7 @@ internal object WeatherWidgets {
             views.setOnClickPendingIntent(R.id.weather_icon, openWeather)
             views.setOnClickPendingIntent(R.id.weather_temp, openWeather)
             applyFreshnessIndicator(context, views, id, stale)
+            WidgetAppearance.apply(context, views, android.R.id.background, id)
             WidgetTypography.apply(context, views, (face.width - 20f).coerceAtLeast(24f),
                 variants = variants, imageCount = 2)
         }
@@ -227,7 +229,13 @@ class WeatherWidgetProvider : AppWidgetProvider() {
             if (ids.isNotEmpty()) onUpdate(context, AppWidgetManager.getInstance(context), ids)
         }
     }
+    override fun onRestored(context: Context, oldIds: IntArray, newIds: IntArray) {
+        WidgetAppearance.restore(context, oldIds, newIds)
+        super.onRestored(context, oldIds, newIds)
+    }
+
     override fun onDeleted(context: Context, ids: IntArray) {
+        WidgetAppearance.delete(context, ids)
         synchronized(WeatherWidgets.lock) { ids.forEach { WeatherWidgets.prefs(context, it).edit().clear().apply() } }
         ids.forEach { WeatherWidgets.cancelManual(context, it) }
         super.onDeleted(context, ids)
