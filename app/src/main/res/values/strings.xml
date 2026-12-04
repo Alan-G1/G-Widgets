@@ -7,7 +7,7 @@
     <string name="clock_widget_description">Digital clocks — Classic, Discs and Plus</string>
     <string name="weather_widget_name">G•Weather</string>
     <string name="weather_widget_description">Temperature and conditions for a selected city</string>
-    <string name="widget_collection_hint">Add G•Rates, G•Clock, G•Clock Analog or G•Weather from the widget picker. Choose a style for either clock or a city for the weather widget. Tap the city to change it.</string>
+    <string name="widget_collection_hint">Add G•Rates, G•Clock, G•Clock Discs, G•Clock Analog or G•Weather from the widget picker. Choose a style for either clock or a city for the weather widget. Tap the city to change it.</string>
     <string name="weather_choose_city">Choose a city</string>
     <string name="weather_no_data">No weather data</string>
     <string name="weather_preview_condition">Cloudy</string>

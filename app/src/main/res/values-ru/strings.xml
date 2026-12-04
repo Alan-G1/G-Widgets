@@ -7,7 +7,7 @@
     <string name="clock_widget_description">Цифровые часы — Classic, Discs и Plus</string>
     <string name="weather_widget_name">G•Weather</string>
     <string name="weather_widget_description">Температура и погодные условия выбранного города</string>
-    <string name="widget_collection_hint">Добавьте G•Rates, G•Clock, G•Clock Analog или G•Weather через меню виджетов. Для часов выберите стиль, для погоды — город. Нажмите на город, чтобы изменить его.</string>
+    <string name="widget_collection_hint">Добавьте G•Rates, G•Clock, G•Clock Discs, G•Clock Analog или G•Weather через меню виджетов. Для часов выберите стиль, для погоды — город. Нажмите на город, чтобы изменить его.</string>
     <string name="weather_choose_city">Выбрать город</string>
     <string name="weather_no_data">Нет данных о погоде</string>
     <string name="weather_preview_condition">Облачно</string>

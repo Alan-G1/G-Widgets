@@ -39,6 +39,21 @@ class PairedWidgetSizeTest {
         assertEquals(48f, res.getDimension(R.dimen.paired_widget_min_height), .01f)
     }
 
+    @Test fun discsHaveIndependentSquareDefaultWithoutChangingPairedProviders() {
+        val res = RuntimeEnvironment.getApplication().resources
+        val ns = "http://schemas.android.com/apk/res/android"
+        val parser = res.getXml(R.xml.discs_widget_info)
+        try {
+            while (parser.eventType != XmlPullParser.START_TAG &&
+                parser.eventType != XmlPullParser.END_DOCUMENT) parser.next()
+            assertEquals(2, parser.getAttributeIntValue(ns, "targetCellWidth", -1))
+            assertEquals(2, parser.getAttributeIntValue(ns, "targetCellHeight", -1))
+            assertEquals(R.dimen.paired_widget_min_width, parser.getAttributeResourceValue(ns, "minResizeWidth", 0))
+            assertEquals(R.dimen.paired_widget_min_width, parser.getAttributeResourceValue(ns, "minResizeHeight", 0))
+        } finally { parser.close() }
+        assertEquals(144f, AnalogClockViews.side(144f, 160f), .01f)
+    }
+
     @Test fun classicWeatherSupportsSameCompactAndSquareSizesAsClock() {
         for ((w,h) in listOf(72f to 48f, 72f to 72f, 88f to 88f, 100f to 48f, 150f to 100f, 140f to 140f, 140f to 220f, 240f to 100f)) {
             val clock = WidgetSizing.clock(w,h)
