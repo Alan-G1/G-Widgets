@@ -11,4 +11,6 @@
     <string name="analog_face_discs" translatable="false">Discs</string>
     <string name="disc_exact_updates">Enable precise updates for Discs</string>
     <string name="clock_exact_updates">Enable precise clock updates for Google Sans</string>
+    <string name="discs_widget_name">G•Clock Discs</string>
+    <string name="discs_widget_description">Square clock with rotating digit discs</string>
 </resources>

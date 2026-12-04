@@ -5,13 +5,15 @@
 Нативная коллекция виджетов для Android 12+ с динамическими цветами Material You (Monet), светлой и тёмной темами. Проект вырос из ALAN G • RATES.
 
 ![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84)
-![Version](https://img.shields.io/badge/version-2.3.2--alpha02-green)
+![Version](https://img.shields.io/badge/version-2.3.2--alpha03-green)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.2.21-7F52FF)
 ![JDK](https://img.shields.io/badge/JDK-17-437291)
 
-> **Версия 2.3.2-alpha02**, versionCode 84 (стабильная — 2.3.1). [Релизы](https://github.com/Alan-G1/G-Widgets/releases) · [Сборки и тесты](https://github.com/Alan-G1/G-Widgets/actions).
+> **Версия 2.3.2-alpha03**, versionCode 85 (стабильная — 2.3.1). [Релизы](https://github.com/Alan-G1/G-Widgets/releases) · [Сборки и тесты](https://github.com/Alan-G1/G-Widgets/actions).
 
-## Что нового в 2.3.2-alpha02
+## Что нового в 2.3.2-alpha03
+
+- G•Clock Discs: отдельный пункт меню виджетов с начальным размером 2×2. Старые экземпляры сохраняются; для нового размещения выбрать G•Clock Discs. Все улучшения G•Rates включены в ту же сборку.
 
 - Индивидуальные настройки G•Rates: инструменты, порядок, период графика и источник валют. Нажатие заголовка открывает настройки конкретного виджета; в приложении — настройки по умолчанию для новых экземпляров. Старые настройки копируются при первом обращении.
 - Пакетные запросы Bybit Spot для нескольких инструментов с резервным сервером; общий кэш, дедупликация запросов по инструменту, источнику и периоду.
@@ -66,7 +68,8 @@
 | Виджет | Возможности |
 | --- | --- |
 | **G•Rates** | 9 валютных и криптовалютных пар, исторические мини-графики, выбор и порядок инструментов |
-| **G•Clock** | Plus (живые секунды), Classic (время и дата), Discs (диски), системный формат 12/24 часа |
+| **G•Clock** | Plus (живые секунды), Classic (время и дата), системный формат 12/24 часа |
+| **G•Clock Discs** | Вращающиеся цифры, начальный размер 2×2; старые экземпляры поддерживаются |
 | **G•Clock Analog** | Classic, Minimal, Frame, Orbit, Index |
 | **G•Weather** | Classic (температура, иконка, город) и Plus (иконка в плашке, температура Bold) |
 
@@ -77,7 +80,7 @@
 1. Скачай APK из [GitHub Releases](https://github.com/Alan-G1/G-Widgets/releases) и установи на Android 12 или новее. Тестовые сборки доступны в [GitHub Actions](https://github.com/Alan-G1/G-Widgets/actions).
 2. Открой G•Widgets хотя бы один раз.
 3. Нажми и удерживай свободное место на рабочем столе → **Виджеты** → **G•Widgets**.
-4. Выбери G•Rates, G•Clock, G•Clock Analog или G•Weather и перетащи на экран.
+4. Выбери G•Rates, G•Clock, G•Clock Discs, G•Clock Analog или G•Weather и перетащи на экран.
 5. Для G•Clock выбери цифровой стиль, для G•Clock Analog — циферблат; для G•Weather найди и выбери город. Нажатие на название города открывает настройки, на температуру — открывает Pixel Weather либо веб-прогноз. В Plus нажатие на плашку иконки открывает настройки.
 
 Для G•Rates настройки по умолчанию доступны в главном экране приложения; нажатие заголовка размещённого виджета открывает его индивидуальные настройки. Для G•Weather город и кеш хранятся отдельно для каждого экземпляра.
@@ -121,8 +124,8 @@
 
 | Параметр | Значение |
 | --- | --- |
-| Версия | 2.3.2-alpha02 |
-| versionCode | 84 |
+| Версия | 2.3.2-alpha03 |
+| versionCode | 85 |
 | Application ID | `com.marketwidget.rates` |
 | minSdk / targetSdk / compileSdk | 31 / 35 / 36 |
 | JDK / Kotlin | 17 / 2.2.21 |
