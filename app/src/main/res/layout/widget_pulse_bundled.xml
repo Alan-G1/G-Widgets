@@ -19,7 +19,7 @@
                 android:layout_marginLeft="4dp">
                 <FrameLayout android:id="@+id/pulse_minute_pill"
                     android:layout_width="match_parent" android:layout_height="29dp"
-                    android:layout_gravity="center" android:background="@drawable/pulse_seconds_background"
+                    android:layout_gravity="center" android:background="@drawable/clock_plus_minute_background"
                     android:importantForAccessibility="no" />
                 <TextClock android:id="@+id/pulse_minute"
                     android:layout_width="match_parent" android:layout_height="match_parent"

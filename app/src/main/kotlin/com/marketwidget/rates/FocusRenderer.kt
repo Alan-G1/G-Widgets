@@ -102,7 +102,7 @@ internal object FocusRenderer {
         val headerWidth = width - if (refresh) 48f else 0f
         val iconWidth = if (compact) 16f else 22f
         val badgeWidth = if (headerWidth < 150f) 50f else 66f
-        val badgeHeight = if (compact && size.height >= 80f) 22f else if (compact) 18f else 16f
+        val badgeHeight = if (compact && size.height >= 80f) 19f else if (compact) 17f else 16f
         val compactRowHeight = maxOf(16f * scale, badgeHeight)
         views.setImageViewResource(R.id.focus_icon, logo(config.primary))
         val label = if (compact || headerWidth < 190f) config.primary.name else config.primary.pair
@@ -120,7 +120,7 @@ internal object FocusRenderer {
             context.getString(R.string.widget_stale_reading, reading.price) else reading.price)
         val density = context.resources.displayMetrics.density
         val badge = if (compact) RateBadge.render(context, reading.change,
-            maxWidthDp = minOf(76f, width * .66f), heightDp = badgeHeight, snug = true)
+            maxWidthDp = minOf(68f, width * .66f), heightDp = badgeHeight, snug = true)
         else RateBadge.render(context, reading.change)
         val actualBadgeWidth = if (compact) badge.bitmap.width / density else badgeWidth
         views.setViewLayoutWidth(R.id.focus_badge, actualBadgeWidth, TypedValue.COMPLEX_UNIT_DIP)

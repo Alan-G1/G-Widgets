@@ -40,7 +40,7 @@ internal object WeatherPulseViews {
         val w = face.width
         val h = face.height
         val density = context.resources.displayMetrics.density
-        val inset = (min(w, h) * .10f).coerceAtLeast(1f)
+        val inset = (min(w, h) * .075f).coerceAtLeast(1f)
         val gap = (min(w, h) * .04f).coerceAtLeast(1f)
         val usable = (w - inset * 2 - gap).coerceAtLeast(2f)
         val readingHeight = (h - inset * 2).coerceAtLeast(1f)
@@ -72,26 +72,24 @@ internal object WeatherPulseViews {
         var high = min(min((fittingWidth - pad).coerceAtLeast(1f) * 100f / refW.coerceAtLeast(1f),
             (readingHeight - pad).coerceAtLeast(1f) * 100f / refH.coerceAtLeast(1f)),
             (fittingWidth - pad).coerceAtLeast(1f) * 100f / (preferredWidth + preferredHeight))
-        fun pillWidth(inkHeight: Float) = min(maxPill, inkHeight * 1.07f).coerceAtLeast(1f)
-        fun pillHeight(inkHeight: Float) = inkHeight * 1.20f
+        fun circleDiameter(inkHeight: Float) = (inkHeight * 1.15f)
+            .coerceIn(1f, min(maxPill, readingHeight).coerceAtLeast(1f))
 
         fun fits(px: Float): Boolean {
             p.textSize = px
             val (maxWidth, maxHeight) = envelope()
-            return pillHeight(maxHeight) + pad <= readingHeight &&
-                maxWidth + pad + pillWidth(maxHeight) <= fittingWidth
+            val diameter = circleDiameter(maxHeight)
+            return maxOf(maxHeight, diameter) + pad <= readingHeight &&
+                maxWidth + pad + diameter <= fittingWidth
         }
         repeat(18) {
             val mid = (low + high) / 2f
             if (fits(mid)) low = mid else high = mid
         }
         p.textSize = low.coerceAtLeast(1f)
-        val inkHeight = envelope().second
-        val pill = pillWidth(inkHeight)
-        val heightWithPadding = pillHeight(inkHeight).coerceIn(1f, readingHeight)
-        val reading = usable - pill
-        return Geometry(inset, gap, pill, heightWithPadding, reading, min(pill, heightWithPadding) * .80f,
-            p.textSize / density, (h - heightWithPadding) / 2f, readingHeight, inset)
+        val diameter = circleDiameter(envelope().second)
+        return Geometry(inset, gap, diameter, diameter, usable - diameter, diameter * .80f,
+            p.textSize / density, (h - diameter) / 2f, readingHeight, inset)
     }
 
     /** Crop to the real outline so its optical center and the pill center coincide.

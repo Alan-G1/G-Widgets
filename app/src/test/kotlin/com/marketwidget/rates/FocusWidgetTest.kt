@@ -30,7 +30,9 @@ class FocusWidgetTest {
     }
 
     @Test fun homeRatesNameMatchesWidgetName() {
-        assertEquals("G•Rates", context.getString(R.string.home_rates))
+        assertEquals("G•Rates Classic", context.getString(R.string.widget_name))
+        assertEquals(context.getString(R.string.widget_name), context.getString(R.string.home_rates))
+        assertEquals("G•Rates Plus", context.getString(R.string.focus_name))
     }
 
     @Test fun configurationsAreIndependentAndRestorePreservesSecondaryCoins() {
@@ -97,7 +99,8 @@ class FocusWidgetTest {
                     assertTrue(price.bottom <= footer.top)
                     assertEquals(title.height, footer.height)
                     val badge = root.findViewById<ImageView>(R.id.focus_badge)
-                    assertTrue(badge.height > (16 * context.resources.displayMetrics.density).toInt())
+                    val density = context.resources.displayMetrics.density
+                    assertEquals(19f, badge.height / density, 1f)
                     assertTrue(root.paddingLeft >= 10)
                     assertEquals(root.paddingLeft, root.paddingRight)
                 } else {

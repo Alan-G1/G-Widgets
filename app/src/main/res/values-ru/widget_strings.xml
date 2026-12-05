@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_content_language">ru</string>
-    <string name="rates_settings_eyebrow">G•RATES · CLASSIC</string>
+    <string name="rates_settings_eyebrow">G•RATES CLASSIC</string>
     <string name="rates_settings_title">Выбери, что важно именно тебе</string>
     <string name="rates_selection_count">%1$d из %2$d выбрано</string>
     <string name="rates_instruments">ИНСТРУМЕНТЫ</string>
@@ -109,7 +109,7 @@
     <string name="focus_secondary_two">Дополнительная криптовалюта 2</string>
     <string name="focus_none">Нет</string>
     <string name="focus_period">Период графика и изменения</string>
-    <string name="focus_add_hint">Добавьте G•Rates Focus через меню виджетов рабочего стола для настройки.</string>
+    <string name="focus_add_hint">Добавьте G•Rates Plus через меню виджетов рабочего стола для настройки.</string>
     <string name="focus_next_period">Период: %1$s. Нажмите для следующего периода.</string>
     <string name="focus_promote">%1$s, %2$s, %3$s. Нажмите, чтобы сделать основной.</string>
 </resources>

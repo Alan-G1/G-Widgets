@@ -11,8 +11,8 @@ A collection of Android home screen widgets with Material 3 Expressive design, d
 
 | Widget | Description |
 | --- | --- |
-| G•Rates | 11 currency and crypto pairs, charts from 24 hours to 1 year |
-| G•Rates Focus | Main cryptocurrency, large chart and up to two additional quotes (alpha) |
+| G•Rates Classic | 11 currency and crypto pairs, charts from 24 hours to 1 year |
+| G•Rates Plus | Main cryptocurrency, large chart and up to two additional quotes (alpha) |
 | G•Clock | Classic and Plus digital clocks |
 | G•Clock Discs | Clock with rotating digits |
 | G•Clock Analog | Five analog clock faces |
@@ -20,7 +20,7 @@ A collection of Android home screen widgets with Material 3 Expressive design, d
 
 Widget settings and background transparency can be customized individually.
 
-In `2.3.3-alpha05`, G•Clock Plus highlights minutes in color, G•Weather Plus has a larger icon tile, and compact G•Rates Focus has a larger percentage badge.
+In `2.3.3-alpha06`, G•Clock Plus uses a rounded rectangle for minutes, G•Weather Plus uses a circular icon background, and compact G•Rates Plus has a smaller percentage badge.
 
 ## Installation
 

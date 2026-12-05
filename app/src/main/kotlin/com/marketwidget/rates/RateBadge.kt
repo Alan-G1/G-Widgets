@@ -42,10 +42,10 @@ internal object RateBadge {
         }
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Typeface.create(context.resources.getFont(R.font.google_sans), 500, false)
-            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, if (snug) 13f else 10f, context.resources.displayMetrics)
+            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, if (snug) 11.5f else 10f, context.resources.displayMetrics)
             textAlign = Paint.Align.CENTER
         }
-        val horizontalPadding = (if (snug) 14f else 10f) * density
+        val horizontalPadding = (if (snug) 11f else 10f) * density
         val available = (width - if (snug) horizontalPadding else 8 * density).coerceAtLeast(1f)
         // Do not stretch glyphs. Shorten very large numbers rather than clipping.
         val display = if (paint.measureText(text) <= available ||
