@@ -7,10 +7,6 @@ import android.util.SizeF
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
-import java.text.DecimalFormat
-import java.text.DecimalFormatSymbols
-import java.util.Locale
-import kotlin.math.abs
 
 internal enum class FocusMode(val layout: Int) {
     COMPACT(R.layout.widget_focus_compact), DUO(R.layout.widget_focus_duo), EXTENDED(R.layout.widget_focus_extended)
@@ -21,8 +17,8 @@ internal object FocusRenderer {
     fun mode(size: SizeF, fontScale: Float = 1f): FocusMode {
         val scale = fontScale.coerceAtLeast(1f)
         return when {
-            size.width >= 220f && size.height >= 250f * scale -> FocusMode.EXTENDED
-            size.width >= 220f && size.height >= 180f * scale -> FocusMode.DUO
+            size.width >= 260f && size.height >= 240f * scale -> FocusMode.EXTENDED
+            size.width >= 130f && size.height >= 166f * scale -> FocusMode.DUO
             else -> FocusMode.COMPACT
         }
     }
@@ -64,12 +60,6 @@ internal object FocusRenderer {
         else -> R.drawable.logo_btc
     }
 
-    private fun changeText(value: Double?): String {
-        if (value == null || !value.isFinite()) return "—"
-        val format = DecimalFormat("0.00", DecimalFormatSymbols.getInstance(Locale.getDefault()))
-        return (if (abs(value) < .005) "" else if (value > 0) "+" else "−") + format.format(abs(value)) + "%"
-    }
-
     private fun fitText(context: Context, views: RemoteViews, id: Int, text: String, sp: Float,
                         widthDp: Float, weight: Int = 500) {
         val metrics = context.resources.displayMetrics
@@ -84,12 +74,12 @@ internal object FocusRenderer {
 
     private val periods = intArrayOf(R.id.focus_period_day, R.id.focus_period_week, R.id.focus_period_month,
         R.id.focus_period_quarter, R.id.focus_period_year)
-    private data class ExtraIds(val root: Int, val icon: Int, val label: Int, val price: Int, val change: Int, val chart: Int)
+    private data class ExtraIds(val root: Int, val icon: Int, val label: Int, val price: Int, val change: Int)
     private val extras = listOf(
         ExtraIds(R.id.focus_extra_1, R.id.focus_extra_1_icon, R.id.focus_extra_1_label,
-            R.id.focus_extra_1_price, R.id.focus_extra_1_change, R.id.focus_extra_1_chart),
+            R.id.focus_extra_1_price, R.id.focus_extra_1_change),
         ExtraIds(R.id.focus_extra_2, R.id.focus_extra_2_icon, R.id.focus_extra_2_label,
-            R.id.focus_extra_2_price, R.id.focus_extra_2_change, R.id.focus_extra_2_chart)
+            R.id.focus_extra_2_price, R.id.focus_extra_2_change)
     )
 
     fun build(context: Context, size: SizeF, requested: FocusConfig, id: Int? = null,
@@ -101,82 +91,94 @@ internal object FocusRenderer {
         val views = RemoteViews(context.packageName, mode.layout)
         if (id != null) WidgetAppearance.apply(context, views, android.R.id.background, id)
         val reading = reading(context, config.primary, config.period, sample)
-        views.setImageViewResource(R.id.focus_icon, logo(config.primary))
-        views.setTextViewText(R.id.focus_label, if (compact || size.width < 260f) config.primary.name else config.primary.pair)
-        val padDp = if (compact || size.width in 250f..259.99f) 5f else 10f
+        val scale = context.resources.configuration.fontScale.coerceAtLeast(1f)
+        val padDp = if (compact || size.width < 220f) 6f else 10f
         val padPx = (padDp * context.resources.displayMetrics.density + .5f).toInt()
         views.setViewPadding(android.R.id.background, padPx, padPx, padPx, padPx)
         val width = (size.width - 2 * padDp).coerceAtLeast(1f)
-        if (compact) views.setViewLayoutWidth(R.id.focus_badge, 54f, TypedValue.COMPLEX_UNIT_DIP)
-        fitText(context, views, R.id.focus_price, reading.price, if (compact) 23f else 30f,
-            if (compact) width else width - 48f, 700)
+        val refresh = !compact && (extended || size.width >= 280f)
+        val headerWidth = width - if (refresh) 48f else 0f
+        val iconWidth = if (compact) 16f else 22f
+        val badgeWidth = if (headerWidth < 150f) 50f else 66f
+        views.setImageViewResource(R.id.focus_icon, logo(config.primary))
+        val label = if (compact || headerWidth < 190f) config.primary.name else config.primary.pair
+        fitText(context, views, R.id.focus_label, label, if (compact) 12f else 13f,
+            headerWidth - iconWidth - badgeWidth - 4f)
+        views.setViewLayoutWidth(R.id.focus_badge, badgeWidth, TypedValue.COMPLEX_UNIT_DIP)
+        val priceSp = if (compact) minOf(34f, (size.height - 2 * padDp - 20f).coerceAtLeast(20f) * .85f / scale) else 30f
+        val priceWidth = headerWidth - when {
+            compact -> 34f
+            extended -> 0f
+            else -> 48f
+        }
+        fitText(context, views, R.id.focus_price, reading.price, priceSp, priceWidth, 700)
         views.setContentDescription(R.id.focus_price, if (reading.stale)
             context.getString(R.string.widget_stale_reading, reading.price) else reading.price)
         val badge = RateBadge.render(context, reading.change)
         views.setImageViewBitmap(R.id.focus_badge, badge.bitmap)
         views.setContentDescription(R.id.focus_badge, context.getString(R.string.rates_change_description,
             context.getString(config.period.label), badge.text))
-        val budget = WidgetRaster.perImage(context, variants, 8)
-        val extrasHeight = if (compact || config.secondary.isEmpty()) 0f else if (extended) config.secondary.size * 48f + 4f else 52f
-        val chartHeight = (size.height - (if (compact) 106f else 116f) - extrasHeight).coerceAtLeast(8f)
-        views.setImageViewBitmap(R.id.focus_chart, sparkline(context, reading.series.values, reading.series.timestamps,
-            widthDp = (width - if (extended) 56f else 0f).coerceAtLeast(8f),
-            heightDp = chartHeight, budget = budget, grid = extended, strokeDp = 2f))
-        views.setContentDescription(R.id.focus_chart, context.getString(R.string.rates_chart_description,
-            config.primary.pair, context.getString(config.period.label)))
-        if (extended) {
-            val lo = reading.series.values.minOrNull()
-            val hi = reading.series.values.maxOrNull()
-            fun axis(value: Double?) = WidgetRenderer.format(value?.toString(), config.primary.precision.coerceAtMost(4), "")
-            views.setTextViewText(R.id.focus_axis_high, axis(hi))
-            views.setTextViewText(R.id.focus_axis_mid, axis(if (lo != null && hi != null) (lo + hi) / 2 else null))
-            views.setTextViewText(R.id.focus_axis_low, axis(lo))
-        }
-        val cycle = compact || width < 240f
-        if (!compact) {
-            views.setViewVisibility(R.id.focus_periods, if (cycle) View.GONE else View.VISIBLE)
-            views.setViewVisibility(R.id.focus_period_next, if (cycle) View.VISIBLE else View.GONE)
-        }
-        if (cycle) {
-            views.setTextViewText(R.id.focus_period_next, context.getString(config.period.label) + "  ›")
-            views.setContentDescription(R.id.focus_period_next, context.getString(R.string.focus_next_period,
-                context.getString(config.period.label)))
-            if (id != null) views.setOnClickPendingIntent(R.id.focus_period_next,
-                FocusWidgets.action(context, id, FocusWidgetProvider.ACTION_NEXT))
+        if (compact) {
+            views.setTextViewText(R.id.focus_period_label, context.getString(config.period.label))
         } else {
-            for ((index, period) in RatePeriod.entries.withIndex()) {
-                val viewId = periods[index]
-                views.setInt(viewId, "setBackgroundResource",
-                    if (period == config.period) R.drawable.focus_period_active else R.drawable.focus_period_idle)
-                if (id != null) views.setOnClickPendingIntent(viewId,
-                    FocusWidgets.action(context, id, FocusWidgetProvider.ACTION_PERIOD, period.name))
+            val cardHeight = (if (extended) 52f else 64f) * scale
+            val extrasHeight = if (config.secondary.isEmpty()) 0f else cardHeight + 6f
+            val headerHeight = if (extended) maxOf(48f, 60f * scale) else 22f + maxOf(48f, 38f * scale)
+            val chartHeight = (size.height - 2 * padDp - headerHeight -
+                (if (extended) 48f else 0f) - extrasHeight).coerceAtLeast(8f)
+            val budget = WidgetRaster.perImage(context, variants, 8)
+            views.setImageViewBitmap(R.id.focus_chart, sparkline(context, reading.series.values, reading.series.timestamps,
+                widthDp = (width - if (extended) 56f else 0f).coerceAtLeast(8f),
+                heightDp = chartHeight, budget = budget, grid = extended, strokeDp = 2f))
+            views.setContentDescription(R.id.focus_chart, context.getString(R.string.rates_chart_description,
+                config.primary.pair, context.getString(config.period.label)))
+            if (extended) {
+                val lo = reading.series.values.minOrNull()
+                val hi = reading.series.values.maxOrNull()
+                fun axis(value: Double?) = WidgetRenderer.format(value?.toString(), config.primary.precision.coerceAtMost(4), "")
+                views.setTextViewText(R.id.focus_axis_high, axis(hi))
+                views.setTextViewText(R.id.focus_axis_mid, axis(if (lo != null && hi != null) (lo + hi) / 2 else null))
+                views.setTextViewText(R.id.focus_axis_low, axis(lo))
+                for ((index, period) in RatePeriod.entries.withIndex()) {
+                    val viewId = periods[index]
+                    views.setInt(viewId, "setBackgroundResource",
+                        if (period == config.period) R.drawable.focus_period_active else R.drawable.focus_period_idle)
+                    if (id != null) views.setOnClickPendingIntent(viewId,
+                        FocusWidgets.action(context, id, FocusWidgetProvider.ACTION_PERIOD, period.name))
+                }
+            } else {
+                views.setTextViewText(R.id.focus_period_next, context.getString(config.period.label) + " ›")
+                views.setContentDescription(R.id.focus_period_next, context.getString(R.string.focus_next_period,
+                    context.getString(config.period.label)))
+                if (id != null) views.setOnClickPendingIntent(R.id.focus_period_next,
+                    FocusWidgets.action(context, id, FocusWidgetProvider.ACTION_NEXT))
             }
-        }
-        if (!compact) {
             views.setViewVisibility(R.id.focus_extras, if (config.secondary.isEmpty()) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.focus_extra_gap, if (config.secondary.size == 2) View.VISIBLE else View.GONE)
+            val cardWidth = (width - if (config.secondary.size == 2) 6f else 0f) /
+                config.secondary.size.coerceAtLeast(1)
             for ((index, slot) in extras.withIndex()) {
                 val instrument = config.secondary.getOrNull(index)
                 views.setViewVisibility(slot.root, if (instrument == null) View.GONE else View.VISIBLE)
                 if (instrument == null) continue
+                views.setViewLayoutHeight(slot.root, cardHeight, TypedValue.COMPLEX_UNIT_DIP)
                 val item = reading(context, instrument, config.period, sample)
                 views.setImageViewResource(slot.icon, logo(instrument))
-                views.setTextViewText(slot.label, instrument.name)
-                fitText(context, views, slot.price, item.price, 14f,
-                    if (extended) width * .42f else width / config.secondary.size - 12f)
-                views.setTextViewText(slot.change, changeText(item.change))
-                views.setTextColor(slot.change, context.getColor(when {
-                    item.change == null || abs(item.change) < .005 -> R.color.widget_text_secondary
-                    item.change > 0 -> R.color.rates_badge_up
-                    else -> R.color.rates_badge_down
-                }))
-                if (extended) views.setImageViewBitmap(slot.chart,
-                    sparkline(context, item.series.values, item.series.timestamps, budget = budget))
+                val extraBadgeWidth = minOf(if (extended) 60f else 66f, (if (extended) cardWidth * .46f else cardWidth - 12f).coerceAtLeast(1f))
+                fitText(context, views, slot.label, instrument.name, 11f, cardWidth - 30f - if (extended) extraBadgeWidth else 0f)
+                fitText(context, views, slot.price, item.price, 15f, cardWidth - 12f)
+                val extraBadge = RateBadge.render(context, item.change)
+                views.setViewLayoutWidth(slot.change, extraBadgeWidth, TypedValue.COMPLEX_UNIT_DIP)
+                views.setImageViewBitmap(slot.change, extraBadge.bitmap)
+                views.setContentDescription(slot.change, context.getString(R.string.rates_change_description,
+                    context.getString(config.period.label), extraBadge.text))
                 views.setContentDescription(slot.root, context.getString(R.string.focus_promote, instrument.pair,
-                    item.price, changeText(item.change)))
+                    item.price, extraBadge.text))
                 if (id != null) views.setOnClickPendingIntent(slot.root,
                     FocusWidgets.action(context, id, FocusWidgetProvider.ACTION_PROMOTE, instrument.name))
             }
-            if (id != null) views.setOnClickPendingIntent(R.id.focus_refresh,
+            views.setViewVisibility(R.id.focus_refresh, if (refresh) View.VISIBLE else View.GONE)
+            if (refresh && id != null) views.setOnClickPendingIntent(R.id.focus_refresh,
                 FocusWidgets.action(context, id, FocusWidgetProvider.ACTION_REFRESH))
         }
         if (id != null) views.setOnClickPendingIntent(R.id.focus_header, FocusWidgets.settings(context, id))

@@ -27,7 +27,7 @@ internal data class FocusConfig(
 
 internal object FocusWidgets {
     val instruments get() = RateInstrument.entries.filter { it.cbrId == null }
-    val fallback = SizeF(250f, 200f)
+    val fallback = SizeF(280f, 280f)
     fun ids(context: Context): IntArray = AppWidgetManager.getInstance(context)
         .getAppWidgetIds(ComponentName(context, FocusWidgetProvider::class.java))
     private fun prefs(context: Context, id: Int) =

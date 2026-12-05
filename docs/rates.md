@@ -10,6 +10,12 @@
 
 ## G•Rates Focus
 
-Один провайдер и отдельные настройки по ID. Начальный размер 4×3, изменение в обеих осях до 2×2 и выше. Фактические размеры в dp задаёт лаунчер. Компактный режим скрывает дополнительные котировки, средний показывает до двух карточек, расширенный — ценовую шкалу и мини-графики. Настройки не изменяются при resize. В узком режиме период меняется циклически; широкая панель показывает пять периодов при наличии 48 dp на каждый. Нажатие на дополнительную монету меняет её местами с основной. По умолчанию BTC, XRP, TRX, 7 дней; все криптовалюты из каталога доступны для выбора. Котировки и история разделяют общий worker и кэш с G•Rates. Прозрачность и предпросмотр используют общую систему оформления. Данные в системном превью демонстрационные.
+An independent widget with a primary cryptocurrency and up to two optional secondary assets. Quotes and history are shared with G•Rates.
 
-[Flexible layouts](https://developer.android.com/develop/ui/views/appwidgets/layouts) · [Configuration](https://developer.android.com/develop/ui/views/appwidgets/configuration) · [RemoteViews](https://developer.android.com/reference/android/widget/RemoteViews)
+- Compact: logo, symbol, large price, change badge and read-only period label; no chart or period button.
+- Medium and tall: primary chart, compact period control, horizontal secondary cards with independent change badges.
+- Wide and tall: chart with price scale, five period controls and two side-by-side secondary cards.
+- Secondary cards have a 6 dp gap and use Android's system widget inner corner radius. No secondary sparklines.
+- All percentage changes refer to the same selected period. Tapping a secondary asset promotes it to the primary position.
+
+Responsive layouts use actual host dimensions, not launcher grid counts. See [Android widget layouts](https://developer.android.com/develop/ui/views/appwidgets/layouts), [widget enhancements](https://developer.android.com/develop/ui/views/appwidgets/enhance) and [RemoteViews](https://developer.android.com/reference/android/widget/RemoteViews).
