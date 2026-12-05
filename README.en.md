@@ -20,6 +20,8 @@ A collection of Android home screen widgets with Material 3 Expressive design, d
 
 Widget settings and background transparency can be customized individually.
 
+In `2.3.3-alpha05`, G•Clock Plus highlights minutes in color, G•Weather Plus has a larger icon tile, and compact G•Rates Focus has a larger percentage badge.
+
 ## Installation
 
 1. Download the APK from [Releases](https://github.com/Alan-G1/G-Widgets/releases/latest) (Android 12+).
