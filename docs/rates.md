@@ -1,4 +1,4 @@
-# G•Rates
+# G•Rates Classic
 
 Одиннадцать инструментов, выбор источника валют (ЦБ РФ или MOEX ISS), порядок и периоды 24ч, 7д, 30д, 90д, 1г сохраняются по ID виджета. При открытии настроек из приложения выбирается размещённый экземпляр; шаблон новых виджетов доступен отдельно.
 
@@ -8,9 +8,9 @@
 
 [Bybit Spot tickers](https://bybit-exchange.github.io/docs/v5/market/tickers) · [WorkManager](https://developer.android.com/develop/background-work/background-tasks/persistent/getting-started/define-work) · [Настройки виджетов](https://developer.android.com/develop/ui/views/appwidgets/configuration)
 
-## G•Rates Focus
+## G•Rates Plus
 
-An independent widget with a primary cryptocurrency and up to two optional secondary assets. Quotes and history are shared with G•Rates.
+An independent widget with a primary cryptocurrency and up to two optional secondary assets. Quotes and history are shared with G•Rates Classic.
 
 - Compact: logo, symbol, large price, change badge and read-only period label; no chart or period button.
 - Medium and tall: primary chart, compact period control, horizontal secondary cards with independent change badges.

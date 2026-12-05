@@ -1,5 +1,6 @@
 package com.marketwidget.rates
 
+import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -63,6 +64,9 @@ class PulseWidgetTest {
             val column = root.findViewById<View>(R.id.pulse_right_column)
             val ink = PulseViews.digitEnvelope(hour.paint, PulseViews.Part.HOUR)
             assertEquals(ink.height(), pill.height)
+            val shape = pill.background as GradientDrawable
+            assertEquals(GradientDrawable.RECTANGLE, shape.shape)
+            assertTrue(shape.cornerRadius > 0f && shape.cornerRadius < pill.height / 2f)
             assertEquals(pill.top.toFloat(), hour.baseline + hour.translationY + ink.top, 1f)
             assertEquals(pill.bottom.toFloat(), hour.baseline + hour.translationY + ink.bottom, 1f)
             assertEquals(hour.textSize * .87f, minute.textSize, .01f)

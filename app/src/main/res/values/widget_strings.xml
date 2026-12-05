@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_content_language">en</string>
-    <string name="rates_settings_eyebrow">G•RATES · CLASSIC</string>
+    <string name="rates_settings_eyebrow">G•RATES CLASSIC</string>
     <string name="rates_settings_title">Choose the rates you follow</string>
     <string name="rates_selection_count">%1$d of %2$d selected</string>
     <string name="rates_instruments">INSTRUMENTS</string>
@@ -102,7 +102,7 @@
     <string name="rates_chart_xrp">XRP / USDT price chart</string>
     <string name="rates_instrument_xrp">XRP</string>
     <string name="preview_value_xrp">0.75</string>
-    <string name="focus_name" translatable="false">G•Rates Focus</string>
+    <string name="focus_name" translatable="false">G•Rates Plus</string>
     <string name="focus_description">One main cryptocurrency with up to two additional quotes and a chart.</string>
     <string name="focus_home_hint">Main cryptocurrency and additional quotes</string>
     <string name="focus_config_hint">Choose the main cryptocurrency, up to two additional ones and the chart period.</string>
@@ -111,7 +111,7 @@
     <string name="focus_secondary_two">Additional cryptocurrency 2</string>
     <string name="focus_none">None</string>
     <string name="focus_period">Chart and change period</string>
-    <string name="focus_add_hint">Add G•Rates Focus from your home screen widget picker to configure it.</string>
+    <string name="focus_add_hint">Add G•Rates Plus from your home screen widget picker to configure it.</string>
     <string name="focus_next_period">Period: %1$s. Tap for next period.</string>
     <string name="focus_promote">%1$s, %2$s, %3$s. Tap to make main.</string>
 </resources>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">G•Widgets</string>
-    <string name="widget_name">G•Rates</string>
+    <string name="widget_name">G•Rates Classic</string>
     <string name="widget_description">Курсы USD, EUR, CNY, GRAM, MNT, BTC, ETH, BNB, SOL, TRX и XRP с графиками</string>
     <string name="clock_widget_name">G•Clock</string>
     <string name="clock_widget_description">Цифровые часы — Classic, Discs и Plus</string>
@@ -48,6 +48,6 @@
     <string name="appearance_contrast_hint">0% — непрозрачный фон, 100% — прозрачный. Проверьте читаемость на обоях. В предпросмотре используется условный фон.</string>
     <string name="appearance_apply">Применить</string>
     <string name="appearance_use_global">Использовать общую настройку</string>
-    <string name="rates_choose_widget">Выберите виджет G•Rates</string>
+    <string name="rates_choose_widget">Выберите виджет G•Rates Classic</string>
     <string name="rates_new_defaults">Настройки новых виджетов</string>
 </resources>

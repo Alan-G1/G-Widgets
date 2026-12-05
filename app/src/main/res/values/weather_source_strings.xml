@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_settings_hint">Customize your widgets</string>
-    <string name="home_rates">G•Rates</string>
+    <string name="home_rates">@string/widget_name</string>
     <string name="home_rates_hint">Currencies and cryptocurrencies</string>
     <string name="home_weather">Weather</string>
     <string name="home_weather_hint">Weather source and model</string>
