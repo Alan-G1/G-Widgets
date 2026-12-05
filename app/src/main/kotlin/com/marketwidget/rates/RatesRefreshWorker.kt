@@ -21,7 +21,8 @@ class RatesRefreshWorker(context: Context, params: WorkerParameters) : Worker(co
             return Result.retry()
         }
 
-        val configs = RatesPreferences.ids(context).map { RatesPreferences.config(context, it) }
+        val configs = RatesPreferences.ids(context).map { RatesPreferences.config(context, it) } +
+            FocusWidgets.ids(context).map { FocusWidgets.config(context, it).ratesConfig() }
         val requests = ratesRequests(configs)
         if (requests.isEmpty()) return Result.success()
         val quotes = requests.distinctBy { it.quoteKey }

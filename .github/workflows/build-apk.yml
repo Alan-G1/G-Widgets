@@ -107,7 +107,7 @@ jobs:
           apk=app/build/outputs/apk/release/app-release.apk
           test -s app/build/outputs/mapping/release/mapping.txt
           manifest=$("$aapt" dump xmltree "$apk" AndroidManifest.xml)
-          for component in MainActivity RatesSettingsActivity AppearanceSettingsActivity RatesWidgetProvider ClockWidgetProvider DiscsWidgetProvider AnalogClockWidgetProvider WeatherWidgetProvider AnalogClockConfigActivity WeatherConfigActivity WidgetActionActivity; do
+          for component in MainActivity RatesSettingsActivity AppearanceSettingsActivity FocusConfigActivity FocusWidgetProvider RatesWidgetProvider ClockWidgetProvider DiscsWidgetProvider AnalogClockWidgetProvider WeatherWidgetProvider AnalogClockConfigActivity WeatherConfigActivity WidgetActionActivity; do
             grep -q "com.marketwidget.rates.$component" <<< "$manifest"
           done
           if grep -q "application-debuggable" <<< "$badging"; then

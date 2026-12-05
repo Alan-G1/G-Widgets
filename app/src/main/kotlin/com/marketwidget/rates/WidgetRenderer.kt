@@ -21,6 +21,7 @@ internal object WidgetRenderer {
     fun updateAll(context: Context) {
         val manager = AppWidgetManager.getInstance(context)
         update(context, manager, manager.getAppWidgetIds(ComponentName(context, RatesWidgetProvider::class.java)))
+        FocusWidgets.updateAll(context)
     }
 
     fun update(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -134,14 +135,21 @@ internal object WidgetRenderer {
         val compact = visible.size > 7 && sizes.any { it.height < 400f }
         val density = context.resources.displayMetrics.density
         fun dp(value: Int) = (value * density).roundToInt()
-        val outer = dp(if (compact) 8 else 15)
+        val dense = visible.size > 9 && sizes.any { it.height < 400f }
+        val outer = dp(if (dense) 5 else if (compact) 8 else 15)
         // Explicitly restore defaults on reapply when the selection or size changes.
         views.setViewPadding(android.R.id.background, dp(15), outer, dp(15), outer)
         views.setViewLayoutHeight(R.id.rates_header, maxOf(dp(if (compact) 36 else 48), headerTextHeight).toFloat(), TypedValue.COMPLEX_UNIT_PX)
         val root = views.apply(context, FrameLayout(context))
         for (instrument in RateInstrument.entries) {
             val column = root.findViewById<View>(instrument.chartId).parent as View
-            views.setViewPadding(column.id, 0, dp(if (compact) 0 else 1), 0, dp(if (compact) 1 else 3))
+            views.setViewPadding(column.id, 0, dp(if (compact) 0 else 1), 0, dp(if (dense) 0 else if (compact) 1 else 3))
+            val slot = rateSlotIds(instrument)
+            val labelBox = root.findViewById<View>(slot.label).parent as View
+            views.setViewLayoutHeight(labelBox.id, if (dense) 16f else 20f, TypedValue.COMPLEX_UNIT_SP)
+            views.setViewLayoutHeight(slot.valueBox, if (dense) 20f else 24f, TypedValue.COMPLEX_UNIT_SP)
+            views.setTextViewTextSize(slot.label, TypedValue.COMPLEX_UNIT_SP, if (dense) 12f else 14f)
+            views.setTextViewTextSize(instrument.valueId, TypedValue.COMPLEX_UNIT_SP, if (dense) 15f else 18f)
         }
     }
 

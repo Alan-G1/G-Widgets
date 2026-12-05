@@ -82,6 +82,7 @@ internal object WidgetAppearance {
         val manager = AppWidgetManager.getInstance(context)
         val providers = listOf(
             RatesWidgetProvider::class.java to R.string.widget_name,
+            FocusWidgetProvider::class.java to R.string.focus_name,
             ClockWidgetProvider::class.java to R.string.clock_widget_name,
             DiscsWidgetProvider::class.java to R.string.discs_widget_name,
             AnalogClockWidgetProvider::class.java to R.string.analog_clock_name,
@@ -91,6 +92,7 @@ internal object WidgetAppearance {
             manager.getAppWidgetIds(ComponentName(context, provider)).sorted().map { id ->
                 val detail = when (provider) {
                     RatesWidgetProvider::class.java -> RatesPreferences.visible(context, id).joinToString(" · ") { it.name }
+                    FocusWidgetProvider::class.java -> FocusWidgets.config(context, id).primary.pair
                     ClockWidgetProvider::class.java -> when (AnalogClockViews.face(context, id)) {
                         AnalogFace.PULSE -> context.getString(R.string.pulse_widget_name)
                         AnalogFace.DISCS -> context.getString(R.string.analog_face_discs)
@@ -115,6 +117,7 @@ internal object WidgetAppearance {
             val options = manager.getAppWidgetOptions(target.id)
             when (target.provider) {
                 RatesWidgetProvider::class.java.name -> WidgetRenderer.update(context, manager, intArrayOf(target.id))
+                FocusWidgetProvider::class.java.name -> FocusWidgets.render(context, target.id, options)
                 ClockWidgetProvider::class.java.name -> ClockWidgetProvider().render(context, manager, target.id, options)
                 DiscsWidgetProvider::class.java.name -> AnalogClockViews.render(context, manager, target.id, options,
                     forcedFace = AnalogFace.DISCS)

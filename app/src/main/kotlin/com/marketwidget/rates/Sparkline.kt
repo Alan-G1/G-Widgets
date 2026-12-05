@@ -19,10 +19,13 @@ internal fun chartFractions(count: Int, timestamps: List<Long>): List<Float> {
         else List(count) { it.toFloat() / (count - 1) }
 }
 
-internal fun sparkline(context: Context, values: List<Double>, timestamps: List<Long> = emptyList()): Bitmap {
-    val density = context.resources.displayMetrics.density
-    val width = (100 * density).roundToInt().coerceAtLeast(1)
-    val height = (26 * density).roundToInt().coerceAtLeast(1)
+internal fun sparkline(context: Context, values: List<Double>, timestamps: List<Long> = emptyList(),
+                       widthDp: Float = 100f, heightDp: Float = 26f, budget: Long = Long.MAX_VALUE,
+                       grid: Boolean = false, strokeDp: Float = 1.6f): Bitmap {
+    val native = context.resources.displayMetrics.density
+    val density = WidgetRaster.fitScale(native, (widthDp * native).roundToInt(), (heightDp * native).roundToInt(), budget)
+    val width = (widthDp * density).roundToInt().coerceAtLeast(1)
+    val height = (heightDp * density).roundToInt().coerceAtLeast(1)
     val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).apply {
         this.density = context.resources.displayMetrics.densityDpi
     }
@@ -31,7 +34,7 @@ internal fun sparkline(context: Context, values: List<Double>, timestamps: List<
     val canvas = Canvas(bitmap)
     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
-        strokeWidth = maxOf(1f, 1.6f * density)
+        strokeWidth = maxOf(1f, strokeDp * density)
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
     }
@@ -48,6 +51,10 @@ internal fun sparkline(context: Context, values: List<Double>, timestamps: List<
     val high = values.max()
     val range = high - low
     val flat = range <= maxOf(abs(high), 1.0) * 1e-12
+    if (grid) {
+        val guide = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(45, 255, 255, 255); strokeWidth = maxOf(1f, density * .6f) }
+        for (f in listOf(0f, .5f, 1f)) canvas.drawLine(insetX, insetY + f * plotHeight, width - insetX, insetY + f * plotHeight, guide)
+    }
     val line = Path()
     val fractions = chartFractions(values.size, timestamps)
     values.forEachIndexed { index, value ->

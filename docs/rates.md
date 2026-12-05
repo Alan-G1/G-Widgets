@@ -7,3 +7,9 @@
 Автообновление запрашивается примерно каждые 20 минут. Свежие котировки и история переиспользуются; ручное обновление запрашивает новые данные. Фактический трафик и расход батареи зависят от набора инструментов, сети и лаунчера.
 
 [Bybit Spot tickers](https://bybit-exchange.github.io/docs/v5/market/tickers) · [WorkManager](https://developer.android.com/develop/background-work/background-tasks/persistent/getting-started/define-work) · [Настройки виджетов](https://developer.android.com/develop/ui/views/appwidgets/configuration)
+
+## G•Rates Focus
+
+Один провайдер и отдельные настройки по ID. Начальный размер 4×3, изменение в обеих осях до 2×2 и выше. Фактические размеры в dp задаёт лаунчер. Компактный режим скрывает дополнительные котировки, средний показывает до двух карточек, расширенный — ценовую шкалу и мини-графики. Настройки не изменяются при resize. В узком режиме период меняется циклически; широкая панель показывает пять периодов при наличии 48 dp на каждый. Нажатие на дополнительную монету меняет её местами с основной. По умолчанию BTC, XRP, TRX, 7 дней; все криптовалюты из каталога доступны для выбора. Котировки и история разделяют общий worker и кэш с G•Rates. Прозрачность и предпросмотр используют общую систему оформления. Данные в системном превью демонстрационные.
+
+[Flexible layouts](https://developer.android.com/develop/ui/views/appwidgets/layouts) · [Configuration](https://developer.android.com/develop/ui/views/appwidgets/configuration) · [RemoteViews](https://developer.android.com/reference/android/widget/RemoteViews)
