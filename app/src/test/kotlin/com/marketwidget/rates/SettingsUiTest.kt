@@ -84,7 +84,7 @@ class SettingsUiTest {
         assertNotNull(root.getChildAt(1).findViewById<View>(R.id.selection_count))
     }
 
-    @Test fun ratesSwitchesHaveMaterialTrackOutlineAndStateIcons() {
+    @Test fun ratesSwitchesHaveMaterialTrackOutlineAndPlainThumbs() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         for (night in listOf(android.content.res.Configuration.UI_MODE_NIGHT_NO,
                 android.content.res.Configuration.UI_MODE_NIGHT_YES)) {
@@ -94,7 +94,7 @@ class SettingsUiTest {
             val root = android.view.LayoutInflater.from(themed).inflate(R.layout.activity_main, null)
             for (instrument in RateInstrument.entries) {
                 val control = root.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(instrument.switchId)
-                assertNotNull(control.thumbIconDrawable)
+                assertNull(control.thumbIconDrawable)
                 assertNotNull(control.trackDecorationDrawable)
                 val on = intArrayOf(android.R.attr.state_enabled, android.R.attr.state_checked)
                 val off = intArrayOf(android.R.attr.state_enabled, -android.R.attr.state_checked)

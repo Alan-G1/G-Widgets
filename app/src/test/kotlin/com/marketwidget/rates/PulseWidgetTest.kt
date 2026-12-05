@@ -51,7 +51,7 @@ class PulseWidgetTest {
         if (view is ViewGroup) for (i in 0 until view.childCount) natural(view.getChildAt(i))
     }
 
-    @Test fun minuteTileMatchesHourInkAndFitsNaturalDigits() {
+    @Test fun minuteTileIsSquareAndFitsNaturalDigitsWithPadding() {
         for ((w, h) in listOf(72 to 48, 120 to 80, 140 to 96, 120 to 172, 224 to 96)) {
             val face = PulseViews.face(w.toFloat(), h.toFloat())
             val root = inflate(PulseViews.live(context, w.toFloat(), h.toFloat()), w, h)
@@ -63,13 +63,17 @@ class PulseWidgetTest {
             val row = root.findViewById<View>(R.id.pulse_content)
             val column = root.findViewById<View>(R.id.pulse_right_column)
             val ink = PulseViews.digitEnvelope(hour.paint, PulseViews.Part.HOUR)
-            assertEquals(ink.height(), pill.height)
+            assertEquals(pill.width, pill.height)
             val shape = pill.background as GradientDrawable
             assertEquals(GradientDrawable.RECTANGLE, shape.shape)
             assertTrue(shape.cornerRadius > 0f && shape.cornerRadius < pill.height / 2f)
-            assertEquals(pill.top.toFloat(), hour.baseline + hour.translationY + ink.top, 1f)
-            assertEquals(pill.bottom.toFloat(), hour.baseline + hour.translationY + ink.bottom, 1f)
-            assertEquals(hour.textSize * .87f, minute.textSize, .01f)
+            val tileCenter = (pill.top + pill.bottom) / 2f
+            assertEquals(tileCenter, hour.baseline + hour.translationY + ink.exactCenterY(), 1f)
+            val minuteInk = PulseViews.digitEnvelope(minute.paint, PulseViews.Part.MINUTE)
+            val minuteCenter = minute.baseline + minute.translationY + minuteInk.exactCenterY()
+            assertEquals(tileCenter, minuteCenter, 1f)
+            assertTrue(minuteInk.height() <= pill.height * .70f + 2f)
+            assertTrue(minute.textSize < hour.textSize)
             assertEquals("pnum", hour.fontFeatureSettings)
             assertEquals("pnum", minute.fontFeatureSettings)
             val inset = PulseViews.horizontalInset(face.width.roundToInt(), face.height.roundToInt())
@@ -85,7 +89,7 @@ class PulseWidgetTest {
                 assertEquals(gap, column.left - hour.right)
             }
             for (value in 0..59) {
-                assertTrue(minute.paint.measureText(value.toString().padStart(2, '0')) < pill.width)
+                assertTrue(minute.paint.measureText(value.toString().padStart(2, '0')) <= pill.width * .80f + 1f)
             }
         }
     }

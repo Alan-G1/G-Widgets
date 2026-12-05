@@ -24,10 +24,10 @@ internal object RateBadge {
     }
 
     fun render(context: Context, change: Double?, maxWidthDp: Float = 66f,
-               heightDp: Float = 16f, snug: Boolean = false): Result {
+               snug: Boolean = false): Result {
         val density = context.resources.displayMetrics.density
         val width = (maxWidthDp * density).roundToInt().coerceAtLeast(1)
-        val height = (heightDp * density).roundToInt().coerceAtLeast(1)
+        val height = ((if (snug) 15f else 16f) * density).roundToInt().coerceAtLeast(1)
         val roundedZero = change != null && abs(change) < .005
         val color = context.getColor(when {
             change == null || roundedZero -> R.color.widget_text_secondary
@@ -42,10 +42,10 @@ internal object RateBadge {
         }
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Typeface.create(context.resources.getFont(R.font.google_sans), 500, false)
-            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, if (snug) 11.5f else 10f, context.resources.displayMetrics)
+            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 10f, context.resources.displayMetrics)
             textAlign = Paint.Align.CENTER
         }
-        val horizontalPadding = (if (snug) 11f else 10f) * density
+        val horizontalPadding = (if (snug) 8f else 10f) * density
         val available = (width - if (snug) horizontalPadding else 8 * density).coerceAtLeast(1f)
         // Do not stretch glyphs. Shorten very large numbers rather than clipping.
         val display = if (paint.measureText(text) <= available ||
