@@ -144,6 +144,14 @@ class WeatherPulseTest {
         assertEquals(View.VISIBLE, ink.visibility)
         assertNotNull(ink.drawable)
     }
+    @Test fun growingWidthKeepsTheWeatherAccentAtTheSameSize() {
+        val compact = WeatherPulseViews.geometry(context, 144f, 96f, WeatherTemperature.CELSIUS)
+        val wide = WeatherPulseViews.geometry(context, 224f, 96f, WeatherTemperature.CELSIUS)
+        assertEquals(compact.textDp, wide.textDp, .01f)
+        assertEquals(compact.height, wide.height, .01f)
+        assertEquals(compact.pillWidth, wide.pillWidth, .01f)
+    }
+
     @Test fun normalCelsiusUsesLargeNaturalInkAtCompactSize() {
         val geometry = WeatherPulseViews.geometry(context, 140f, 96f, WeatherTemperature.CELSIUS)
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {

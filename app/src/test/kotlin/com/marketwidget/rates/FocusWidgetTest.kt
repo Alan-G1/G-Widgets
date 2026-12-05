@@ -95,6 +95,9 @@ class FocusWidgetTest {
                     assertTrue(kotlin.math.abs(footer.left + footer.right - header.width) <= 2)
                     assertTrue(title.bottom <= price.top)
                     assertTrue(price.bottom <= footer.top)
+                    assertEquals(title.height, footer.height)
+                    val badge = root.findViewById<ImageView>(R.id.focus_badge)
+                    assertTrue(badge.height > (16 * context.resources.displayMetrics.density).toInt())
                     assertTrue(root.paddingLeft >= 10)
                     assertEquals(root.paddingLeft, root.paddingRight)
                 } else {
