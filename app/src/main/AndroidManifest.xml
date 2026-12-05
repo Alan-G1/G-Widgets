@@ -50,6 +50,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/rates_widget_info" />
         </receiver>
+        <activity android:name=".FocusConfigActivity" android:label="@string/focus_name" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
+        </activity>
+        <receiver android:name=".FocusWidgetProvider" android:exported="false" android:label="@string/focus_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/focus_widget_info" />
+        </receiver>
         <receiver android:name=".ClockWidgetProvider" android:exported="false" android:label="@string/clock_widget_name">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/clock_widget_info" />

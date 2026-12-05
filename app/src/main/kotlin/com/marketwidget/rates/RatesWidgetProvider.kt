@@ -54,7 +54,7 @@ class RatesWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onDisabled(context: Context) {
-        RefreshScheduler.cancelPeriodic(context)
+        if (!FocusWidgets.hasAnyRates(context)) RefreshScheduler.cancelPeriodic(context)
         super.onDisabled(context)
     }
 

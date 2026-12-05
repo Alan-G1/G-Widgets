@@ -17,6 +17,7 @@ internal object AppearancePreview {
     fun size(context: Context, target: WidgetAppearance.Target?): SizeF {
         val fallback = when (target?.provider) {
             RatesWidgetProvider::class.java.name -> SizeF(250f, 320f)
+            FocusWidgetProvider::class.java.name -> FocusWidgets.fallback
             DiscsWidgetProvider::class.java.name, AnalogClockWidgetProvider::class.java.name -> SizeF(120f, 120f)
             else -> SizeF(140f, 100f)
         }
@@ -33,6 +34,8 @@ internal object AppearancePreview {
         return when (target?.provider) {
             RatesWidgetProvider::class.java.name ->
                 WidgetRenderer.build(context, listOf(size), id) to android.R.id.background
+            FocusWidgetProvider::class.java.name -> FocusRenderer.build(context, size,
+                FocusWidgets.config(context, requireNotNull(id)), id) to android.R.id.background
             WeatherWidgetProvider::class.java.name -> {
                 val options = Bundle().apply {
                     putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf(size))

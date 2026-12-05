@@ -130,7 +130,7 @@ class WidgetLocaleTest {
             assertNotNull(root.findViewById<View>(R.id.analog_face))
         }
         for (layout in listOf(R.layout.widget_clock_preview, R.layout.widget_weather_preview,
-                R.layout.widget_rates_preview, R.layout.widget_analog_preview, R.layout.widget_discs_preview)) {
+                R.layout.widget_rates_preview, R.layout.widget_analog_preview, R.layout.widget_discs_preview, R.layout.widget_focus_preview)) {
             assertNotNull(RemoteViews(context.packageName, layout).apply(context, FrameLayout(context)))
         }
     }

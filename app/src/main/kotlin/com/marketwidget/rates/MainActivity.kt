@@ -18,6 +18,10 @@ class MainActivity : Activity() {
             R.drawable.ic_category_rates, R.color.widget_icon_usd) {
             RatesSettingsActivity.openFromHome(this)
         })
+        categories.addView(SettingsUi.category(this, R.string.focus_name, R.string.focus_home_hint,
+            R.drawable.ic_category_rates, R.color.widget_icon_btc) {
+            FocusConfigActivity.openFromHome(this)
+        })
         categories.addView(SettingsUi.category(this, R.string.home_weather, R.string.home_weather_hint,
             R.drawable.weather_partly, R.color.widget_icon_gram) {
             startActivity(Intent(this, WeatherSettingsActivity::class.java))
@@ -38,7 +42,7 @@ class MainActivity : Activity() {
         for (provider in listOf(ClockWidgetProvider(), AnalogClockWidgetProvider(), DiscsWidgetProvider(), WeatherWidgetProvider())) {
             provider.onUpdate(this, manager, manager.getAppWidgetIds(ComponentName(this, provider.javaClass)))
         }
-        if (manager.getAppWidgetIds(ComponentName(this, RatesWidgetProvider::class.java)).isNotEmpty()) {
+        if (FocusWidgets.hasAnyRates(this)) {
             RefreshScheduler.schedulePeriodic(this)
         }
     }
