@@ -103,12 +103,12 @@
     <string name="rates_instrument_xrp">XRP</string>
     <string name="preview_value_xrp">0.75</string>
     <string name="focus_name" translatable="false">G•Rates Plus</string>
-    <string name="focus_description">One main cryptocurrency with up to two additional quotes and a chart.</string>
-    <string name="focus_home_hint">Main cryptocurrency and additional quotes</string>
-    <string name="focus_config_hint">Choose the main cryptocurrency, up to two additional ones and the chart period.</string>
-    <string name="focus_primary">Main cryptocurrency</string>
-    <string name="focus_secondary_one">Additional cryptocurrency 1</string>
-    <string name="focus_secondary_two">Additional cryptocurrency 2</string>
+    <string name="focus_description">Chart for one asset and quotes for up to two others.</string>
+    <string name="focus_home_hint">Main asset and additional quotes</string>
+    <string name="focus_config_hint">Choose a main asset, up to two additional assets, and the chart period.</string>
+    <string name="focus_primary">Main asset</string>
+    <string name="focus_secondary_one">Additional asset 1</string>
+    <string name="focus_secondary_two">Additional asset 2</string>
     <string name="focus_none">None</string>
     <string name="focus_period">Chart and change period</string>
     <string name="focus_add_hint">Add G•Rates Plus from your home screen widget picker to configure it.</string>

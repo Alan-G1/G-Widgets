@@ -52,11 +52,13 @@ internal object RatesHeaderTypography {
         return bitmap
     }
 
-    fun apply(context: Context, views: RemoteViews, sizes: List<SizeF>, sources: String, status: String): Int {
+    fun apply(context: Context, views: RemoteViews, sizes: List<SizeF>, sources: String, status: String,
+              sidePaddingDp: Int): Int {
         val density = context.resources.displayMetrics.density
         val minWidth = sizes.minOfOrNull { it.width } ?: 250f
-        val headerWidth = ((minWidth - 30f - 32f - 2f) * density).roundToInt().coerceAtLeast(1)
-        val footerWidth = ((minWidth - 30f) * density).roundToInt().coerceAtLeast(1)
+        val contentWidth = minWidth - 2 * sidePaddingDp
+        val headerWidth = ((contentWidth - 32f - 2f) * density).roundToInt().coerceAtLeast(1)
+        val footerWidth = (contentWidth * density).roundToInt().coerceAtLeast(1)
         fun line(text: String, labelId: Int, boxId: Int, imageId: Int, sizeSp: Float,
                  weight: Int, maxWidth: Int, extraHeight: Int = 0): Int {
             val bitmap = render(context, text, sizeSp, weight, maxWidth)
