@@ -92,9 +92,11 @@ internal object FocusRenderer {
         if (id != null) WidgetAppearance.apply(context, views, android.R.id.background, id)
         val reading = reading(context, config.primary, config.period, sample)
         val scale = context.resources.configuration.fontScale.coerceAtLeast(1f)
-        val padDp = if (compact || size.width < 220f) 6f else 10f
+        val padDp = if (compact) maxOf(10f, size.width * .075f) else if (size.width < 220f) 6f else 10f
+        val verticalPadDp = if (compact) minOf(10f, maxOf(3f, size.height * .07f)) else padDp
         val padPx = (padDp * context.resources.displayMetrics.density + .5f).toInt()
-        views.setViewPadding(android.R.id.background, padPx, padPx, padPx, padPx)
+        val verticalPadPx = (verticalPadDp * context.resources.displayMetrics.density + .5f).toInt()
+        views.setViewPadding(android.R.id.background, padPx, verticalPadPx, padPx, verticalPadPx)
         val width = (size.width - 2 * padDp).coerceAtLeast(1f)
         val refresh = !compact && (extended || size.width >= 280f)
         val headerWidth = width - if (refresh) 48f else 0f
@@ -103,11 +105,11 @@ internal object FocusRenderer {
         views.setImageViewResource(R.id.focus_icon, logo(config.primary))
         val label = if (compact || headerWidth < 190f) config.primary.name else config.primary.pair
         fitText(context, views, R.id.focus_label, label, if (compact) 12f else 13f,
-            headerWidth - iconWidth - badgeWidth - 4f)
+            headerWidth - iconWidth - (if (compact) 0f else badgeWidth) - 4f)
         views.setViewLayoutWidth(R.id.focus_badge, badgeWidth, TypedValue.COMPLEX_UNIT_DIP)
-        val priceSp = if (compact) minOf(34f, (size.height - 2 * padDp - 20f).coerceAtLeast(20f) * .85f / scale) else 30f
+        val priceSp = if (compact) minOf(34f, (size.height - 2 * verticalPadDp - 36f * scale).coerceAtLeast(10f) * .85f / scale) else 30f
         val priceWidth = headerWidth - when {
-            compact -> 34f
+            compact -> 0f
             extended -> 0f
             else -> 48f
         }
