@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SIGN_COMPATIBLE: >-
-        ${{ github.repository_id == '1474014962' && github.ref == 'refs/heads/main' }}
+        ${{ github.repository_id == '1474014962' && (github.ref == 'refs/heads/main' || (github.event.repository.private == true && github.ref == 'refs/heads/feature/rates-focus')) }}
     steps:
       - uses: actions/checkout@v4
         with:
