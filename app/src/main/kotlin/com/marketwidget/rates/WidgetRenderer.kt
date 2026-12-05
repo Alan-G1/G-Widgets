@@ -102,6 +102,8 @@ internal object WidgetRenderer {
         RateInstrument.ETH -> SlotIds(R.id.eth_label, R.id.eth_badge, R.id.eth_value_box)
         RateInstrument.BNB -> SlotIds(R.id.bnb_label, R.id.bnb_badge, R.id.bnb_value_box)
         RateInstrument.SOL -> SlotIds(R.id.sol_label, R.id.sol_badge, R.id.sol_value_box)
+        RateInstrument.TRX -> SlotIds(R.id.trx_label, R.id.trx_badge, R.id.trx_value_box)
+        RateInstrument.XRP -> SlotIds(R.id.xrp_label, R.id.xrp_badge, R.id.xrp_value_box)
     }
 
     // At very small row heights preserve legible prices and charts instead of

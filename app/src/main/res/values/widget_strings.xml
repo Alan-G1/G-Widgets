@@ -94,4 +94,12 @@
     <string name="rates_instrument_eth">Ethereum</string>
     <string name="rates_instrument_bnb">BNB</string>
     <string name="rates_instrument_sol">Solana</string>
+    <string name="rates_show_trx">Show TRX / USDT</string>
+    <string name="rates_chart_trx">TRX / USDT price chart</string>
+    <string name="rates_instrument_trx">TRON</string>
+    <string name="preview_value_trx">0.25</string>
+    <string name="rates_show_xrp">Show XRP / USDT</string>
+    <string name="rates_chart_xrp">XRP / USDT price chart</string>
+    <string name="rates_instrument_xrp">XRP</string>
+    <string name="preview_value_xrp">0.75</string>
 </resources>
