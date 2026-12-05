@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_settings_hint">Настройте свои виджеты</string>
-    <string name="home_rates">Котировки</string>
-    <string name="home_rates_hint">Валюты, криптовалюты и другие активы</string>
+    <string name="home_rates">G•Rates</string>
+    <string name="home_rates_hint">Валюты и криптовалюты</string>
     <string name="home_weather">Погода</string>
     <string name="home_weather_hint">Источник и модель погоды</string>
     <string name="home_clocks">Часы</string>

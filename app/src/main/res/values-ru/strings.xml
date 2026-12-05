@@ -2,12 +2,12 @@
 <resources>
     <string name="app_name">G•Widgets</string>
     <string name="widget_name">G•Rates</string>
-    <string name="widget_description">Курсы USD, EUR, CNY, GRAM, MNT, BTC, ETH, BNB и SOL с графиками</string>
+    <string name="widget_description">Курсы USD, EUR, CNY, GRAM, MNT, BTC, ETH, BNB, SOL, TRX и XRP с графиками</string>
     <string name="clock_widget_name">G•Clock</string>
     <string name="clock_widget_description">Цифровые часы — Classic, Discs и Plus</string>
     <string name="weather_widget_name">G•Weather</string>
     <string name="weather_widget_description">Температура и погодные условия выбранного города</string>
-    <string name="widget_collection_hint">Добавьте G•Rates, G•Clock, G•Clock Discs, G•Clock Analog или G•Weather через меню виджетов. Для часов выберите стиль, для погоды — город. Нажмите на город, чтобы изменить его.</string>
+    <string name="widget_collection_hint">Добавляйте виджеты через меню рабочего стола. Выбирайте инструменты, стили часов и город в настройках виджетов.</string>
     <string name="weather_choose_city">Выбрать город</string>
     <string name="weather_no_data">Нет данных о погоде</string>
     <string name="weather_preview_condition">Облачно</string>

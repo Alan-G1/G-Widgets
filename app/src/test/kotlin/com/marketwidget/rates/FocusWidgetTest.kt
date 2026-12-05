@@ -4,6 +4,7 @@ import android.util.SizeF
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import org.junit.Assert.*
 import org.junit.Test
@@ -20,10 +21,16 @@ class FocusWidgetTest {
     private val context get() = RuntimeEnvironment.getApplication()
 
     @Test fun modesFollowSizeAndFontScale() {
-        assertEquals(FocusMode.COMPACT, FocusRenderer.mode(SizeF(145f, 145f)))
+        assertEquals(FocusMode.COMPACT, FocusRenderer.mode(SizeF(145f, 95f)))
+        assertEquals(FocusMode.DUO, FocusRenderer.mode(SizeF(205f, 290f)))
+        assertEquals(FocusMode.DUO, FocusRenderer.mode(SizeF(205f, 200f)))
         assertEquals(FocusMode.DUO, FocusRenderer.mode(SizeF(250f, 200f)))
         assertEquals(FocusMode.EXTENDED, FocusRenderer.mode(SizeF(280f, 290f)))
         assertEquals(FocusMode.COMPACT, FocusRenderer.mode(SizeF(250f, 200f), 1.5f))
+    }
+
+    @Test fun homeRatesNameMatchesWidgetName() {
+        assertEquals("G•Rates", context.getString(R.string.home_rates))
     }
 
     @Test fun configurationsAreIndependentAndRestorePreservesSecondaryCoins() {
@@ -67,22 +74,34 @@ class FocusWidgetTest {
                 val n = value.toDouble()
                 RatesHistory.replaceValues(context, config.period.cacheKey(instrument), RateSeries(listOf(n*.8, n), n*.8))
             }
-            for ((mode, size) in listOf(FocusMode.COMPACT to SizeF(145f, 145f),
+            for ((mode, size) in listOf(FocusMode.COMPACT to SizeF(145f, 95f),
+                FocusMode.DUO to SizeF(205f, 290f), FocusMode.DUO to SizeF(205f, 200f),
                 FocusMode.DUO to SizeF(250f, 200f), FocusMode.EXTENDED to SizeF(280f, 290f))) {
                 val root = FocusRenderer.build(context, size, config).apply(context, FrameLayout(context))
                 assertEquals("100", root.findViewById<TextView>(R.id.focus_price).text.toString())
-                assertNotNull(root.findViewById<ImageView>(R.id.focus_chart).drawable)
                 root.measure(View.MeasureSpec.makeMeasureSpec(size.width.toInt(), View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(size.height.toInt(), View.MeasureSpec.EXACTLY))
                 root.layout(0, 0, root.measuredWidth, root.measuredHeight)
-                assertTrue(root.findViewById<View>(R.id.focus_chart).height > 0)
-                if (mode == FocusMode.COMPACT) assertNull(root.findViewById<View>(R.id.focus_extras))
-                else {
+                if (mode == FocusMode.COMPACT) {
+                    assertNull(root.findViewById<View>(R.id.focus_chart))
+                    assertNull(root.findViewById<View>(R.id.focus_period_next))
+                    assertNull(root.findViewById<View>(R.id.focus_extras))
+                    assertEquals(context.getString(config.period.label), root.findViewById<TextView>(R.id.focus_period_label).text.toString())
+                } else {
+                    assertNotNull(root.findViewById<ImageView>(R.id.focus_chart).drawable)
+                    assertTrue(root.findViewById<View>(R.id.focus_chart).height > 0)
+                    assertEquals(LinearLayout.HORIZONTAL, root.findViewById<LinearLayout>(R.id.focus_extras).orientation)
+                    val first = root.findViewById<View>(R.id.focus_extra_1)
+                    val second = root.findViewById<View>(R.id.focus_extra_2)
+                    assertEquals(first.top, second.top)
+                    assertTrue(second.left - first.right >= 6)
+                    assertNotNull(root.findViewById<ImageView>(R.id.focus_extra_1_change).drawable)
+                    assertNotNull(root.findViewById<ImageView>(R.id.focus_extra_2_change).drawable)
+                    if (mode == FocusMode.DUO) assertTrue(root.findViewById<TextView>(R.id.focus_period_next).text.toString().startsWith(context.getString(config.period.label)))
                     assertEquals("XRP", root.findViewById<TextView>(R.id.focus_extra_1_label).text.toString())
                     assertEquals("TRX", root.findViewById<TextView>(R.id.focus_extra_2_label).text.toString())
                 }
                 if (mode == FocusMode.EXTENDED) {
-                    assertNotNull(root.findViewById<ImageView>(R.id.focus_extra_1_chart).drawable)
                     assertEquals("100", root.findViewById<TextView>(R.id.focus_axis_high).text.toString())
                 }
             }
