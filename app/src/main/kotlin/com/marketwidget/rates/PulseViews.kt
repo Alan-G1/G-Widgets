@@ -12,13 +12,11 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.RemoteViews
 import android.widget.TextView
-import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /** Native launcher time updates, using the same geometry for live clocks and previews. */
 internal object PulseViews {
     const val WEIGHT = 700
-    private const val MINUTE_SCALE = .87f
 
     enum class Part(val id: Int, val limit: Int, val sample: String) {
         HOUR(R.id.pulse_hour, 23, "21"),
@@ -27,7 +25,7 @@ internal object PulseViews {
 
     data class Face(val width: Float, val height: Float)
     private data class Geometry(val width: Int, val height: Int, val hourSize: Float,
-        val minuteSize: Float, val pillWidth: Int, val pillHeight: Int, val gap: Int)
+        val minuteSize: Float, val tileSide: Int, val gap: Int)
 
     fun face(width: Float, height: Float): Face {
         if (!width.isFinite() || !height.isFinite() || width < 24f || height < 16f)
@@ -77,31 +75,32 @@ internal object PulseViews {
         val width = (face.width * density).roundToInt()
         val height = (face.height * density).roundToInt()
         val gap = columnGap(width, height)
-        val pillPadding = (minOf(width, height) * .055f).roundToInt().coerceAtLeast(2)
-        val room = (width - 2 * horizontalInset(width, height) - gap - 2 * pillPadding - 4)
-            .coerceAtLeast(1)
+        val room = (width - 2 * horizontalInset(width, height) - gap).coerceAtLeast(2)
+        val tileSide = minOf(height * .37f, room * .44f).roundToInt().coerceAtLeast(1)
+        val tileInset = (tileSide * .10f).roundToInt().coerceAtLeast(1)
         val bundled = bold(context.resources.getFont(R.font.google_sans))
         val fonts = listOf(font, bundled)
-        fun advance(part: Part, size: Float): Float = fonts.maxOf { family ->
-            val p = paint(family, size)
+        fun advanceRatio(part: Part): Float = fonts.maxOf { family ->
+            val p = paint(family, 100f)
             pairs(part).maxOf { p.measureText(it) }
-        }
-        val hourAdvance = advance(Part.HOUR, 100f)
-        val minuteAdvance = advance(Part.MINUTE, 100f * MINUTE_SCALE)
-        val inkRatio = digitEnvelope(paint(font, 100f), Part.HOUR).height().coerceAtLeast(1) / 100f
-        val hourSize = minOf(height * .34f / inkRatio, 100f * room / (hourAdvance + minuteAdvance))
-        val minuteSize = hourSize * MINUTE_SCALE
-        val pillWidth = ceil(advance(Part.MINUTE, minuteSize)).toInt() + 2 * pillPadding + 2
-        val pillHeight = digitEnvelope(paint(font, hourSize), Part.HOUR).height().coerceAtLeast(1)
-        return Geometry(width, height, hourSize, minuteSize, pillWidth, pillHeight, gap)
+        } / 100f
+        fun inkRatio(part: Part): Float = fonts.maxOf { family ->
+            digitEnvelope(paint(family, 100f), part).height().coerceAtLeast(1)
+        } / 100f
+
+        val hourRoom = (room - tileSide - 2).coerceAtLeast(1)
+        val hourSize = minOf(height * .34f / inkRatio(Part.HOUR), hourRoom / advanceRatio(Part.HOUR))
+        val minuteRoom = (tileSide - 2 * tileInset - 2).coerceAtLeast(1)
+        val minuteSize = minOf(tileSide * .70f / inkRatio(Part.MINUTE), minuteRoom / advanceRatio(Part.MINUTE))
+        return Geometry(width, height, hourSize, minuteSize, tileSide, gap)
     }
 
     private fun applyGeometry(views: RemoteViews, g: Geometry) = views.apply {
         val px = TypedValue.COMPLEX_UNIT_PX
         setViewLayoutWidth(android.R.id.background, g.width.toFloat(), px)
         setViewLayoutHeight(android.R.id.background, g.height.toFloat(), px)
-        setViewLayoutWidth(R.id.pulse_right_column, g.pillWidth.toFloat(), px)
-        setViewLayoutHeight(R.id.pulse_minute_pill, g.pillHeight.toFloat(), px)
+        setViewLayoutWidth(R.id.pulse_right_column, g.tileSide.toFloat(), px)
+        setViewLayoutHeight(R.id.pulse_minute_pill, g.tileSide.toFloat(), px)
         setViewLayoutMargin(R.id.pulse_right_column, RemoteViews.MARGIN_LEFT, g.gap.toFloat(), px)
         setTextViewTextSize(Part.HOUR.id, px, g.hourSize)
         setTextViewTextSize(Part.MINUTE.id, px, g.minuteSize)

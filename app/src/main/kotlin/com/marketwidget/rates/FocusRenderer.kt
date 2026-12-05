@@ -92,8 +92,16 @@ internal object FocusRenderer {
         if (id != null) WidgetAppearance.apply(context, views, android.R.id.background, id)
         val reading = reading(context, config.primary, config.period, sample)
         val scale = context.resources.configuration.fontScale.coerceAtLeast(1f)
-        val padDp = if (compact) maxOf(10f, size.width * .075f) else if (size.width < 220f) 6f else 10f
-        val verticalPadDp = if (compact) minOf(8f, maxOf(3f, size.height * .05f)) else padDp
+        val padDp = when (mode) {
+            FocusMode.COMPACT -> maxOf(10f, size.width * .075f)
+            FocusMode.DUO -> minOf(12f, size.width * .06f)
+            FocusMode.EXTENDED -> 10f
+        }
+        val verticalPadDp = when {
+            compact -> minOf(8f, maxOf(3f, size.height * .05f))
+            size.width < 220f -> 6f
+            else -> 10f
+        }
         val padPx = (padDp * context.resources.displayMetrics.density + .5f).toInt()
         val verticalPadPx = (verticalPadDp * context.resources.displayMetrics.density + .5f).toInt()
         views.setViewPadding(android.R.id.background, padPx, verticalPadPx, padPx, verticalPadPx)
@@ -102,10 +110,9 @@ internal object FocusRenderer {
         val headerWidth = width - if (refresh) 48f else 0f
         val iconWidth = if (compact) 16f else 22f
         val badgeWidth = if (headerWidth < 150f) 50f else 66f
-        val badgeHeight = if (compact && size.height >= 80f) 19f else if (compact) 17f else 16f
-        val compactRowHeight = maxOf(16f * scale, badgeHeight)
+        val compactRowHeight = 16f * scale
         views.setImageViewResource(R.id.focus_icon, logo(config.primary))
-        val label = if (compact || headerWidth < 190f) config.primary.name else config.primary.pair
+        val label = if (compact || headerWidth < 178f) config.primary.name else config.primary.pair
         fitText(context, views, R.id.focus_label, label, if (compact) 12f else 13f,
             headerWidth - iconWidth - (if (compact) 0f else badgeWidth) - 4f)
         val priceSp = if (compact) minOf(34f, (size.height - 2 * verticalPadDp -
@@ -120,12 +127,11 @@ internal object FocusRenderer {
             context.getString(R.string.widget_stale_reading, reading.price) else reading.price)
         val density = context.resources.displayMetrics.density
         val badge = if (compact) RateBadge.render(context, reading.change,
-            maxWidthDp = minOf(68f, width * .66f), heightDp = badgeHeight, snug = true)
+            maxWidthDp = minOf(62f, width * .66f), snug = true)
         else RateBadge.render(context, reading.change)
         val actualBadgeWidth = if (compact) badge.bitmap.width / density else badgeWidth
         views.setViewLayoutWidth(R.id.focus_badge, actualBadgeWidth, TypedValue.COMPLEX_UNIT_DIP)
         if (compact) {
-            views.setViewLayoutHeight(R.id.focus_badge, badgeHeight, TypedValue.COMPLEX_UNIT_DIP)
             views.setViewLayoutHeight(R.id.focus_compact_title, compactRowHeight, TypedValue.COMPLEX_UNIT_DIP)
             views.setViewLayoutHeight(R.id.focus_compact_footer, compactRowHeight, TypedValue.COMPLEX_UNIT_DIP)
         }
@@ -139,7 +145,7 @@ internal object FocusRenderer {
             val cardHeight = (if (extended) 52f else 64f) * scale
             val extrasHeight = if (config.secondary.isEmpty()) 0f else cardHeight + 6f
             val headerHeight = if (extended) maxOf(48f, 60f * scale) else 22f + maxOf(48f, 38f * scale)
-            val chartHeight = (size.height - 2 * padDp - headerHeight -
+            val chartHeight = (size.height - 2 * verticalPadDp - headerHeight -
                 (if (extended) 48f else 0f) - extrasHeight).coerceAtLeast(8f)
             val budget = WidgetRaster.perImage(context, variants, 8)
             views.setImageViewBitmap(R.id.focus_chart, sparkline(context, reading.series.values, reading.series.timestamps,

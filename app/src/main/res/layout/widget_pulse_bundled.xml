@@ -15,10 +15,10 @@
                 android:textSize="38dp" android:textColor="@color/widget_text_primary"
                 android:format12Hour="hh" android:format24Hour="HH" />
             <FrameLayout android:id="@+id/pulse_right_column"
-                android:layout_width="50dp" android:layout_height="match_parent"
+                android:layout_width="25dp" android:layout_height="match_parent"
                 android:layout_marginLeft="4dp">
                 <FrameLayout android:id="@+id/pulse_minute_pill"
-                    android:layout_width="match_parent" android:layout_height="29dp"
+                    android:layout_width="match_parent" android:layout_height="25dp"
                     android:layout_gravity="center" android:background="@drawable/clock_plus_minute_background"
                     android:importantForAccessibility="no" />
                 <TextClock android:id="@+id/pulse_minute"
@@ -26,7 +26,7 @@
                     android:gravity="center" android:fontFamily="@font/google_sans" android:textFontWeight="700"
                     android:fontFeatureSettings="pnum" android:letterSpacing="0" android:padding="0dp"
                     android:includeFontPadding="false" android:singleLine="true"
-                    android:textSize="33dp" android:textColor="@color/widget_button_text"
+                    android:textSize="17dp" android:textColor="@color/widget_button_text"
                     android:format12Hour="mm" android:format24Hour="mm" />
             </FrameLayout>
         </LinearLayout>
