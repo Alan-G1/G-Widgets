@@ -77,7 +77,7 @@ internal object PulseViews {
         val gap = columnGap(width, height)
         val room = (width - 2 * horizontalInset(width, height) - gap).coerceAtLeast(2)
         val tileSide = minOf(height * .37f, room * .44f).roundToInt().coerceAtLeast(1)
-        val tileInset = (tileSide * .10f).roundToInt().coerceAtLeast(1)
+        val tileInset = (tileSide * .075f).roundToInt().coerceAtLeast(1)
         val bundled = bold(context.resources.getFont(R.font.google_sans))
         val fonts = listOf(font, bundled)
         fun advanceRatio(part: Part): Float = fonts.maxOf { family ->
@@ -90,8 +90,8 @@ internal object PulseViews {
 
         val hourRoom = (room - tileSide - 2).coerceAtLeast(1)
         val hourSize = minOf(height * .34f / inkRatio(Part.HOUR), hourRoom / advanceRatio(Part.HOUR))
-        val minuteRoom = (tileSide - 2 * tileInset - 2).coerceAtLeast(1)
-        val minuteSize = minOf(tileSide * .70f / inkRatio(Part.MINUTE), minuteRoom / advanceRatio(Part.MINUTE))
+        val minuteRoom = (tileSide - 2 * tileInset - 1).coerceAtLeast(1)
+        val minuteSize = minOf(tileSide * .75f / inkRatio(Part.MINUTE), minuteRoom / advanceRatio(Part.MINUTE))
         return Geometry(width, height, hourSize, minuteSize, tileSide, gap)
     }
 

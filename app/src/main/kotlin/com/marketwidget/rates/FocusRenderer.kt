@@ -92,29 +92,32 @@ internal object FocusRenderer {
         if (id != null) WidgetAppearance.apply(context, views, android.R.id.background, id)
         val reading = reading(context, config.primary, config.period, sample)
         val scale = context.resources.configuration.fontScale.coerceAtLeast(1f)
+        val density = context.resources.displayMetrics.density
         val padDp = when (mode) {
             FocusMode.COMPACT -> maxOf(10f, size.width * .075f)
-            FocusMode.DUO -> minOf(12f, size.width * .06f)
+            FocusMode.DUO -> context.resources.getDimensionPixelSize(R.dimen.focus_duo_padding) / density
             FocusMode.EXTENDED -> 10f
         }
         val verticalPadDp = when {
             compact -> minOf(8f, maxOf(3f, size.height * .05f))
-            size.width < 220f -> 6f
-            else -> 10f
+            else -> padDp
         }
-        val padPx = (padDp * context.resources.displayMetrics.density + .5f).toInt()
-        val verticalPadPx = (verticalPadDp * context.resources.displayMetrics.density + .5f).toInt()
+        val padPx = (padDp * density + .5f).toInt()
+        val verticalPadPx = (verticalPadDp * density + .5f).toInt()
         views.setViewPadding(android.R.id.background, padPx, verticalPadPx, padPx, verticalPadPx)
         val width = (size.width - 2 * padDp).coerceAtLeast(1f)
         val refresh = !compact && (extended || size.width >= 280f)
         val headerWidth = width - if (refresh) 48f else 0f
+        val topRowInsetDp = if (mode == FocusMode.DUO)
+            context.resources.getDimensionPixelSize(R.dimen.focus_duo_top_row_inset) / density else 0f
+        val topRowWidth = headerWidth - 2 * topRowInsetDp
         val iconWidth = if (compact) 16f else 22f
-        val badgeWidth = if (headerWidth < 150f) 50f else 66f
+        val badgeWidth = if (topRowWidth < 150f) 50f else 66f
         val compactRowHeight = 16f * scale
         views.setImageViewResource(R.id.focus_icon, logo(config.primary))
-        val label = if (compact || headerWidth < 178f) config.primary.name else config.primary.pair
+        val label = if (compact || topRowWidth < 178f) config.primary.name else config.primary.pair
         fitText(context, views, R.id.focus_label, label, if (compact) 12f else 13f,
-            headerWidth - iconWidth - (if (compact) 0f else badgeWidth) - 4f)
+            topRowWidth - iconWidth - (if (compact) 0f else badgeWidth) - 4f)
         val priceSp = if (compact) minOf(34f, (size.height - 2 * verticalPadDp -
             2 * compactRowHeight - 4f).coerceAtLeast(10f) * .85f / scale) else 30f
         val priceWidth = headerWidth - when {
@@ -125,7 +128,6 @@ internal object FocusRenderer {
         fitText(context, views, R.id.focus_price, reading.price, priceSp, priceWidth, 700)
         views.setContentDescription(R.id.focus_price, if (reading.stale)
             context.getString(R.string.widget_stale_reading, reading.price) else reading.price)
-        val density = context.resources.displayMetrics.density
         val badge = if (compact) RateBadge.render(context, reading.change,
             maxWidthDp = minOf(62f, width * .66f), snug = true)
         else RateBadge.render(context, reading.change)
