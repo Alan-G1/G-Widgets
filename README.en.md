@@ -11,7 +11,7 @@ A collection of Android home screen widgets with Material 3 Expressive design, d
 
 | Widget | Description |
 | --- | --- |
-| G•Rates | Currency and crypto quotes, charts from 24 hours to 1 year |
+| G•Rates | 11 currency and crypto pairs, charts from 24 hours to 1 year |
 | G•Clock | Classic and Plus digital clocks |
 | G•Clock Discs | Clock with rotating digits |
 | G•Clock Analog | Five analog clock faces |

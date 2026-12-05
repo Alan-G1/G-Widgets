@@ -220,10 +220,10 @@ class RatesChartLayoutTest {
         verifyLayout(R.layout.widget_rates_preview, legacy, 320, false)
     }
 
-    @Test fun nineRatesFitInCompactAndTallWidgets() {
+    @Test fun elevenRatesFitInCompactAndTallWidgets() {
         val all = RateInstrument.entries.toSet()
         verifyLayout(R.layout.widget_rates, all, 320, false)
         verifyLayout(R.layout.widget_rates, all, 480, false)
-        verifyLayout(R.layout.widget_rates_preview, all, 420, false)
+        verifyLayout(R.layout.widget_rates_preview, all, 480, false)
     }
 }
