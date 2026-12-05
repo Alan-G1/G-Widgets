@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SIGN_COMPATIBLE: >-
-        ${{ github.repository_id == '1474014962' && (github.ref == 'refs/heads/main' || (github.event.repository.private == true && github.ref == 'refs/heads/fix/rates-optimization' && github.event_name == 'push' && github.event.head_commit.message == 'release: 2.3.2')) }}
+        ${{ github.repository_id == '1474014962' && github.ref == 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -134,10 +134,9 @@ jobs:
   release:
     if: >-
       github.repository_id == '1474014962' &&
-      ((github.ref == 'refs/heads/main' &&
+      github.ref == 'refs/heads/main' &&
       ((github.event_name == 'push' && startsWith(github.event.head_commit.message, 'release:')) ||
-      (github.event_name == 'workflow_dispatch' && inputs.publish_release == true))) ||
-      (github.event.repository.private == true && github.ref == 'refs/heads/fix/rates-optimization' && github.event_name == 'push' && github.event.head_commit.message == 'release: 2.3.2'))
+      (github.event_name == 'workflow_dispatch' && inputs.publish_release == true))
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -170,83 +169,4 @@ jobs:
             echo "::error::Release already exists; choose a new version."
             exit 1
           fi
-          # Temporary release promotion.
-          if [[ "$GITHUB_REF" == "refs/heads/fix/rates-optimization" ]]; then
-            test "$VERSION" = "2.3.2"
-            gh auth setup-git
-            expected_main="b0554189a0fb38b3a01fef9ddcd36018766ad572"
-            current_main=$(git ls-remote --heads origin refs/heads/main | cut -f1)
-            current_branch=$(git ls-remote --heads origin refs/heads/fix/rates-optimization | cut -f1)
-            test "$current_branch" = "$GITHUB_SHA"
-            if [[ "$current_main" != "$GITHUB_SHA" ]]; then
-              test "$current_main" = "$expected_main"
-              git merge-base --is-ancestor "$expected_main" "$GITHUB_SHA"
-              git push --force-with-lease=refs/heads/main:"$expected_main" origin "$GITHUB_SHA:refs/heads/main"
-            fi
-          fi
           gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "G•Widgets $VERSION" --notes-file "release-notes/$TAG.md" --latest
-
-  cleanup-2-3-2:
-    if: >-
-      github.repository_id == '1474014962' && github.event.repository.private == true && github.ref == 'refs/heads/fix/rates-optimization' && github.event_name == 'push' && github.event.head_commit.message == 'release: 2.3.2'
-    needs: release
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - name: Retire temporary release configuration and merged branches
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          gh auth setup-git
-          gh release view v2.3.2 --repo "$GITHUB_REPOSITORY" >/dev/null
-          git fetch origin refs/heads/main
-          git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD
-          delete_merged() {
-            local ref="$1" expected="$2" current
-            current=$(git ls-remote --heads origin "$ref" | cut -f1)
-            [[ -n "$current" ]] || return 0
-            if [[ "$current" != "$expected" ]]; then
-              echo "::warning::Retaining changed branch $ref"
-              return 0
-            fi
-            git merge-base --is-ancestor "$current" FETCH_HEAD
-            git push --force-with-lease="$ref:$expected" origin ":$ref"
-          }
-          delete_merged refs/heads/fix/discs-square 373ee094ac9e7c9a5b5c3cc429849f4474e07e09
-          delete_merged refs/heads/fix/rates-optimization "$GITHUB_SHA"
-          current_main=$(git ls-remote --heads origin refs/heads/main | cut -f1)
-          if [[ "$current_main" != "$GITHUB_SHA" ]]; then
-            echo "::warning::Main has moved; leaving workflow unchanged"
-            exit 0
-          fi
-          # Remove one-time promotion and signing exceptions, retaining the normal build/release jobs.
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path(".github/workflows/build-apk.yml")
-          s = p.read_text()
-          a = s.index("      SIGN_COMPATIBLE: >-\\n".replace("\\n", "\n"))
-          b = s.index("\n    steps:", a)
-          s = s[:a] + "      SIGN_COMPATIBLE: >-\n        " + "$" + "{{ github.repository_id == '1474014962' && github.ref == 'refs/heads/main' }}" + s[b:]
-          a = s.index("  release:\n")
-          b = s.index("    needs: build", a)
-          s = s[:a] + "  release:\n    if: >-\n      github.repository_id == '1474014962' &&\n      github.ref == 'refs/heads/main' &&\n      ((github.event_name == 'push' && startsWith(github.event.head_commit.message, 'release:')) ||\n      (github.event_name == 'workflow_dispatch' && inputs.publish_release == true))\n" + s[b:]
-          a = s.index("          # Temporary release promotion.\n")
-          b = s.index("          gh release create", a)
-          s = s[:a] + s[b:]
-          s = s[:s.index("\n  cleanup-2-3-2:")].rstrip() + "\n"
-          p.write_text(s)
-          PY
-          test "$(git hash-object .github/workflows/build-apk.yml)" = "0efc81a8dca332078f10b96adaaddc4662cd4850"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .github/workflows/build-apk.yml
-          git commit -m "ci: retire 2.3.2 release configuration"
-          git push --force-with-lease=refs/heads/main:"$GITHUB_SHA" origin HEAD:refs/heads/main
