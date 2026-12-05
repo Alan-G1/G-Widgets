@@ -25,39 +25,51 @@ internal object FocusRenderer {
 
     private data class Reading(val price: String, val change: Double?, val series: RateSeries, val stale: Boolean)
     private fun reading(context: Context, instrument: RateInstrument, period: RatePeriod, sample: Boolean): Reading {
+        val suffix = if (instrument.cbrId != null) " ₽" else ""
         if (sample) {
             val value = when (instrument) {
+                RateInstrument.USD -> 95.0
+                RateInstrument.EUR -> 103.0
+                RateInstrument.CNY -> 13.2
                 RateInstrument.BTC -> 92540.0
                 RateInstrument.XRP -> .7481
                 RateInstrument.TRX -> .2578
                 else -> 145.0
             }
             val change = if (instrument == RateInstrument.TRX) -.36 else 4.28
-            return Reading(WidgetRenderer.format(value.toString(), instrument.precision, ""), change,
+            return Reading(WidgetRenderer.format(value.toString(), instrument.precision, suffix), change,
                 RateSeries(listOf(.94, .95, .945, .965, .955, .98, .97, .99, .98, 1.0).map { it * value }, null), false)
         }
         val cache = RatesStore.prefs(context)
-        val raw = cache.getString(instrument.quoteKey, null)
-        val at = cache.getLong(RatesStore.QUOTE_TIME_PREFIX + instrument.quoteKey, 0)
+        val source = FocusWidgets.fiatSource
+        val quoteKey = source.quoteKey(instrument)
+        val raw = cache.getString(quoteKey, null)
+        val at = cache.getLong(RatesStore.QUOTE_TIME_PREFIX + quoteKey, 0)
         val stale = raw != null && (at == 0L || System.currentTimeMillis() - at !in 0..45 * 60_000L ||
-            cache.getBoolean(RatesStore.QUOTE_FAILED_PREFIX + instrument.quoteKey, false))
-        val key = period.cacheKey(instrument)
+            cache.getBoolean(RatesStore.QUOTE_FAILED_PREFIX + quoteKey, false))
+        val key = period.cacheKey(instrument, source)
         val change = if (stale) null else RateBadge.change(raw?.toDoubleOrNull(),
-            RatesHistory.reference(context, key, 2 * 60 * 60_000L))
-        return Reading(WidgetRenderer.format(raw, instrument.precision, "") + if (stale) " *" else "",
+            RatesHistory.reference(context, key, source.referenceMaxAgeMs(instrument)))
+        return Reading(WidgetRenderer.format(raw, instrument.precision, suffix) + if (stale) " *" else "",
             change, RatesHistory.chart(context, key), stale)
     }
 
-    private fun logo(instrument: RateInstrument): Int = when (instrument) {
-        RateInstrument.BTC -> R.drawable.logo_btc
-        RateInstrument.ETH -> R.drawable.logo_eth_bw_circle
-        RateInstrument.GRAM -> R.drawable.logo_gram
-        RateInstrument.MNT -> R.drawable.logo_mnt
-        RateInstrument.BNB -> R.drawable.logo_bnb_circle
-        RateInstrument.SOL -> R.drawable.logo_sol_circle
-        RateInstrument.TRX -> R.drawable.logo_trx_circle
-        RateInstrument.XRP -> R.drawable.logo_xrp_circle
-        else -> R.drawable.logo_btc
+    private fun setLogo(views: RemoteViews, id: Int, instrument: RateInstrument) {
+        val icon = when (instrument) {
+            RateInstrument.USD -> R.drawable.flag_us
+            RateInstrument.EUR -> R.drawable.flag_eu
+            RateInstrument.CNY -> R.drawable.flag_cn
+            RateInstrument.BTC -> R.drawable.logo_btc
+            RateInstrument.ETH -> R.drawable.logo_eth_bw_circle
+            RateInstrument.GRAM -> R.drawable.logo_gram
+            RateInstrument.MNT -> R.drawable.logo_mnt
+            RateInstrument.BNB -> R.drawable.logo_bnb_circle
+            RateInstrument.SOL -> R.drawable.logo_sol_circle
+            RateInstrument.TRX -> R.drawable.logo_trx_circle
+            RateInstrument.XRP -> R.drawable.logo_xrp_circle
+        }
+        views.setImageViewResource(id, icon)
+        views.setInt(id, "setBackgroundResource", if (instrument == RateInstrument.CNY) R.drawable.bg_flag_cn_circle else 0)
     }
 
     private fun fitText(context: Context, views: RemoteViews, id: Int, text: String, sp: Float,
@@ -114,7 +126,7 @@ internal object FocusRenderer {
         val iconWidth = if (compact) 16f else 22f
         val badgeWidth = if (topRowWidth < 150f) 50f else 66f
         val compactRowHeight = 16f * scale
-        views.setImageViewResource(R.id.focus_icon, logo(config.primary))
+        setLogo(views, R.id.focus_icon, config.primary)
         val label = if (compact || topRowWidth < 178f) config.primary.name else config.primary.pair
         fitText(context, views, R.id.focus_label, label, if (compact) 12f else 13f,
             topRowWidth - iconWidth - (if (compact) 0f else badgeWidth) - 4f)
@@ -186,7 +198,7 @@ internal object FocusRenderer {
                 if (instrument == null) continue
                 views.setViewLayoutHeight(slot.root, cardHeight, TypedValue.COMPLEX_UNIT_DIP)
                 val item = reading(context, instrument, config.period, sample)
-                views.setImageViewResource(slot.icon, logo(instrument))
+                setLogo(views, slot.icon, instrument)
                 val extraBadgeWidth = minOf(if (extended) 60f else 66f, (if (extended) cardWidth * .46f else cardWidth - 12f).coerceAtLeast(1f))
                 fitText(context, views, slot.label, instrument.name, 11f, cardWidth - 30f - if (extended) extraBadgeWidth else 0f)
                 fitText(context, views, slot.price, item.price, 15f, cardWidth - 12f)

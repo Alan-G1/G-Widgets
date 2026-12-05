@@ -9,7 +9,7 @@
         <LinearLayout android:id="@+id/focus_compact_title" android:layout_width="wrap_content"
             android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center">
             <ImageView android:id="@+id/focus_icon" android:layout_width="16dp"
-                android:layout_height="16dp" android:src="@drawable/logo_btc" android:scaleType="fitCenter"
+                android:layout_height="16dp" android:src="@drawable/logo_btc" android:clipToOutline="true" android:scaleType="fitCenter"
                 android:importantForAccessibility="no" />
             <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="3dp">
                 <TextView android:id="@+id/focus_label" android:layout_width="wrap_content" android:layout_height="wrap_content"

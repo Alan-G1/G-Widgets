@@ -12,7 +12,7 @@ A collection of Android home screen widgets with Material 3 Expressive design, d
 | Widget | Description |
 | --- | --- |
 | G•Rates Classic | 11 currency and crypto pairs, charts from 24 hours to 1 year |
-| G•Rates Plus | Main cryptocurrency, large chart and up to two additional quotes (alpha) |
+| G•Rates Plus | Main currency or cryptocurrency, chart and up to two additional quotes (alpha) |
 | G•Clock | Classic and Plus digital clocks |
 | G•Clock Discs | Clock with rotating digits |
 | G•Clock Analog | Five analog clock faces |
@@ -20,7 +20,7 @@ A collection of Android home screen widgets with Material 3 Expressive design, d
 
 Widget settings and background transparency can be customized individually.
 
-In `2.3.3-alpha08`, G•Clock Plus has larger minute digits and softer tile corners. The G•Rates Plus two-card layout has equal outer padding and an inset top row.
+In `2.3.3-alpha09`, G•Rates Classic uses 9 dp padding with up to seven instruments, and G•Rates Plus can display USD/RUB, EUR/RUB and CNY/RUB.
 
 ## Installation
 

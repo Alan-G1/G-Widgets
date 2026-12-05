@@ -10,7 +10,7 @@
 
 ## G•Rates Plus
 
-An independent widget with a primary cryptocurrency and up to two optional secondary assets. Quotes and history are shared with G•Rates Classic.
+An independent widget with a primary asset and up to two optional secondary assets. Any slot accepts cryptocurrencies or USD/RUB, EUR/RUB, and CNY/RUB. Fiat pairs use official Bank of Russia rates. Quotes and history are shared with G•Rates Classic for matching instruments, sources, and periods.
 
 - Compact: logo, symbol, large price, change badge and read-only period label; no chart or period button.
 - Medium and tall: primary chart, compact period control, horizontal secondary cards with independent change badges.

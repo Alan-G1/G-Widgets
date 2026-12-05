@@ -15,18 +15,19 @@ internal data class FocusConfig(
     val secondary: List<RateInstrument> = listOf(RateInstrument.XRP, RateInstrument.TRX),
     val period: RatePeriod = RatePeriod.WEEK
 ) {
-    fun normalized(): FocusConfig {
-        val main = primary.takeIf { it.cbrId == null } ?: RateInstrument.BTC
-        return copy(primary = main, secondary = secondary.filter { it.cbrId == null && it != main }.distinct().take(2))
+    fun normalized(): FocusConfig = copy(secondary = secondary.filterNot { it == primary }.distinct().take(2))
+
+    fun ratesConfig() = normalized().let {
+        RatesConfig(listOf(it.primary) + it.secondary, it.period, FocusWidgets.fiatSource)
     }
-    fun ratesConfig() = normalized().let { RatesConfig(listOf(it.primary) + it.secondary, it.period, FiatSource.CBR) }
     fun promote(instrument: RateInstrument): FocusConfig =
         if (instrument !in secondary) this else copy(primary = instrument,
             secondary = secondary.map { if (it == instrument) primary else it }).normalized()
 }
 
 internal object FocusWidgets {
-    val instruments get() = RateInstrument.entries.filter { it.cbrId == null }
+    val instruments = RateInstrument.entries
+    val fiatSource = FiatSource.CBR
     val fallback = SizeF(280f, 280f)
     fun ids(context: Context): IntArray = AppWidgetManager.getInstance(context)
         .getAppWidgetIds(ComponentName(context, FocusWidgetProvider::class.java))

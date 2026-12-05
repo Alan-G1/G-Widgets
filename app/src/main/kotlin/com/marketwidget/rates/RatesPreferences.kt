@@ -23,6 +23,9 @@ internal enum class FiatSource(val label: Int, val header: Int) {
 
     fun quoteKey(instrument: RateInstrument): String =
         if (this == MOEX && instrument.cbrId != null) "moex_" + instrument.quoteKey else instrument.quoteKey
+
+    fun referenceMaxAgeMs(instrument: RateInstrument): Long =
+        if (this == CBR && instrument.cbrId != null) 12 * 60 * 60_000L else 2 * 60 * 60_000L
 }
 
 internal data class RateSeries(val values: List<Double>, val reference: Double?, val timestamps: List<Long> = emptyList()) {

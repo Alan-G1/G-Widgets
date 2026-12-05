@@ -51,7 +51,7 @@ class FocusWidgetTest {
             FocusWidgets.restore(context, intArrayOf(first), intArrayOf(restored))
             assertEquals(original, FocusWidgets.config(context, restored))
             assertEquals(RatePeriod.DAY, FocusWidgets.config(context, second).period)
-            assertEquals(listOf(RateInstrument.XRP), FocusConfig(RateInstrument.BTC,
+            assertEquals(listOf(RateInstrument.XRP, RateInstrument.USD), FocusConfig(RateInstrument.BTC,
                 listOf(RateInstrument.BTC, RateInstrument.XRP, RateInstrument.XRP, RateInstrument.USD)).normalized().secondary)
         } finally { FocusWidgets.delete(context, intArrayOf(first, second, restored)) }
     }
@@ -62,6 +62,44 @@ class FocusWidgetTest {
         val requests = ratesRequests(listOf(regular, focus))
         assertEquals(3, requests.size)
         assertEquals(3, requests.map { it.quoteKey }.distinct().size)
+    }
+
+    @Test fun fiatAssetsSavePromoteAndRenderWithSharedOfficialRates() {
+        val widgetId = 9104
+        val assets = listOf(RateInstrument.USD, RateInstrument.EUR, RateInstrument.CNY)
+        assertTrue(FocusWidgets.instruments.containsAll(assets))
+        val config = FocusConfig(assets.first(), assets.drop(1), RatePeriod.DAY)
+        val cache = RatesStore.prefs(context)
+        cache.edit().clear().commit()
+        try {
+            FocusWidgets.save(context, widgetId, config)
+            assertEquals(config, FocusWidgets.config(context, widgetId))
+            val promoted = config.promote(RateInstrument.CNY)
+            assertEquals(RateInstrument.CNY, promoted.primary)
+            assertEquals(listOf(RateInstrument.EUR, RateInstrument.USD), promoted.secondary)
+            val requests = ratesRequests(listOf(config.ratesConfig()))
+            assertEquals(assets, requests.map { it.instrument })
+            assertTrue(requests.all { it.source == FiatSource.CBR })
+            for ((instrument, value) in assets.zip(listOf(100.0, 110.0, 14.0))) {
+                val editor = cache.edit()
+                RatesStore.recordQuote(editor, instrument, value.toString(), FiatSource.CBR)
+                editor.commit()
+                RatesHistory.replaceValues(context, config.period.cacheKey(instrument, FiatSource.CBR),
+                    RateSeries(listOf(value * .8, value), value * .8))
+            }
+            val root = FocusRenderer.build(context, SizeF(280f, 290f), config)
+                .apply(context, FrameLayout(context))
+            assertEquals("USD / RUB", root.findViewById<TextView>(R.id.focus_label).text.toString())
+            assertEquals("100 ₽", root.findViewById<TextView>(R.id.focus_price).text.toString())
+            assertEquals("110 ₽", root.findViewById<TextView>(R.id.focus_extra_1_price).text.toString())
+            assertEquals("14 ₽", root.findViewById<TextView>(R.id.focus_extra_2_price).text.toString())
+            assertNotNull(root.findViewById<ImageView>(R.id.focus_chart).drawable)
+            assertTrue(root.findViewById<ImageView>(R.id.focus_badge).contentDescription.toString().contains("+25"))
+            assertNotNull(root.findViewById<ImageView>(R.id.focus_extra_2_icon).background)
+        } finally {
+            FocusWidgets.delete(context, intArrayOf(widgetId))
+            cache.edit().clear().commit()
+        }
     }
 
     @Test fun allThreeLayoutsUseSameConfigurationAndRealCache() {
