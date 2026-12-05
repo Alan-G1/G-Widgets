@@ -108,8 +108,16 @@ class FocusWidgetTest {
                     assertTrue(root.findViewById<View>(R.id.focus_chart).height > 0)
                     if (mode == FocusMode.DUO) {
                         val density = context.resources.displayMetrics.density
-                        assertEquals(12f, root.paddingLeft / density, 1f)
-                        assertEquals(root.paddingLeft, root.paddingRight)
+                        val pad = root.paddingLeft
+                        assertEquals(9f, pad / density, 1f)
+                        assertEquals(pad, root.paddingRight)
+                        assertEquals(pad, root.paddingTop)
+                        assertEquals(pad, root.paddingBottom)
+                        val icon = root.findViewById<View>(R.id.focus_icon)
+                        val badge = root.findViewById<View>(R.id.focus_badge)
+                        val row = icon.parent as View
+                        assertEquals(4f, icon.left / density, 1f)
+                        assertEquals(icon.left, row.width - badge.right)
                     }
                     assertEquals(LinearLayout.HORIZONTAL, root.findViewById<LinearLayout>(R.id.focus_extras).orientation)
                     val first = root.findViewById<View>(R.id.focus_extra_1)

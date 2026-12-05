@@ -20,7 +20,7 @@ A collection of Android home screen widgets with Material 3 Expressive design, d
 
 Widget settings and background transparency can be customized individually.
 
-In `2.3.3-alpha07`, G•Clock Plus has a square minute tile. G•Rates Plus uses a smaller percentage badge in compact mode and wider side padding in the two-card chart layout. Rate settings use icon-free switches.
+In `2.3.3-alpha08`, G•Clock Plus has larger minute digits and softer tile corners. The G•Rates Plus two-card layout has equal outer padding and an inset top row.
 
 ## Installation
 
