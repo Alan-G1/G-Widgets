@@ -57,7 +57,7 @@ internal object SearchWidgets {
             }
             if (id != null) {
                 setOnClickPendingIntent(R.id.search_google, WidgetActionActivity.pending(context, id, WidgetActionActivity.SEARCH_GOOGLE))
-                setOnClickPendingIntent(R.id.search_lens, WidgetActionActivity.pending(context, id, WidgetActionActivity.SEARCH_LENS))
+                setOnClickPendingIntent(R.id.search_lens, SearchActions.lensPending(context, id))
                 val search = WidgetActionActivity.pending(context, id, WidgetActionActivity.SEARCH_FIELD)
                 setOnClickPendingIntent(R.id.search_pill_content, search)
                 setOnClickPendingIntent(R.id.search_field, search)
@@ -104,12 +104,16 @@ class SearchSettingsActivity : Activity() {
         fun screen() {
             val root = SettingsUi.screen(this)
             root.addView(SettingsUi.back(this))
+            fun gap(height: Int) = root.addView(android.view.View(this),
+                android.widget.LinearLayout.LayoutParams(-1, SettingsUi.dp(this, height)))
             root.addView(SettingsUi.label(this, getString(R.string.search_name), 28f, true))
+            gap(20)
             val host = android.widget.FrameLayout(this)
             host.addView(SearchWidgets.views(this, plus, size = SearchWidgets.fallback).apply(this, host),
                 android.widget.FrameLayout.LayoutParams(-1, -1))
             if (plus) host.findViewById<android.widget.ImageView>(R.id.search_ai).setImageResource(selected.icon)
             root.addView(host, android.widget.LinearLayout.LayoutParams(-1, SettingsUi.dp(this, 56)))
+            gap(20)
             SettingsUi.preference(this, root, R.string.search_style,
                 if (plus) "Plus" else "Classic") {
                 WeatherChoiceDialog.show(this, R.string.search_style, listOf(
@@ -117,12 +121,14 @@ class SearchSettingsActivity : Activity() {
                     WeatherChoiceDialog.Option("Plus", preview = SearchWidgets.views(this, true), previewWidth = 250, previewHeight = 56)
                 ), if (plus) 1 else 0) { plus = it == 1; screen() }
             }
+            if (plus) gap(8)
             if (plus) SettingsUi.preference(this, root, R.string.search_ai, selected.nameFor(this)) {
                 WeatherChoiceDialog.show(this, R.string.search_ai,
                     SearchAi.entries.map { WeatherChoiceDialog.Option(it.nameFor(this)) }, selected.ordinal) {
                     selected = SearchAi.entries[it]; screen()
                 }
             }
+            gap(16)
             root.addView(SettingsUi.button(this, R.string.appearance_apply) {
                 SearchWidgets.saveStyle(this, id, plus)
                 SearchWidgets.save(this, id, selected)
@@ -139,10 +145,10 @@ class SearchSettingsActivity : Activity() {
             fun open(id: Int) = activity.startActivity(Intent(activity, SearchSettingsActivity::class.java)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id))
             when (ids.size) {
-                0 -> WeatherChoiceDialog.showInfo(activity, R.string.search_plus_name, R.string.search_add_plus)
+                0 -> WeatherChoiceDialog.showInfo(activity, R.string.search_name, R.string.search_add_plus)
                 1 -> open(ids.first())
-                else -> WeatherChoiceDialog.show(activity, R.string.search_plus_name, ids.map {
-                    WeatherChoiceDialog.Option(SearchWidgets.selected(activity, it).nameFor(activity), "#$it")
+                else -> WeatherChoiceDialog.show(activity, R.string.search_name, ids.map {
+                    WeatherChoiceDialog.Option(if (SearchWidgets.isPlus(activity, it)) "Plus · " + SearchWidgets.selected(activity, it).nameFor(activity) else "Classic", "#$it")
                 }, -1) { open(ids[it]) }
             }
         }

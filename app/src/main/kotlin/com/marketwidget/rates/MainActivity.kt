@@ -26,7 +26,7 @@ class MainActivity : Activity() {
             R.drawable.weather_partly, R.color.widget_icon_gram) {
             startActivity(Intent(this, WeatherSettingsActivity::class.java))
         })
-        categories.addView(SettingsUi.category(this, R.string.search_plus_name, R.string.search_plus_hint,
+        categories.addView(SettingsUi.category(this, R.string.search_name, R.string.search_settings_hint,
             R.drawable.ic_search_gemini, R.color.home_icon_rates_plus) {
             SearchSettingsActivity.openFromHome(this)
         })
