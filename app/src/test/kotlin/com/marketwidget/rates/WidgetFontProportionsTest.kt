@@ -33,7 +33,7 @@ class WidgetFontProportionsTest {
                 assertEquals(1f, view.textScaleX, .0001f)
                 assertFalse("Unexpected forced tabular digits in ${view.id}",
                     view.fontFeatureSettings.orEmpty().contains("tnum"))
-                if (view.id in listOf(R.id.pulse_hour, R.id.pulse_minute, R.id.pulse_second))
+                if (view.id in listOf(R.id.pulse_hour, R.id.pulse_minute))
                     assertEquals("pnum", view.fontFeatureSettings)
             }
             if (view is ImageView && view.id != View.NO_ID) {

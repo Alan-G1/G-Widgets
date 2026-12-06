@@ -23,11 +23,11 @@ internal object RateBadge {
         return ((current / reference - 1.0) * 100).takeIf { it.isFinite() }
     }
 
-    fun render(context: Context, change: Double?): Result {
+    fun render(context: Context, change: Double?, maxWidthDp: Float = 66f,
+               snug: Boolean = false): Result {
         val density = context.resources.displayMetrics.density
-        val width = (66 * density).roundToInt().coerceAtLeast(1)
-        val height = (16 * density).roundToInt().coerceAtLeast(1)
-        val bitmap = WidgetRaster.bitmap(width, height, context.resources.displayMetrics.densityDpi)
+        val width = (maxWidthDp * density).roundToInt().coerceAtLeast(1)
+        val height = ((if (snug) 15f else 16f) * density).roundToInt().coerceAtLeast(1)
         val roundedZero = change != null && abs(change) < .005
         val color = context.getColor(when {
             change == null || roundedZero -> R.color.widget_text_secondary
@@ -45,9 +45,11 @@ internal object RateBadge {
             textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 10f, context.resources.displayMetrics)
             textAlign = Paint.Align.CENTER
         }
-        val available = (width - 8 * density).coerceAtLeast(1f)
+        val horizontalPadding = (if (snug) 8f else 10f) * density
+        val available = (width - if (snug) horizontalPadding else 8 * density).coerceAtLeast(1f)
         // Do not stretch glyphs. Shorten very large numbers rather than clipping.
-        val display = if (paint.measureText(text) <= available) text else if (change != null) {
+        val display = if (paint.measureText(text) <= available ||
+            (snug && abs(change ?: 0.0) < 9999)) text else if (change != null) {
             val short = if (change > 0) ">+" else "<−"
             if (abs(change) >= 9999) short + "9999%" else
                 (if (change > 0) "+" else "−") + DecimalFormat("0", DecimalFormatSymbols.getInstance()).format(abs(change)) + "%"
@@ -57,11 +59,13 @@ internal object RateBadge {
         val fontHeight = metrics.descent - metrics.ascent
         val fit = minOf(1f, available / paint.measureText(display).coerceAtLeast(1f), (height - 2 * density).coerceAtLeast(1f) / fontHeight)
         paint.textSize *= fit
-        val pillWidth = (paint.measureText(display) + 10 * density).coerceIn(1f, width.toFloat())
-        val left = width - pillWidth
+        val pillWidth = (paint.measureText(display) + horizontalPadding).coerceIn(1f, width.toFloat())
+        val bitmapWidth = if (snug) kotlin.math.ceil(pillWidth).toInt() else width
+        val left = if (snug) 0f else width - pillWidth
+        val bitmap = WidgetRaster.bitmap(bitmapWidth, height, context.resources.displayMetrics.densityDpi)
         val canvas = Canvas(bitmap)
         paint.color = Color.argb(35, Color.red(color), Color.green(color), Color.blue(color))
-        canvas.drawRoundRect(RectF(left, 0f, width.toFloat(), height.toFloat()), height / 2f, height / 2f, paint)
+        canvas.drawRoundRect(RectF(left, 0f, bitmapWidth.toFloat(), height.toFloat()), height / 2f, height / 2f, paint)
         paint.color = color
         canvas.drawText(display, left + pillWidth / 2, height / 2f - (paint.ascent() + paint.descent()) / 2, paint)
         return Result(bitmap, text)

@@ -18,10 +18,12 @@ internal enum class RateInstrument(
     BTC("btc_usdt", R.id.show_btc, R.id.row_btc, R.id.btc_value, R.id.btc_chart, R.id.divider_6),
     ETH("eth_usdt", R.id.show_eth, R.id.row_eth, R.id.eth_value, R.id.eth_chart, R.id.divider_7),
     BNB("bnb_usdt", R.id.show_bnb, R.id.row_bnb, R.id.bnb_value, R.id.bnb_chart, R.id.divider_8),
-    SOL("sol_usdt", R.id.show_sol, R.id.row_sol, R.id.sol_value, R.id.sol_chart);
+    SOL("sol_usdt", R.id.show_sol, R.id.row_sol, R.id.sol_value, R.id.sol_chart, R.id.divider_9),
+    TRX("trx_usdt", R.id.show_trx, R.id.row_trx, R.id.trx_value, R.id.trx_chart, R.id.divider_10, precision = 6),
+    XRP("xrp_usdt", R.id.show_xrp, R.id.row_xrp, R.id.xrp_value, R.id.xrp_chart, precision = 6);
 
     val pair get() = name + if (cbrId != null) " / RUB" else " / USDT"
     val showKey = "show_" + quoteKey.substringBefore('_')
-    val defaultVisible get() = this != BNB && this != SOL
+    val defaultVisible get() = this != BNB && this != SOL && this != TRX && this != XRP
     val spotSymbol get() = name + "USDT"
 }

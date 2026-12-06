@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_content_language">ru</string>
-    <string name="rates_settings_eyebrow">G•RATES · CLASSIC</string>
+    <string name="rates_settings_eyebrow">G•RATES CLASSIC</string>
     <string name="rates_settings_title">Выбери, что важно именно тебе</string>
     <string name="rates_selection_count">%1$d из %2$d выбрано</string>
     <string name="rates_instruments">ИНСТРУМЕНТЫ</string>
@@ -93,4 +93,23 @@
     <string name="rates_instrument_eth">Ethereum</string>
     <string name="rates_instrument_bnb">BNB</string>
     <string name="rates_instrument_sol">Solana</string>
+    <string name="rates_show_trx">Показывать TRX / USDT</string>
+    <string name="rates_chart_trx">Динамика TRX / USDT</string>
+    <string name="rates_instrument_trx">TRON</string>
+    <string name="preview_value_trx">0,25</string>
+    <string name="rates_show_xrp">Показывать XRP / USDT</string>
+    <string name="rates_chart_xrp">Динамика XRP / USDT</string>
+    <string name="rates_instrument_xrp">XRP</string>
+    <string name="preview_value_xrp">0,75</string>
+    <string name="focus_description">График основного актива и до двух дополнительных котировок.</string>
+    <string name="focus_home_hint">Основной актив и дополнительные котировки</string>
+    <string name="focus_config_hint">Выберите основной актив, до двух дополнительных и период графика.</string>
+    <string name="focus_primary">Основной актив</string>
+    <string name="focus_secondary_one">Дополнительный актив 1</string>
+    <string name="focus_secondary_two">Дополнительный актив 2</string>
+    <string name="focus_none">Нет</string>
+    <string name="focus_period">Период графика и изменения</string>
+    <string name="focus_add_hint">Добавьте G•Rates Plus через меню виджетов рабочего стола для настройки.</string>
+    <string name="focus_next_period">Период: %1$s. Нажмите для следующего периода.</string>
+    <string name="focus_promote">%1$s, %2$s, %3$s. Нажмите, чтобы сделать основной.</string>
 </resources>

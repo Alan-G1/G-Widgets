@@ -70,7 +70,7 @@ class WeatherPulseTest {
                 assertEquals(face.height - 2*g.inset, g.readingHeight, .01f)
                 assertEquals(face.height, g.pillTop * 2 + g.height, .01f)
                 assertTrue(g.height <= g.readingHeight)
-                assertTrue(g.pillWidth <= g.height + .01f)
+                assertEquals(g.pillWidth, g.height, .01f)
                 assertTrue(g.icon <= g.pillWidth && g.icon <= g.height)
                 paint.textSize = g.textDp
                 val ink = Rect()
@@ -137,13 +137,21 @@ class WeatherPulseTest {
         assertTrue(kotlin.math.abs(box.top + box.bottom - pill.top - pill.bottom) <= 2)
         val bitmap = (ink.drawable as BitmapDrawable).bitmap
         assertTrue(bitmap.height - 2 <= pill.height + 1)
-        val radius = context.resources.getDimension(android.R.dimen.system_app_widget_inner_radius)
-        assertEquals(radius, (pill.background as GradientDrawable).cornerRadius, .01f)
+        assertEquals(pill.width, pill.height)
+        assertEquals(GradientDrawable.OVAL, (pill.background as GradientDrawable).shape)
         assertEquals("-8°", reading.text.toString())
         assertEquals(1f, reading.textScaleX, .001f)
         assertEquals(View.VISIBLE, ink.visibility)
         assertNotNull(ink.drawable)
     }
+    @Test fun growingWidthKeepsTheWeatherAccentAtTheSameSize() {
+        val compact = WeatherPulseViews.geometry(context, 144f, 96f, WeatherTemperature.CELSIUS)
+        val wide = WeatherPulseViews.geometry(context, 224f, 96f, WeatherTemperature.CELSIUS)
+        assertEquals(compact.textDp, wide.textDp, .01f)
+        assertEquals(compact.height, wide.height, .01f)
+        assertEquals(compact.pillWidth, wide.pillWidth, .01f)
+    }
+
     @Test fun normalCelsiusUsesLargeNaturalInkAtCompactSize() {
         val geometry = WeatherPulseViews.geometry(context, 140f, 96f, WeatherTemperature.CELSIUS)
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {

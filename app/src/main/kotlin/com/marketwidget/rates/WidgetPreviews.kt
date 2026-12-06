@@ -16,6 +16,7 @@ object WidgetPreviews {
         val language = context.getString(R.string.app_content_language)
         val items = listOf(
             RatesWidgetProvider::class.java to R.layout.widget_rates_preview,
+            FocusWidgetProvider::class.java to R.layout.widget_focus_preview,
             ClockWidgetProvider::class.java to R.layout.widget_clock_preview,
             AnalogClockWidgetProvider::class.java to R.layout.widget_analog_preview,
             DiscsWidgetProvider::class.java to R.layout.widget_discs_preview,
@@ -30,6 +31,8 @@ object WidgetPreviews {
                             if (provider == DiscsWidgetProvider::class.java)
                                 AnalogClockViews.views(context, AnalogFace.DISCS, 120f,
                                     frame = DiscFrame(context, java.time.LocalTime.of(12, 34)))
+                            else if (provider == FocusWidgetProvider::class.java)
+                                FocusRenderer.build(context, FocusWidgets.fallback, FocusConfig(), sample = true)
                             else RemoteViews(context.packageName, layout))) {
                         prefs.edit().putLong(key, version).putString("$key.language", language).apply()
                     }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="focus_duo_padding">9dp</dimen>
+    <dimen name="focus_duo_top_row_inset">4dp</dimen>
+</resources>

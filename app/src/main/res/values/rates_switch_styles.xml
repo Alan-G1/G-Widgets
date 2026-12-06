@@ -13,8 +13,6 @@
         <item name="thumbTint">@color/expressive_switch_thumb</item>
         <item name="trackTint">@color/expressive_switch_track</item>
         <item name="trackDecorationTint">@color/rates_switch_outline_tint</item>
-        <item name="thumbIcon">@drawable/rates_switch_state_icon</item>
-        <item name="thumbIconTint">@color/rates_switch_icon_tint</item>
-        <item name="thumbIconSize">16dp</item>
+        <item name="thumbIcon">@null</item>
     </style>
 </resources>

@@ -12,8 +12,7 @@ import android.widget.RemoteViews
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** Both Pulse faces use the system widget radii. Match the pill to the visible
- * glyph height, not the height of the TextView or the widget. */
+/** Weather Plus uses a pill sized against the natural temperature glyphs. */
 internal object WeatherPulseViews {
     data class Geometry(val inset: Float, val gap: Float, val pillWidth: Float,
         val height: Float, val temperatureWidth: Float, val icon: Float, val textDp: Float,
@@ -41,17 +40,20 @@ internal object WeatherPulseViews {
         val w = face.width
         val h = face.height
         val density = context.resources.displayMetrics.density
-        val inset = (min(w, h) * .10f).coerceAtLeast(1f)
-        val gap = (min(w, h) * .055f).coerceAtLeast(1f)
+        val inset = (min(w, h) * .075f).coerceAtLeast(1f)
+        val gap = (min(w, h) * .04f).coerceAtLeast(1f)
         val usable = (w - inset * 2 - gap).coerceAtLeast(2f)
         val readingHeight = (h - inset * 2).coerceAtLeast(1f)
-        val maxPill = usable * .40f
+        // Match a typical horizontal card at this height before spending
+        // extra width on larger type. A narrower host can still fit the row.
+        val fittingWidth = min(usable, h * 1.5f - inset * 2 - gap).coerceAtLeast(2f)
+        val maxPill = fittingWidth * .42f
         val pad = 4f / density
         val p = paint(context, 100f)
         val samples = unit.layoutSamples
         // Only actual cropped ink occupies the temperature box. Measure
         // every supported value at each candidate size, independent of the
-        // current reading. Retain the approved 10% outer inset and 5.5% gap.
+        // current reading.
         fun envelope(): Pair<Float, Float> {
             var widthPx = 0
             var heightPx = 0
@@ -67,25 +69,27 @@ internal object WeatherPulseViews {
         val preferredWidth = preferred.width().coerceAtLeast(1) / density
         val preferredHeight = preferred.height().coerceAtLeast(1) / density
         var low = 0f
-        var high = min(min((usable - pad).coerceAtLeast(1f) * 100f / refW.coerceAtLeast(1f),
+        var high = min(min((fittingWidth - pad).coerceAtLeast(1f) * 100f / refW.coerceAtLeast(1f),
             (readingHeight - pad).coerceAtLeast(1f) * 100f / refH.coerceAtLeast(1f)),
-            (usable - pad).coerceAtLeast(1f) * 100f / (preferredWidth + preferredHeight))
+            (fittingWidth - pad).coerceAtLeast(1f) * 100f / (preferredWidth + preferredHeight))
+        fun circleDiameter(inkHeight: Float) = (inkHeight * 1.15f)
+            .coerceIn(1f, min(maxPill, readingHeight).coerceAtLeast(1f))
+
         fun fits(px: Float): Boolean {
             p.textSize = px
             val (maxWidth, maxHeight) = envelope()
-            val pill = min(maxPill, maxHeight).coerceAtLeast(1f)
-            return maxHeight + pad <= readingHeight && maxWidth + pad + pill <= usable
+            val diameter = circleDiameter(maxHeight)
+            return maxOf(maxHeight, diameter) + pad <= readingHeight &&
+                maxWidth + pad + diameter <= fittingWidth
         }
         repeat(18) {
             val mid = (low + high) / 2f
             if (fits(mid)) low = mid else high = mid
         }
         p.textSize = low.coerceAtLeast(1f)
-        val pillHeight = envelope().second.coerceIn(1f, readingHeight)
-        val pill = min(maxPill, pillHeight).coerceAtLeast(1f)
-        val reading = usable - pill
-        return Geometry(inset, gap, pill, pillHeight, reading, min(pill, pillHeight) * .80f,
-            p.textSize / density, (h - pillHeight) / 2f, readingHeight, inset)
+        val diameter = circleDiameter(envelope().second)
+        return Geometry(inset, gap, diameter, diameter, usable - diameter, diameter * .80f,
+            p.textSize / density, (h - diameter) / 2f, readingHeight, inset)
     }
 
     /** Crop to the real outline so its optical center and the pill center coincide.

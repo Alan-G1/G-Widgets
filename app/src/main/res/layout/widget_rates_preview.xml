@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="15dp"
+    android:padding="9dp"
     android:background="@drawable/widget_background">
 
     <LinearLayout
@@ -645,6 +645,138 @@
                 android:tint="@color/widget_text_primary" android:scaleType="fitEnd" />
         </FrameLayout>
             <TextView android:id="@+id/sol_badge_preview" android:fontFamily="@font/google_sans"
+                android:layout_width="wrap_content" android:layout_height="16dp"
+                android:paddingStart="7dp" android:paddingEnd="7dp" android:gravity="center"
+                android:includeFontPadding="false" android:maxLines="1" android:textSize="10sp"
+                android:background="@drawable/bg_rates_preview_badge" android:textColor="@color/rates_badge_up"
+                android:text="+2.15%" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/divider_9" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" android:visibility="gone" />
+    <LinearLayout
+        android:id="@+id/row_trx"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/trx_column"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp"
+            android:paddingBottom="3dp"
+            android:orientation="vertical">
+            <FrameLayout android:id="@+id/trx_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
+                <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+                android:id="@+id/trx_label"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:text="TRX / USDT"
+                android:textColor="@color/widget_text_primary"
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
+                <ImageView android:id="@+id/trx_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
+                    android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
+            </FrameLayout>
+            <ImageView
+                android:id="@+id/trx_chart" android:src="@drawable/preview_sparkline"
+                android:layout_width="100dp"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/rates_chart_trx"
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="vertical" android:gravity="end|center_vertical">
+        <FrameLayout android:id="@+id/trx_value_box" android:layout_width="wrap_content" android:layout_height="24sp">
+            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+            android:id="@+id/trx_value"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:text="@string/preview_value_trx"
+            android:textColor="@color/widget_text_primary"
+            android:textSize="18sp"
+            android:gravity="end|center_vertical"
+            android:maxLines="1" android:includeFontPadding="false" />
+            <ImageView android:id="@+id/trx_value_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
+                android:tint="@color/widget_text_primary" android:scaleType="fitEnd" />
+        </FrameLayout>
+            <TextView android:id="@+id/trx_badge_preview" android:fontFamily="@font/google_sans"
+                android:layout_width="wrap_content" android:layout_height="16dp"
+                android:paddingStart="7dp" android:paddingEnd="7dp" android:gravity="center"
+                android:includeFontPadding="false" android:maxLines="1" android:textSize="10sp"
+                android:background="@drawable/bg_rates_preview_badge" android:textColor="@color/rates_badge_up"
+                android:text="+2.15%" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/divider_10" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" android:visibility="gone" />
+    <LinearLayout
+        android:id="@+id/row_xrp"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/xrp_column"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp"
+            android:paddingBottom="3dp"
+            android:orientation="vertical">
+            <FrameLayout android:id="@+id/xrp_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
+                <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+                android:id="@+id/xrp_label"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:text="XRP / USDT"
+                android:textColor="@color/widget_text_primary"
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
+                <ImageView android:id="@+id/xrp_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
+                    android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
+            </FrameLayout>
+            <ImageView
+                android:id="@+id/xrp_chart" android:src="@drawable/preview_sparkline"
+                android:layout_width="100dp"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/rates_chart_xrp"
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="vertical" android:gravity="end|center_vertical">
+        <FrameLayout android:id="@+id/xrp_value_box" android:layout_width="wrap_content" android:layout_height="24sp">
+            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+            android:id="@+id/xrp_value"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:text="@string/preview_value_xrp"
+            android:textColor="@color/widget_text_primary"
+            android:textSize="18sp"
+            android:gravity="end|center_vertical"
+            android:maxLines="1" android:includeFontPadding="false" />
+            <ImageView android:id="@+id/xrp_value_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
+                android:tint="@color/widget_text_primary" android:scaleType="fitEnd" />
+        </FrameLayout>
+            <TextView android:id="@+id/xrp_badge_preview" android:fontFamily="@font/google_sans"
                 android:layout_width="wrap_content" android:layout_height="16dp"
                 android:paddingStart="7dp" android:paddingEnd="7dp" android:gravity="center"
                 android:includeFontPadding="false" android:maxLines="1" android:textSize="10sp"

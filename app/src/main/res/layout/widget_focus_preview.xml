@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="10dp" android:background="@drawable/widget_background" android:contentDescription="@string/rates_sample_data">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:id="@+id/focus_header" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="48dp" android:orientation="vertical" android:gravity="center_vertical" android:clickable="true">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <ImageView android:id="@+id/focus_icon" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/logo_btc" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+                <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="2dp">
+        <TextView android:id="@+id/focus_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/google_sans" android:textFontWeight="500" android:textSize="13sp" android:includeFontPadding="false" android:singleLine="true" android:ellipsize="end" android:gravity="start" android:textColor="@color/widget_text_secondary" android:text="BTC / USDT" />
+        <ImageView android:id="@+id/focus_label_ink" android:layout_width="match_parent" android:layout_height="match_parent" android:tag="w500" android:visibility="gone" android:importantForAccessibility="no" android:tint="@color/widget_text_secondary" android:scaleType="fitStart" />
+    </FrameLayout>
+                <TextView android:id="@+id/focus_badge" android:layout_width="wrap_content" android:layout_height="16dp" android:paddingStart="5dp" android:paddingEnd="5dp" android:gravity="center" android:fontFamily="@font/google_sans" android:textSize="10sp" android:includeFontPadding="false" android:background="@drawable/bg_rates_preview_badge" android:textColor="@color/rates_badge_up" android:text="+4.28%" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
+        <TextView android:id="@+id/focus_price" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/google_sans" android:textFontWeight="700" android:textSize="30sp" android:includeFontPadding="false" android:singleLine="true" android:ellipsize="end" android:gravity="start" android:textColor="@color/widget_text_primary" android:text="92 540" />
+        <ImageView android:id="@+id/focus_price_ink" android:layout_width="match_parent" android:layout_height="match_parent" android:tag="w700" android:visibility="gone" android:importantForAccessibility="no" android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
+    </FrameLayout>
+                
+            </LinearLayout>
+        </LinearLayout>
+        
+        <ImageView android:id="@+id/focus_refresh" android:layout_width="48dp" android:layout_height="48dp" android:padding="13dp" android:src="@drawable/ic_refresh" android:tint="@color/widget_text_secondary" android:contentDescription="@string/rates_refresh" android:clickable="true"  />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+    <ImageView android:id="@+id/focus_chart" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:tint="@color/widget_chart" android:scaleType="fitXY" android:importantForAccessibility="yes" android:src="@drawable/preview_sparkline"/>
+    <LinearLayout android:id="@+id/focus_axis" android:layout_width="56dp" android:layout_height="match_parent" android:orientation="vertical" android:gravity="end">
+        <TextView android:id="@+id/focus_axis_high" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="end|top" android:fontFamily="@font/google_sans" android:textSize="10sp" android:includeFontPadding="false" android:singleLine="true" android:ellipsize="end" android:text="92540" android:textColor="@color/widget_text_secondary" />
+<TextView android:id="@+id/focus_axis_mid" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="end|center_vertical" android:fontFamily="@font/google_sans" android:textSize="10sp" android:includeFontPadding="false" android:singleLine="true" android:ellipsize="end" android:text="89764" android:textColor="@color/widget_text_secondary" />
+<TextView android:id="@+id/focus_axis_low" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="end|bottom" android:fontFamily="@font/google_sans" android:textSize="10sp" android:includeFontPadding="false" android:singleLine="true" android:ellipsize="end" android:text="86987" android:textColor="@color/widget_text_secondary" />
+    </LinearLayout>
+</LinearLayout>
+    <LinearLayout android:id="@+id/focus_periods" android:layout_width="match_parent" android:layout_height="48dp" android:orientation="horizontal" android:gravity="center_vertical">
+<TextView android:id="@+id/focus_period_day" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:gravity="center" android:fontFamily="@font/google_sans" android:textFontWeight="500" android:textSize="12sp" android:textColor="@color/widget_text_primary" android:text="@string/rates_period_day" android:background="@drawable/focus_period_idle" android:clickable="true" />
+<TextView android:id="@+id/focus_period_week" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:gravity="center" android:fontFamily="@font/google_sans" android:textFontWeight="500" android:textSize="12sp" android:textColor="@color/widget_text_primary" android:text="@string/rates_period_week" android:background="@drawable/focus_period_active" android:clickable="true" />
+<TextView android:id="@+id/focus_period_month" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:gravity="center" android:fontFamily="@font/google_sans" android:textFontWeight="500" android:textSize="12sp" android:textColor="@color/widget_text_primary" android:text="@string/rates_period_month" android:background="@drawable/focus_period_idle" android:clickable="true" />
+<TextView android:id="@+id/focus_period_quarter" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:gravity="center" android:fontFamily="@font/google_sans" android:textFontWeight="500" android:textSize="12sp" android:textColor="@color/widget_text_primary" android:text="@string/rates_period_quarter" android:background="@drawable/focus_period_idle" android:clickable="true" />
+<TextView android:id="@+id/focus_period_year" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:gravity="center" android:fontFamily="@font/google_sans" android:textFontWeight="500" android:textSize="12sp" android:textColor="@color/widget_text_primary" android:text="@string/rates_period_year" android:background="@drawable/focus_period_idle" android:clickable="true" />
+</LinearLayout>
+    <LinearLayout android:id="@+id/focus_extras" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
+        <LinearLayout android:id="@+id/focus_extra_1" android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="6dp" android:paddingEnd="6dp" android:background="@drawable/focus_extra_card" android:clickable="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:id="@+id/focus_extra_1_icon" android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/logo_xrp_circle" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+        <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="2dp">
+        <TextView android:id="@+id/focus_extra_1_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/google_sans" android:textFontWeight="500" android:textSize="11sp" android:includeFontPadding="false" android:singleLine="true" android:ellipsize="end" android:gravity="start" android:textColor="@color/widget_text_secondary" android:text="XRP" />
+        <ImageView android:id="@+id/focus_extra_1_label_ink" android:layout_width="match_parent" android:layout_height="match_parent" android:tag="w500" android:visibility="gone" android:importantForAccessibility="no" android:tint="@color/widget_text_secondary" android:scaleType="fitStart" />
+    </FrameLayout>
+        <TextView android:id="@+id/focus_extra_1_change" android:layout_width="wrap_content" android:layout_height="16dp" android:paddingStart="5dp" android:paddingEnd="5dp" android:gravity="center" android:fontFamily="@font/google_sans" android:textSize="10sp" android:includeFontPadding="false" android:background="@drawable/bg_rates_preview_badge" android:textColor="@color/rates_badge_up" android:text="+4.28%" />
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" >
+        <TextView android:id="@+id/focus_extra_1_price" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/google_sans" android:textFontWeight="500" android:textSize="15sp" android:includeFontPadding="false" android:singleLine="true" android:ellipsize="end" android:gravity="start" android:textColor="@color/widget_text_primary" android:text="0.7481" />
+        <ImageView android:id="@+id/focus_extra_1_price_ink" android:layout_width="match_parent" android:layout_height="match_parent" android:tag="w500" android:visibility="gone" android:importantForAccessibility="no" android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
+    </FrameLayout>
+    
+</LinearLayout>
+        <FrameLayout android:id="@+id/focus_extra_gap" android:layout_width="6dp" android:layout_height="1dp" />
+        <LinearLayout android:id="@+id/focus_extra_2" android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="6dp" android:paddingEnd="6dp" android:background="@drawable/focus_extra_card" android:clickable="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:id="@+id/focus_extra_2_icon" android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/logo_trx_circle" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+        <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="2dp">
+        <TextView android:id="@+id/focus_extra_2_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/google_sans" android:textFontWeight="500" android:textSize="11sp" android:includeFontPadding="false" android:singleLine="true" android:ellipsize="end" android:gravity="start" android:textColor="@color/widget_text_secondary" android:text="TRX" />
+        <ImageView android:id="@+id/focus_extra_2_label_ink" android:layout_width="match_parent" android:layout_height="match_parent" android:tag="w500" android:visibility="gone" android:importantForAccessibility="no" android:tint="@color/widget_text_secondary" android:scaleType="fitStart" />
+    </FrameLayout>
+        <TextView android:id="@+id/focus_extra_2_change" android:layout_width="wrap_content" android:layout_height="16dp" android:paddingStart="5dp" android:paddingEnd="5dp" android:gravity="center" android:fontFamily="@font/google_sans" android:textSize="10sp" android:includeFontPadding="false" android:background="@drawable/focus_preview_badge_down" android:textColor="@color/rates_badge_down" android:text="−0.36%" />
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" >
+        <TextView android:id="@+id/focus_extra_2_price" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/google_sans" android:textFontWeight="500" android:textSize="15sp" android:includeFontPadding="false" android:singleLine="true" android:ellipsize="end" android:gravity="start" android:textColor="@color/widget_text_primary" android:text="0.2578" />
+        <ImageView android:id="@+id/focus_extra_2_price_ink" android:layout_width="match_parent" android:layout_height="match_parent" android:tag="w500" android:visibility="gone" android:importantForAccessibility="no" android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
+    </FrameLayout>
+    
+</LinearLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -54,6 +54,12 @@ class RatesChartLayoutTest {
             WidgetRenderer.fitCharts(context, views, visible, listOf(SizeF(250f, heightDp.toFloat())))
         }
         val root = views.apply(context, FrameLayout(context))
+        if (visible.size <= 7) {
+            assertEquals(px(9), root.paddingLeft)
+            assertEquals(px(9), root.paddingRight)
+            assertEquals(px(9), root.paddingTop)
+            assertEquals(px(9), root.paddingBottom)
+        }
         root.measure(
             View.MeasureSpec.makeMeasureSpec(px(250), View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(px(heightDp), View.MeasureSpec.EXACTLY)
@@ -220,10 +226,10 @@ class RatesChartLayoutTest {
         verifyLayout(R.layout.widget_rates_preview, legacy, 320, false)
     }
 
-    @Test fun nineRatesFitInCompactAndTallWidgets() {
+    @Test fun elevenRatesFitInCompactAndTallWidgets() {
         val all = RateInstrument.entries.toSet()
         verifyLayout(R.layout.widget_rates, all, 320, false)
         verifyLayout(R.layout.widget_rates, all, 480, false)
-        verifyLayout(R.layout.widget_rates_preview, all, 420, false)
+        verifyLayout(R.layout.widget_rates_preview, all, 480, false)
     }
 }

@@ -21,6 +21,7 @@ internal object WidgetRenderer {
     fun updateAll(context: Context) {
         val manager = AppWidgetManager.getInstance(context)
         update(context, manager, manager.getAppWidgetIds(ComponentName(context, RatesWidgetProvider::class.java)))
+        FocusWidgets.updateAll(context)
     }
 
     fun update(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -41,7 +42,8 @@ internal object WidgetRenderer {
         val source = RatesPreferences.source(context, id)
         val sourceText = context.getString(source.header) + " · " + context.getString(period.label)
         val statusText = RatesStore.statusText(context, if (id != null) RatesPreferences.config(context, id) else null)
-        val headerTextHeight = RatesHeaderTypography.apply(context, views, sizes, sourceText, statusText)
+        val headerTextHeight = RatesHeaderTypography.apply(context, views, sizes, sourceText, statusText,
+            horizontalPadding(visible.size))
         val now = System.currentTimeMillis()
         for ((index, slot) in RateInstrument.entries.withIndex()) {
             val instrument = ordered.getOrNull(index)
@@ -63,8 +65,7 @@ internal object WidgetRenderer {
             views.setTextViewText(slot.valueId, if (stale) "$value *" else value)
             views.setContentDescription(slot.valueId, if (stale) context.getString(R.string.widget_stale_reading, value) else value)
             val historyKey = period.cacheKey(instrument, source)
-            val maxAge = if (instrument.cbrId != null && source == FiatSource.CBR) 12 * 60 * 60_000L else 2 * 60 * 60_000L
-            val reference = RatesHistory.reference(context, historyKey, maxAge)
+            val reference = RatesHistory.reference(context, historyKey, source.referenceMaxAgeMs(instrument))
             val percent = if (stale) null else RateBadge.change(raw?.toDoubleOrNull(), reference)
             val badge = RateBadge.render(context, percent)
             views.setImageViewBitmap(ids.badge, badge.bitmap)
@@ -102,6 +103,8 @@ internal object WidgetRenderer {
         RateInstrument.ETH -> SlotIds(R.id.eth_label, R.id.eth_badge, R.id.eth_value_box)
         RateInstrument.BNB -> SlotIds(R.id.bnb_label, R.id.bnb_badge, R.id.bnb_value_box)
         RateInstrument.SOL -> SlotIds(R.id.sol_label, R.id.sol_badge, R.id.sol_value_box)
+        RateInstrument.TRX -> SlotIds(R.id.trx_label, R.id.trx_badge, R.id.trx_value_box)
+        RateInstrument.XRP -> SlotIds(R.id.xrp_label, R.id.xrp_badge, R.id.xrp_value_box)
     }
 
     // At very small row heights preserve legible prices and charts instead of
@@ -126,20 +129,29 @@ internal object WidgetRenderer {
         for (slot in visible) views.setViewVisibility(rateSlotIds(slot).badge, if (slot in hide) View.GONE else View.VISIBLE)
     }
 
-    // Preserve the usual layout for existing selections. With eight or nine
-    // instruments on a short widget, recover space from the header and padding.
+    private fun horizontalPadding(instrumentCount: Int) = if (instrumentCount <= 7) 9 else 15
+
+    // Short widgets with more than seven rows recover space from the header and vertical padding.
     internal fun compactIfNeeded(context: Context, views: RemoteViews, visible: Set<RateInstrument>, sizes: List<SizeF>, headerTextHeight: Int = 0) {
         val compact = visible.size > 7 && sizes.any { it.height < 400f }
         val density = context.resources.displayMetrics.density
         fun dp(value: Int) = (value * density).roundToInt()
-        val outer = dp(if (compact) 8 else 15)
+        val dense = visible.size > 9 && sizes.any { it.height < 400f }
+        val side = horizontalPadding(visible.size)
+        val vertical = dp(if (dense) 5 else if (compact) 8 else side)
         // Explicitly restore defaults on reapply when the selection or size changes.
-        views.setViewPadding(android.R.id.background, dp(15), outer, dp(15), outer)
+        views.setViewPadding(android.R.id.background, dp(side), vertical, dp(side), vertical)
         views.setViewLayoutHeight(R.id.rates_header, maxOf(dp(if (compact) 36 else 48), headerTextHeight).toFloat(), TypedValue.COMPLEX_UNIT_PX)
         val root = views.apply(context, FrameLayout(context))
         for (instrument in RateInstrument.entries) {
             val column = root.findViewById<View>(instrument.chartId).parent as View
-            views.setViewPadding(column.id, 0, dp(if (compact) 0 else 1), 0, dp(if (compact) 1 else 3))
+            views.setViewPadding(column.id, 0, dp(if (compact) 0 else 1), 0, dp(if (dense) 0 else if (compact) 1 else 3))
+            val slot = rateSlotIds(instrument)
+            val labelBox = root.findViewById<View>(slot.label).parent as View
+            views.setViewLayoutHeight(labelBox.id, if (dense) 16f else 20f, TypedValue.COMPLEX_UNIT_SP)
+            views.setViewLayoutHeight(slot.valueBox, if (dense) 20f else 24f, TypedValue.COMPLEX_UNIT_SP)
+            views.setTextViewTextSize(slot.label, TypedValue.COMPLEX_UNIT_SP, if (dense) 12f else 14f)
+            views.setTextViewTextSize(instrument.valueId, TypedValue.COMPLEX_UNIT_SP, if (dense) 15f else 18f)
         }
     }
 

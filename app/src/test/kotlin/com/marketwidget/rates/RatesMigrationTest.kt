@@ -6,26 +6,28 @@ import org.junit.Test
 
 class RatesMigrationTest {
     @Test fun oldPreferenceKeysAndRowOrderArePreserved() {
-        assertEquals(listOf("usd_rub", "eur_rub", "cny_rub", "gram_usdt", "mnt_usdt", "btc_usdt", "eth_usdt", "bnb_usdt", "sol_usdt"),
+        assertEquals(listOf("usd_rub", "eur_rub", "cny_rub", "gram_usdt", "mnt_usdt", "btc_usdt", "eth_usdt", "bnb_usdt", "sol_usdt", "trx_usdt", "xrp_usdt"),
             RateInstrument.entries.map { it.quoteKey })
-        assertEquals(listOf("show_usd", "show_eur", "show_cny", "show_gram", "show_mnt", "show_btc", "show_eth", "show_bnb", "show_sol"),
+        assertEquals(listOf("show_usd", "show_eur", "show_cny", "show_gram", "show_mnt", "show_btc", "show_eth", "show_bnb", "show_sol", "show_trx", "show_xrp"),
             RateInstrument.entries.map { it.showKey })
     }
 
     @Test fun newSpotPairsAreOptInAndHaveIndependentKeys() {
         assertEquals("BNBUSDT", RateInstrument.BNB.spotSymbol)
         assertEquals("SOLUSDT", RateInstrument.SOL.spotSymbol)
-        assertEquals(listOf(RateInstrument.BNB, RateInstrument.SOL),
+        assertEquals("TRXUSDT", RateInstrument.TRX.spotSymbol)
+        assertEquals("XRPUSDT", RateInstrument.XRP.spotSymbol)
+        assertEquals(listOf(RateInstrument.BNB, RateInstrument.SOL, RateInstrument.TRX, RateInstrument.XRP),
             RateInstrument.entries.filterNot { it.defaultVisible })
-        assertEquals(9, RateInstrument.entries.map { it.quoteKey }.distinct().size)
-        assertEquals(9, RateInstrument.entries.map { it.chartId }.distinct().size)
+        assertEquals(11, RateInstrument.entries.map { it.quoteKey }.distinct().size)
+        assertEquals(11, RateInstrument.entries.map { it.chartId }.distinct().size)
     }
 
     @Test fun orderMigrationKeepsUnknownAndDuplicateKeysSafe() {
         val result = RatesPreferences.decodeOrder("eth_usdt,usd_rub,eth_usdt,unknown")
         assertEquals(listOf(RateInstrument.ETH, RateInstrument.USD), result.take(2))
         assertEquals(RateInstrument.entries.toSet(), result.toSet())
-        assertEquals(9, result.size)
+        assertEquals(11, result.size)
     }
 
     @Test fun periodsFitWithinBybitLimitAndCachesAreSeparate() {
