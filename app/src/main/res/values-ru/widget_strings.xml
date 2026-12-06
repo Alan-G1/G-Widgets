@@ -112,4 +112,5 @@
     <string name="focus_add_hint">Добавьте G•Rates Plus через меню виджетов рабочего стола для настройки.</string>
     <string name="focus_next_period">Период: %1$s. Нажмите для следующего периода.</string>
     <string name="focus_promote">%1$s, %2$s, %3$s. Нажмите, чтобы сделать основной.</string>
+    <string name="rates_crypto_request_hint">Для добавления новых котировок криптовалют просьба писать мне в Telegram: @AlanG1.</string>
 </resources>

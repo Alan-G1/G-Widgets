@@ -708,6 +708,14 @@
 
         </LinearLayout>
 
+        <TextView android:fontFamily="@font/google_sans"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/rates_crypto_request_hint"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="14sp" />
+
         <Button android:id="@+id/rates_new_defaults" style="@style/ExpressiveFilledButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -17,6 +17,7 @@ jobs:
   build:
     outputs:
       release_requested: ${{ steps.release_request.outputs.requested }}
+      signing_requested: ${{ steps.release_request.outputs.signing }}
     timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:
@@ -44,16 +45,32 @@ jobs:
         run: python3 -m unittest discover -s tools -p 'test_verify_apk_certificate.py'
 
       - name: Run unit tests and check optimized compilation
-        run: gradle testDebugUnitTest assembleRelease --no-daemon
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/gradle-test.log"
+          for attempt in 1 2 3; do
+            if gradle testDebugUnitTest assembleRelease --no-daemon 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            if [[ "$attempt" == 3 ]] || ! grep -Eq 'HTTP response code: 429 for URL: https://repo\.maven\.apache\.org/' "$log"; then
+              exit 1
+            fi
+            echo "::warning::Maven Central rate limited dependencies; retrying all tests"
+            sleep "$((attempt * 45))"
+          done
 
-      - name: Determine release intent
+      - name: Determine signing and release intent
         id: release_request
         env:
           REQUESTED: ${{ github.repository_id == '1474014962' && github.ref == 'refs/heads/main' && ((github.event_name == 'push' && startsWith(github.event.head_commit.message, 'release:')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)) }}
-        run: echo "requested=$REQUESTED" >> "$GITHUB_OUTPUT"
+          SIGNING: ${{ github.repository_id == '1474014962' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+        run: |
+          echo "requested=$REQUESTED" >> "$GITHUB_OUTPUT"
+          echo "signing=$SIGNING" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: steps.release_request.outputs.requested == 'true'
+        if: steps.release_request.outputs.signing == 'true'
         with:
           name: unsigned-release-apk
           path: app/build/outputs/apk/release/app-release-unsigned.apk
@@ -65,7 +82,7 @@ jobs:
     if: >-
       github.repository_id == '1474014962' &&
       github.ref == 'refs/heads/main' &&
-      needs.build.outputs.release_requested == 'true'
+      needs.build.outputs.signing_requested == 'true'
     environment: release-signing
     permissions:
       contents: read
@@ -151,16 +168,17 @@ jobs:
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: G-Widgets-signed-release
+          name: ${{ needs.build.outputs.release_requested == 'true' && 'G-Widgets-signed-release' || 'G-Widgets-signed-test' }}
           path: signed-apk/app-release.apk
           if-no-files-found: error
           retention-days: 7
 
   release:
-    needs: sign
+    needs: [build, sign]
     if: >-
       github.repository_id == '1474014962' &&
-      github.ref == 'refs/heads/main'
+      github.ref == 'refs/heads/main' &&
+      needs.build.outputs.release_requested == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

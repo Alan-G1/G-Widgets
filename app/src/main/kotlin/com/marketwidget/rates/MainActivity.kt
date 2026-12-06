@@ -15,11 +15,11 @@ class MainActivity : Activity() {
         val categories = SettingsUi.categoryGroup(this)
         root.addView(categories, android.widget.LinearLayout.LayoutParams(-1, -2))
         categories.addView(SettingsUi.category(this, R.string.home_rates, R.string.home_rates_hint,
-            R.drawable.ic_category_rates, R.color.home_icon_rates_classic) {
+            R.drawable.ic_home_rates_classic, R.color.home_icon_rates_classic) {
             RatesSettingsActivity.openFromHome(this)
         })
         categories.addView(SettingsUi.category(this, R.string.focus_name, R.string.focus_home_hint,
-            R.drawable.ic_category_rates_plus, R.color.home_icon_rates_plus) {
+            R.drawable.ic_home_rates_plus, R.color.home_icon_rates_plus) {
             FocusConfigActivity.openFromHome(this)
         })
         categories.addView(SettingsUi.category(this, R.string.home_weather, R.string.home_weather_hint,
