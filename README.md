@@ -30,6 +30,4 @@
 ## Источники данных
 
 Котировки: [Банк России](https://www.cbr.ru/), [MOEX ISS](https://iss.moex.com/), [Bybit](https://bybit-exchange.github.io/docs/v5/intro).
-Погода: [Open-Meteo](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); бесплатный API для некоммерческого использования).
-
-[Сборки](https://github.com/Alan-G1/G-Widgets/actions) · [История версий](https://github.com/Alan-G1/G-Widgets/releases) · [Google Sans](app/src/main/res/raw/google_sans_ofl.txt) · [Иконки криптовалют](app/src/main/res/raw/web3icons_license.txt)
+Погода: [Open-Meteo](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); бесплатный API для некоммерческого использования)
