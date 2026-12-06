@@ -31,13 +31,5 @@
 Котировки: [Банк России](https://www.cbr.ru/), [MOEX ISS](https://iss.moex.com/), [Bybit](https://bybit-exchange.github.io/docs/v5/intro).
 Погода: [Open-Meteo](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); бесплатный API для некоммерческого использования).
 
-## Сборка
-
-Kotlin, Android SDK 36, JDK 17, Gradle 8.11.1, Python 3 и Pillow.
-
-```bash
-python3 tools/generate_launcher_icons.py
-gradle testDebugUnitTest assembleDebug
-```
 
 [Сборки](https://github.com/Alan-G1/G-Widgets/actions) · [История версий](https://github.com/Alan-G1/G-Widgets/releases) · [Google Sans](app/src/main/res/raw/google_sans_ofl.txt) · [Иконки криптовалют](app/src/main/res/raw/web3icons_license.txt)
