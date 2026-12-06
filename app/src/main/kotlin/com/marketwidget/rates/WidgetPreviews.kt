@@ -24,7 +24,7 @@ object WidgetPreviews {
             SearchPlusProvider::class.java to R.layout.widget_search_classic
         )
         items.forEach { (provider, layout) ->
-            val key = provider.name
+            val key = provider.name + if (provider == SearchPlusProvider::class.java) ".search-v3" else ""
             if (prefs.getLong(key, -1) != version || prefs.getString("$key.language", null) != language) {
                 try {
                     if (manager.setWidgetPreview(ComponentName(context, provider),
