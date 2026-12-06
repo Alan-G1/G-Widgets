@@ -3,6 +3,7 @@ package com.marketwidget.rates
 import android.app.Activity
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
@@ -70,9 +71,11 @@ class AppearanceSettingsActivity : Activity() {
 
         val dp = { value: Int -> SettingsUi.dp(this, value) }
         val preview = FrameLayout(this).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(
-                getColor(R.color.widget_icon_usd), getColor(R.color.widget_icon_mnt),
-                getColor(R.color.widget_icon_gram))).apply { cornerRadius = dp(24).toFloat() }
+            background = GradientDrawable().apply {
+                setColor(Color.TRANSPARENT)
+                cornerRadius = dp(24).toFloat()
+            }
+            clipToOutline = true
             setPadding(dp(24), dp(24), dp(24), dp(24))
         }
         val previewTarget = target ?: WidgetAppearance.targets(this).let { targets ->
@@ -93,6 +96,8 @@ class AppearanceSettingsActivity : Activity() {
             dp(rendered.size.height.toInt().coerceAtLeast(1)), Gravity.CENTER))
         root.addView(preview, LinearLayout.LayoutParams(-1,
             dp((rendered.size.height * scale).toInt() + 40)))
+        val showsWallpaper = WallpaperPreviewBackdrop.install(this, root, preview, dp(24).toFloat())
+        if (!showsWallpaper) (preview.background as GradientDrawable).setColor(getColor(R.color.widget_divider))
         rendered.background.backgroundTintList = WidgetAppearance.tint(this, draft)
         val value = SettingsUi.label(this, percent(draft), 20f, true)
         root.addView(value)
@@ -118,7 +123,8 @@ class AppearanceSettingsActivity : Activity() {
             rendered.background.backgroundTintList = WidgetAppearance.tint(this@AppearanceSettingsActivity, draft)
         }
         slider.stateDescription = percent(draft)
-        root.addView(SettingsUi.label(this, getString(R.string.appearance_contrast_hint), 13f))
+        root.addView(SettingsUi.label(this, getString(if (showsWallpaper) R.string.appearance_contrast_hint
+            else R.string.appearance_contrast_fallback), 13f))
         root.addView(SettingsUi.button(this, R.string.appearance_apply) {
             if (target == null) WidgetAppearance.saveDefault(this, draft)
             else WidgetAppearance.saveOverride(this, target.id, draft)
