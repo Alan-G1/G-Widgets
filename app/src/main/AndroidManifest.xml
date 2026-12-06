@@ -110,6 +110,12 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/weather_widget_info" />
         </receiver>
+        <activity android:name=".LensActionActivity"
+            android:exported="false"
+            android:taskAffinity="com.marketwidget.rates.lens"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity android:name=".WidgetActionActivity"
             android:exported="false"
             android:taskAffinity=""
