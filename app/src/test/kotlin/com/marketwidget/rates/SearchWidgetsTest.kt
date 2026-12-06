@@ -63,10 +63,14 @@ class SearchWidgetsTest {
             if (plus) {
                 assertNotNull(ai)
                 assertEquals(field.height, ai.height)
+                val background = root.findViewById<View>(android.R.id.background)
+                assertEquals(background.paddingTop, background.paddingLeft)
+                assertEquals(background.paddingTop, background.paddingBottom)
                 assertTrue(ai.width > ai.height)
                 assertNull(root.findViewById<View>(R.id.search_magnifier))
             } else {
                 assertNull(ai)
+                assertEquals(14, google.paddingRight)
                 assertNotNull(root.findViewById<View>(R.id.search_magnifier))
             }
         }

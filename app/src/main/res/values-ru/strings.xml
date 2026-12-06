@@ -67,4 +67,5 @@
     <string name="search_style">Стиль виджета</string>
     <string name="search_settings_hint">Стили поиска и выбор ИИ</string>
     <string name="search_lens_install">Для запуска из виджета установите Google Объектив.</string>
+    <string name="search_lens_unavailable">Не удалось запустить Google Объектив. Проверьте, установлен ли отдельный ярлык Google Lens.</string>
 </resources>
