@@ -3,7 +3,7 @@
 [Русский](README.md) · English
 
 ![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84)
-[![Release](https://img.shields.io/badge/version-2.3.2-blue)](https://github.com/Alan-G1/G-Widgets/releases/latest)
+[![Release](https://img.shields.io/badge/version-2.3.3-blue)](https://github.com/Alan-G1/G-Widgets/releases/latest)
 
 A collection of Android home screen widgets with Material 3 Expressive design, dynamic Material You colors, Google Sans, and light and dark themes.
 
@@ -12,15 +12,13 @@ A collection of Android home screen widgets with Material 3 Expressive design, d
 | Widget | Description |
 | --- | --- |
 | G•Rates Classic | 11 currency and crypto pairs, charts from 24 hours to 1 year |
-| G•Rates Plus | Main currency or cryptocurrency, chart and up to two additional quotes (alpha) |
+| G•Rates Plus | Main currency or cryptocurrency, chart and up to two additional quotes |
 | G•Clock | Classic and Plus digital clocks |
 | G•Clock Discs | Clock with rotating digits |
 | G•Clock Analog | Five analog clock faces |
 | G•Weather | Current weather, Classic and Plus styles |
 
 Widget settings and background transparency can be customized individually.
-
-In `2.3.3-alpha09`, G•Rates Classic uses 9 dp padding with up to seven instruments, and G•Rates Plus can display USD/RUB, EUR/RUB and CNY/RUB.
 
 ## Installation
 
