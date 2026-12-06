@@ -67,6 +67,7 @@ class FocusConfigActivity : Activity() {
                 WeatherChoiceDialog.Option(getString(it.label))
             }, draft.period.ordinal) { index -> draft = draft.copy(period = RatePeriod.entries[index]); screen() }
         }
+        root.addView(SettingsUi.label(this, getString(R.string.rates_crypto_request_hint), 14f))
         root.addView(SettingsUi.button(this, R.string.appearance_apply) {
             FocusWidgets.save(this, id, draft)
             FocusWidgets.render(this, id)

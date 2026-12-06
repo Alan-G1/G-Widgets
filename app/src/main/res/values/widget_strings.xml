@@ -114,4 +114,5 @@
     <string name="focus_add_hint">Add G•Rates Plus from your home screen widget picker to configure it.</string>
     <string name="focus_next_period">Period: %1$s. Tap for next period.</string>
     <string name="focus_promote">%1$s, %2$s, %3$s. Tap to make main.</string>
+    <string name="rates_crypto_request_hint">To request new cryptocurrency quotes, please contact me on Telegram: @AlanG1.</string>
 </resources>

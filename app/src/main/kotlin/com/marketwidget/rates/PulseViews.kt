@@ -91,7 +91,11 @@ internal object PulseViews {
         val hourRoom = (room - tileSide - 2).coerceAtLeast(1)
         val hourSize = minOf(height * .34f / inkRatio(Part.HOUR), hourRoom / advanceRatio(Part.HOUR))
         val minuteRoom = (tileSide - 2 * tileInset - 1).coerceAtLeast(1)
-        val minuteSize = minOf(tileSide * .75f / inkRatio(Part.MINUTE), minuteRoom / advanceRatio(Part.MINUTE))
+        val minuteAdvance = advanceRatio(Part.MINUTE)
+        val baseMinuteSize = minOf(tileSide * .75f / inkRatio(Part.MINUTE), minuteRoom / minuteAdvance)
+        // Increase the minute digits by 1dp while retaining at least 1dp of side padding.
+        val minuteSize = minOf(baseMinuteSize + density,
+            (tileSide - 2f * density).coerceAtLeast(1f) / minuteAdvance)
         return Geometry(width, height, hourSize, minuteSize, tileSide, gap)
     }
 
