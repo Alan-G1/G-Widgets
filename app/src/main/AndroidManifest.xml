@@ -11,6 +11,14 @@
         <package android:name="com.google.android.deskclock" />
         <package android:name="com.android.deskclock" />
         <package android:name="com.google.android.apps.weather" />
+        <package android:name="com.google.android.googlequicksearchbox" />
+        <package android:name="com.google.ar.lens" />
+        <package android:name="com.google.android.apps.bard" />
+        <package android:name="com.openai.chatgpt" />
+        <package android:name="com.anthropic.claude" />
+        <package android:name="com.deepseek.chat" />
+        <package android:name="ai.x.grok" />
+        <package android:name="com.yandex.aliceapp" />
     </queries>
 
     <application
@@ -35,6 +43,18 @@
         <activity android:name=".RatesSettingsActivity" android:exported="true">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
         </activity>
+        <activity android:name=".SearchSettingsActivity" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
+        </activity>
+        <activity android:name=".SearchChooserActivity" android:exported="false" android:taskAffinity="" android:excludeFromRecents="true" android:theme="@android:style/Theme.Material.Dialog.NoActionBar"/>
+        <receiver android:name=".SearchClassicProvider" android:exported="false" android:label="@string/search_classic_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="android.app.action.LOCALE_CHANGED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/search_classic_info"/>
+        </receiver>
+        <receiver android:name=".SearchPlusProvider" android:exported="false" android:label="@string/search_plus_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="android.app.action.LOCALE_CHANGED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/search_plus_info"/>
+        </receiver>
         <activity android:name=".WeatherSettingsActivity" android:exported="false" />
         <activity android:name=".AppearanceSettingsActivity" android:exported="false" />
 

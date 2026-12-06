@@ -16,6 +16,7 @@ internal object AppearancePreview {
 
     fun size(context: Context, target: WidgetAppearance.Target?): SizeF {
         val fallback = when (target?.provider) {
+            SearchClassicProvider::class.java.name, SearchPlusProvider::class.java.name -> SearchWidgets.fallback
             RatesWidgetProvider::class.java.name -> SizeF(250f, 320f)
             FocusWidgetProvider::class.java.name -> FocusWidgets.fallback
             DiscsWidgetProvider::class.java.name, AnalogClockWidgetProvider::class.java.name -> SizeF(120f, 120f)
@@ -32,6 +33,8 @@ internal object AppearancePreview {
     internal fun views(context: Context, target: WidgetAppearance.Target?, size: SizeF): Pair<RemoteViews, Int> {
         val id = target?.id
         return when (target?.provider) {
+            SearchClassicProvider::class.java.name -> SearchWidgets.views(context, false, id, size) to android.R.id.background
+            SearchPlusProvider::class.java.name -> SearchWidgets.views(context, true, id, size) to android.R.id.background
             RatesWidgetProvider::class.java.name ->
                 WidgetRenderer.build(context, listOf(size), id) to android.R.id.background
             FocusWidgetProvider::class.java.name -> FocusRenderer.build(context, size,

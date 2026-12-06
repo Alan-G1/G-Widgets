@@ -1,0 +1,2 @@
+# G•Search icons (development)
+Google, Gemini, OpenAI, Claude, DeepSeek and Grok: monochrome vector paths from https://github.com/lobehub/lobe-icons/tree/master/packages/static-svg/icons . Alice: outline based on the owner's reference. Lens and magnifier: local monochrome symbols. All marks identify independent external services; no affiliation is implied. Third-party trademarks remain their owners' property. Google brand guidance restricts recoloring its G; authorization for distribution of recolored brand marks has not been established. Review before publishing a release.

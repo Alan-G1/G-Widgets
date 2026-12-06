@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="ltr">
+<LinearLayout android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="56dp" android:layout_gravity="center" android:orientation="horizontal" android:gravity="center_vertical" android:padding="4dp" android:background="@drawable/search_background">
+<ImageView android:id="@+id/search_google" android:layout_width="44dp" android:layout_height="match_parent" android:src="@drawable/ic_search_google" android:tint="@color/widget_button_bg" android:padding="8dp" android:scaleType="fitCenter" android:contentDescription="@string/search_google" />
+<LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal" android:background="@drawable/search_pill">
+<ImageView android:id="@+id/search_magnifier" android:layout_width="40dp" android:layout_height="match_parent" android:src="@drawable/ic_search_magnifier" android:tint="@color/widget_button_text" android:padding="8dp" android:scaleType="fitCenter" android:contentDescription="@string/search_where" />
+<TextView android:id="@+id/search_field" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:paddingEnd="8dp" android:singleLine="true" android:ellipsize="end" android:fontFamily="@font/google_sans" android:text="@string/search_field" android:textSize="15sp" android:textColor="@color/widget_button_text" android:contentDescription="@string/search_where"/>
+</LinearLayout>
+<ImageView android:id="@+id/search_lens" android:layout_width="44dp" android:layout_height="match_parent" android:src="@drawable/ic_search_lens" android:tint="@color/widget_button_bg" android:padding="8dp" android:scaleType="fitCenter" android:contentDescription="@string/search_lens" />
+</LinearLayout></FrameLayout>

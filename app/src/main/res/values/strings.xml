@@ -52,4 +52,16 @@
     <string name="appearance_use_global">Use shared setting</string>
     <string name="rates_choose_widget">Choose a G•Rates widget</string>
     <string name="rates_new_defaults">Settings for new widgets</string>
+    <string name="search_classic_name">G•Search Classic</string>
+    <string name="search_plus_name">G•Search Plus</string>
+    <string name="search_classic_hint">Google Search and Lens</string>
+    <string name="search_plus_hint">Selected AI, Google and Lens</string>
+    <string name="search_google">Google Search</string>
+    <string name="search_lens">Google Lens</string>
+    <string name="search_field">Search</string>
+    <string name="search_where">Where to search?</string>
+    <string name="search_browser">Browser</string>
+    <string name="search_ai">AI</string>
+    <string name="search_alice">Alice AI</string>
+    <string name="search_add_plus">Add G•Search Plus to your home screen.</string>
 </resources>

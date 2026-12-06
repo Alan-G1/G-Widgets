@@ -51,4 +51,16 @@
     <string name="appearance_use_global">Использовать общую настройку</string>
     <string name="rates_choose_widget">Выберите виджет G•Rates Classic</string>
     <string name="rates_new_defaults">Настройки новых виджетов</string>
+    <string name="search_classic_name">G•Search Classic</string>
+    <string name="search_plus_name">G•Search Plus</string>
+    <string name="search_classic_hint">Поиск Google и Объектив</string>
+    <string name="search_plus_hint">Выбранный ИИ, Google и Объектив</string>
+    <string name="search_google">Поиск Google</string>
+    <string name="search_lens">Google Объектив</string>
+    <string name="search_field">Поиск</string>
+    <string name="search_where">Где искать?</string>
+    <string name="search_browser">Браузер</string>
+    <string name="search_ai">ИИ</string>
+    <string name="search_alice">Алиса AI</string>
+    <string name="search_add_plus">Добавьте G•Search Plus на рабочий стол.</string>
 </resources>

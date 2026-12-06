@@ -22,6 +22,9 @@ class WidgetActionActivity : Activity() {
         const val CLOCK = "com.marketwidget.rates.OPEN_CLOCK"
         const val CALENDAR = "com.marketwidget.rates.OPEN_CALENDAR"
         const val WEATHER = "com.marketwidget.rates.OPEN_WEATHER"
+        const val SEARCH_GOOGLE = "com.marketwidget.rates.SEARCH_GOOGLE"
+        const val SEARCH_LENS = "com.marketwidget.rates.SEARCH_LENS"
+        const val SEARCH_AI = "com.marketwidget.rates.SEARCH_AI"
 
         internal fun pending(context: Context, widgetId: Int, action: String): PendingIntent {
             val launch = Intent(context, WidgetActionActivity::class.java)
@@ -44,6 +47,9 @@ class WidgetActionActivity : Activity() {
                     open(Intent(AlarmClock.ACTION_SHOW_ALARMS))
                 CALENDAR -> openCalendar()
                 WEATHER -> openWeather()
+                SEARCH_GOOGLE -> SearchActions.google(this)
+                SEARCH_LENS -> SearchActions.lens(this)
+                SEARCH_AI -> SearchActions.ai(this, SearchWidgets.selected(this, intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)))
                 else -> false
             }
             if (!opened) Toast.makeText(this, R.string.widget_action_unavailable, Toast.LENGTH_SHORT).show()

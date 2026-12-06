@@ -86,7 +86,9 @@ internal object WidgetAppearance {
             ClockWidgetProvider::class.java to R.string.clock_widget_name,
             DiscsWidgetProvider::class.java to R.string.discs_widget_name,
             AnalogClockWidgetProvider::class.java to R.string.analog_clock_name,
-            WeatherWidgetProvider::class.java to R.string.weather_widget_name
+            WeatherWidgetProvider::class.java to R.string.weather_widget_name,
+            SearchClassicProvider::class.java to R.string.search_classic_name,
+            SearchPlusProvider::class.java to R.string.search_plus_name
         )
         return providers.flatMap { (provider, title) ->
             manager.getAppWidgetIds(ComponentName(context, provider)).sorted().map { id ->
@@ -100,6 +102,8 @@ internal object WidgetAppearance {
                     }
                     DiscsWidgetProvider::class.java -> context.getString(R.string.analog_face_discs)
                     AnalogClockWidgetProvider::class.java -> context.getString(AnalogClockViews.face(context, id).label)
+                    SearchClassicProvider::class.java -> context.getString(R.string.search_google)
+                    SearchPlusProvider::class.java -> SearchWidgets.selected(context, id).nameFor(context)
                     else -> listOfNotNull(WeatherWidgets.city(context, id)?.name,
                         context.getString(WeatherWidgets.style(context, id).labelId)).joinToString(" · ")
                 }
@@ -123,6 +127,8 @@ internal object WidgetAppearance {
                     forcedFace = AnalogFace.DISCS)
                 AnalogClockWidgetProvider::class.java.name -> AnalogClockViews.render(context, manager, target.id, options)
                 WeatherWidgetProvider::class.java.name -> WeatherWidgets.render(context, target.id, options)
+                SearchClassicProvider::class.java.name -> SearchWidgets.render(context, manager, target.id, false, options)
+                SearchPlusProvider::class.java.name -> SearchWidgets.render(context, manager, target.id, true, options)
             }
         }
     }
