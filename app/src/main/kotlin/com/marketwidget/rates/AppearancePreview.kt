@@ -34,7 +34,7 @@ internal object AppearancePreview {
         val id = target?.id
         return when (target?.provider) {
             SearchClassicProvider::class.java.name -> SearchWidgets.views(context, false, id, size) to android.R.id.background
-            SearchPlusProvider::class.java.name -> SearchWidgets.views(context, true, id, size) to android.R.id.background
+            SearchPlusProvider::class.java.name -> SearchWidgets.views(context, SearchWidgets.isPlus(context, requireNotNull(id)), id, size) to android.R.id.background
             RatesWidgetProvider::class.java.name ->
                 WidgetRenderer.build(context, listOf(size), id) to android.R.id.background
             FocusWidgetProvider::class.java.name -> FocusRenderer.build(context, size,

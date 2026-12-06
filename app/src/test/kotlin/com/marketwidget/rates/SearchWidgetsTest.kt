@@ -36,9 +36,13 @@ class SearchWidgetsTest {
         try {
             SearchWidgets.save(context, ids[0], SearchAi.ALICE)
             SearchWidgets.save(context, ids[1], SearchAi.GROK)
+            SearchWidgets.saveStyle(context, ids[0], false)
+            assertFalse(SearchWidgets.isPlus(context, ids[0]))
+            assertTrue(SearchWidgets.isPlus(context, ids[1]))
             assertEquals(SearchAi.ALICE, SearchWidgets.selected(context, ids[0]))
             assertEquals(SearchAi.GROK, SearchWidgets.selected(context, ids[1]))
             SearchWidgets.restore(context, intArrayOf(ids[0]), intArrayOf(ids[2]))
+            assertFalse(SearchWidgets.isPlus(context, ids[2]))
             assertEquals(SearchAi.ALICE, SearchWidgets.selected(context, ids[2]))
             assertEquals(SearchAi.GEMINI, SearchWidgets.selected(context, ids[0]))
         } finally { SearchWidgets.delete(context, ids) }

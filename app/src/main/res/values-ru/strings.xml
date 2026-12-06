@@ -63,4 +63,6 @@
     <string name="search_ai">ИИ</string>
     <string name="search_alice">Алиса AI</string>
     <string name="search_add_plus">Добавьте G•Search Plus на рабочий стол.</string>
+    <string name="search_name">G•Search</string>
+    <string name="search_style">Стиль виджета</string>
 </resources>

@@ -1,7 +1,6 @@
 package com.marketwidget.rates
 
 import android.app.Activity
-import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
@@ -23,23 +22,27 @@ internal enum class SearchAi(val label: String, val icon: Int, val pkg: String, 
 }
 
 internal object SearchWidgets {
-    val fallback = SizeF(300f, 64f)
+    val fallback = SizeF(300f, 56f)
     private fun prefs(context: Context) = context.getSharedPreferences("search_widgets", Context.MODE_PRIVATE)
     fun ids(context: Context) = AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, SearchPlusProvider::class.java))
+    fun isPlus(context: Context, id: Int) = prefs(context).getBoolean("plus_$id", true)
+    fun saveStyle(context: Context, id: Int, plus: Boolean) = prefs(context).edit().putBoolean("plus_$id", plus).apply()
     fun selected(context: Context, id: Int?) = SearchAi.entries.firstOrNull {
         it.name == prefs(context).getString("ai_${id ?: 0}", null)
     } ?: SearchAi.GEMINI
     fun save(context: Context, id: Int, ai: SearchAi) = prefs(context).edit().putString("ai_$id", ai.name).apply()
     fun delete(context: Context, ids: IntArray) {
         val edit = prefs(context).edit()
-        ids.forEach { edit.remove("ai_$it") }
+        ids.forEach { edit.remove("ai_$it").remove("plus_$it") }
         edit.apply()
         WidgetAppearance.delete(context, ids)
     }
     fun restore(context: Context, oldIds: IntArray, newIds: IntArray) {
         val saved = oldIds.map { selected(context, it) }
+        val styles = oldIds.map { isPlus(context, it) }
         val edit = prefs(context).edit()
-        oldIds.forEach { edit.remove("ai_$it") }
+        oldIds.forEach { edit.remove("ai_$it").remove("plus_$it") }
+        newIds.zip(styles).forEach { (id, plus) -> edit.putBoolean("plus_$id", plus) }
         newIds.zip(saved).forEach { (id, ai) -> edit.putString("ai_$id", ai.name) }
         edit.apply()
         WidgetAppearance.restore(context, oldIds, newIds)
@@ -47,7 +50,7 @@ internal object SearchWidgets {
     fun views(context: Context, plus: Boolean, id: Int? = null, size: SizeF = fallback): RemoteViews {
         val selected = selected(context, id)
         return RemoteViews(context.packageName, if (plus) R.layout.widget_search_plus else R.layout.widget_search_classic).apply {
-            setViewLayoutHeight(android.R.id.background, (size.height - 4f).coerceIn(44f, 64f), TypedValue.COMPLEX_UNIT_DIP)
+            setViewLayoutHeight(android.R.id.background, size.height.coerceIn(40f, 56f), TypedValue.COMPLEX_UNIT_DIP)
             if (plus) {
                 setImageViewResource(R.id.search_ai, selected.icon)
                 setContentDescription(R.id.search_ai, selected.nameFor(context))
@@ -55,23 +58,28 @@ internal object SearchWidgets {
             if (id != null) {
                 setOnClickPendingIntent(R.id.search_google, WidgetActionActivity.pending(context, id, WidgetActionActivity.SEARCH_GOOGLE))
                 setOnClickPendingIntent(R.id.search_lens, WidgetActionActivity.pending(context, id, WidgetActionActivity.SEARCH_LENS))
-                val chooser = Intent(context, SearchChooserActivity::class.java).setAction("com.marketwidget.rates.SEARCH_CHOOSE")
-                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                val pick = PendingIntent.getActivity(context, id, chooser, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-                setOnClickPendingIntent(R.id.search_field, pick)
+                val search = WidgetActionActivity.pending(context, id, WidgetActionActivity.SEARCH_FIELD)
+                setOnClickPendingIntent(R.id.search_pill_content, search)
+                setOnClickPendingIntent(R.id.search_field, search)
                 if (plus) setOnClickPendingIntent(R.id.search_ai, WidgetActionActivity.pending(context, id, WidgetActionActivity.SEARCH_AI))
-                else setOnClickPendingIntent(R.id.search_magnifier, pick)
+                else setOnClickPendingIntent(R.id.search_magnifier, search)
                 WidgetAppearance.apply(context, this, android.R.id.background, id)
             }
         }
     }
     fun render(context: Context, manager: AppWidgetManager, id: Int, plus: Boolean, options: Bundle = manager.getAppWidgetOptions(id)) {
-        manager.updateAppWidget(id, AdaptiveWidgetViews.build(options, fallback) { views(context, plus, id, it) })
+        manager.updateAppWidget(id, AdaptiveWidgetViews.build(options, fallback) { views(context, plus && isPlus(context, id), id, it) })
     }
 }
 
 abstract class SearchProvider(private val plus: Boolean) : AppWidgetProvider() {
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED || intent.action == Intent.ACTION_LOCALE_CHANGED) {
+            val manager = AppWidgetManager.getInstance(context)
+            onUpdate(context, manager, manager.getAppWidgetIds(ComponentName(context, javaClass)))
+        }
+    }
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { SearchWidgets.render(context, manager, it, plus) }
     }
@@ -91,18 +99,39 @@ class SearchSettingsActivity : Activity() {
         val result = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
         setResult(RESULT_CANCELED, result)
         if (id !in SearchWidgets.ids(this)) { finish(); return }
-        val root = SettingsUi.screen(this)
-        root.addView(SettingsUi.back(this))
-        root.addView(SettingsUi.label(this, getString(R.string.search_plus_name), 28f, true))
-        val selected = SearchWidgets.selected(this, id)
-        for (ai in SearchAi.entries) {
-            SettingsUi.preference(this, root, R.string.search_ai, ai.nameFor(this) + if (ai == selected) " ✓" else "") {
-                SearchWidgets.save(this, id, ai)
+        var plus = SearchWidgets.isPlus(this, id)
+        var selected = SearchWidgets.selected(this, id)
+        fun screen() {
+            val root = SettingsUi.screen(this)
+            root.addView(SettingsUi.back(this))
+            root.addView(SettingsUi.label(this, getString(R.string.search_name), 28f, true))
+            val host = android.widget.FrameLayout(this)
+            host.addView(SearchWidgets.views(this, plus, size = SearchWidgets.fallback).apply(this, host),
+                android.widget.FrameLayout.LayoutParams(-1, -1))
+            if (plus) host.findViewById<android.widget.ImageView>(R.id.search_ai).setImageResource(selected.icon)
+            root.addView(host, android.widget.LinearLayout.LayoutParams(-1, SettingsUi.dp(this, 56)))
+            SettingsUi.preference(this, root, R.string.search_style,
+                if (plus) "Plus" else "Classic") {
+                WeatherChoiceDialog.show(this, R.string.search_style, listOf(
+                    WeatherChoiceDialog.Option("Classic", preview = SearchWidgets.views(this, false), previewWidth = 250, previewHeight = 56),
+                    WeatherChoiceDialog.Option("Plus", preview = SearchWidgets.views(this, true), previewWidth = 250, previewHeight = 56)
+                ), if (plus) 1 else 0) { plus = it == 1; screen() }
+            }
+            if (plus) SettingsUi.preference(this, root, R.string.search_ai, selected.nameFor(this)) {
+                WeatherChoiceDialog.show(this, R.string.search_ai,
+                    SearchAi.entries.map { WeatherChoiceDialog.Option(it.nameFor(this)) }, selected.ordinal) {
+                    selected = SearchAi.entries[it]; screen()
+                }
+            }
+            root.addView(SettingsUi.button(this, R.string.appearance_apply) {
+                SearchWidgets.saveStyle(this, id, plus)
+                SearchWidgets.save(this, id, selected)
                 SearchWidgets.render(this, AppWidgetManager.getInstance(this), id, true)
                 setResult(RESULT_OK, result)
                 finish()
-            }
+            })
         }
+        screen()
     }
     companion object {
         internal fun openFromHome(activity: Activity) {
