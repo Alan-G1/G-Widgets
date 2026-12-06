@@ -2,28 +2,16 @@ name: Build G•Widgets APK
 
 on:
   push:
+  pull_request:
   workflow_dispatch:
-    inputs:
-      publish_release:
-        description: Publish stable release after tests and signature verification (main only)
-        type: boolean
-        default: false
 
 permissions:
   contents: read
 
-# Repository ID stays stable when its owner changes username.
-# Signed alpha artifacts are available only from explicitly approved branches
-# of this private repository. Other branches run tests without distribution keys.
-# Review workflow changes and restrict write access; these conditions are not a
-# substitute for environment secret protection when opening the repository.
 jobs:
   build:
     timeout-minutes: 20
     runs-on: ubuntu-latest
-    env:
-      SIGN_COMPATIBLE: >-
-        ${{ github.repository_id == '1474014962' && github.event.repository.private == true && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/rates-focus') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -43,131 +31,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with:
           gradle-version: 8.11.1
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
       - name: Test APK certificate parser
         run: python3 -m unittest discover -s tools -p 'test_verify_apk_certificate.py'
 
-      - name: Run unit tests and check optimized compilation (no distributable APK)
-        if: env.SIGN_COMPATIBLE != 'true'
+      - name: Run unit tests and check optimized compilation
         run: gradle testDebugUnitTest assembleRelease --no-daemon
-
-      - name: Run unit tests and build optimized compatible signed APK
-        if: env.SIGN_COMPATIBLE == 'true'
-        shell: bash
-        env:
-          KEYSTORE_B64: ${{ secrets.GW_KEYSTORE_BASE64 }}
-          GW_SIGNING_STORE_PASSWORD: ${{ secrets.GW_STORE_PASSWORD }}
-          GW_SIGNING_KEY_ALIAS: ${{ secrets.GW_KEY_ALIAS }}
-          GW_SIGNING_KEY_PASSWORD: ${{ secrets.GW_KEY_PASSWORD }}
-          GW_REQUIRE_COMPATIBLE_SIGNING: 'true'
-        run: |
-          set -euo pipefail
-          for name in KEYSTORE_B64 GW_SIGNING_STORE_PASSWORD GW_SIGNING_KEY_ALIAS GW_SIGNING_KEY_PASSWORD; do
-            if [[ -z "${!name}" ]]; then
-              echo "::error::Missing required signing secret; see docs/signing-migration.md"
-              exit 1
-            fi
-          done
-          umask 077
-          signing_dir=$(mktemp -d "$RUNNER_TEMP/gwidgets-signing.XXXXXX")
-          trap 'rm -rf -- "$signing_dir"' EXIT
-          export GW_SIGNING_STORE_FILE="$signing_dir/distribution.keystore"
-          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$GW_SIGNING_STORE_FILE"
-          unset KEYSTORE_B64
-          gradle testDebugUnitTest assembleRelease --no-daemon
-
-      - name: Verify APK certificate against published 2.0.0
-        if: env.SIGN_COMPATIBLE == 'true'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          baseline=$(mktemp -d "$RUNNER_TEMP/gwidgets-baseline.XXXXXX")
-          trap 'rm -rf -- "$baseline"' EXIT
-          gh release download v2.0.0 --repo "$GITHUB_REPOSITORY" --pattern G-Widgets-2.0.0.apk --dir "$baseline"
-          # Pin a known Build Tools version instead of choosing a preview at random.
-          apksigner="${ANDROID_HOME:?}/build-tools/36.0.0/apksigner"
-          if [[ ! -x "$apksigner" ]]; then
-            sdkmanager "build-tools;36.0.0"
-          fi
-          test -x "$apksigner"
-          "$apksigner" version
-          python3 tools/verify_apk_certificate.py "$apksigner" \
-            "$baseline/G-Widgets-2.0.0.apk" app/build/outputs/apk/release/app-release.apk
-          echo "APK signature verified; certificate SHA-256 matches G•Widgets 2.0.0."
-          aapt="${ANDROID_HOME:?}/build-tools/36.0.0/aapt"
-          badging=$("$aapt" dump badging app/build/outputs/apk/release/app-release.apk)
-          grep -q "^package: name='com.marketwidget.rates'" <<< "$badging"
-          grep -q "^application-label:'G•Widgets'" <<< "$badging"
-          version_name=$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)
-          version_code=$(sed -n 's/^[[:space:]]*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts)
-          grep -Fq "versionCode='$version_code' versionName='$version_name'" <<< "$badging"
-          echo "Original G•Widgets application ID and label verified."
-          apk=app/build/outputs/apk/release/app-release.apk
-          test -s app/build/outputs/mapping/release/mapping.txt
-          manifest=$("$aapt" dump xmltree "$apk" AndroidManifest.xml)
-          for component in MainActivity RatesSettingsActivity AppearanceSettingsActivity FocusConfigActivity FocusWidgetProvider RatesWidgetProvider ClockWidgetProvider DiscsWidgetProvider AnalogClockWidgetProvider WeatherWidgetProvider AnalogClockConfigActivity WeatherConfigActivity WidgetActionActivity; do
-            grep -q "com.marketwidget.rates.$component" <<< "$manifest"
-          done
-          if grep -q "application-debuggable" <<< "$badging"; then
-            echo "::error::Distribution APK must not be debuggable"
-            exit 1
-          fi
-          python3 -c 'import os,sys,zipfile; p=sys.argv[1]; print("Optimized APK bytes:",os.path.getsize(p)); z=zipfile.ZipFile(p); print("DEX compressed bytes:",sum(x.compress_size for x in z.infolist() if x.filename.endswith(".dex"))); print("Resource compressed bytes:",sum(x.compress_size for x in z.infolist() if x.filename.startswith("res/") or x.filename=="resources.arsc"))' "$apk"
-          echo "### Optimized APK: $(stat -c%s "$apk") bytes" >> "$GITHUB_STEP_SUMMARY"
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: env.SIGN_COMPATIBLE == 'true'
-        with:
-          name: G-Widgets-compatible-apk
-          path: app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: error
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: env.SIGN_COMPATIBLE == 'true'
-        with:
-          name: G-Widgets-r8-mapping
-          path: app/build/outputs/mapping/release/mapping.txt
-          if-no-files-found: error
-
-  release:
-    if: >-
-      github.repository_id == '1474014962' &&
-      github.ref == 'refs/heads/main' &&
-      github.event.repository.private == true &&
-      ((github.event_name == 'push' && startsWith(github.event.head_commit.message, 'release:')) ||
-      (github.event_name == 'workflow_dispatch' && inputs.publish_release == true))
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: G-Widgets-compatible-apk
-          path: release-apk
-
-      - name: Publish tested APK
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          VERSION=$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          TAG="v$VERSION"
-          APK="release-apk/G-Widgets-$VERSION.apk"
-          mv release-apk/app-release.apk "$APK"
-          test -f "release-notes/$TAG.md"
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "::error::Release already exists; choose a new version."
-            exit 1
-          fi
-          gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "G•Widgets $VERSION" --notes-file "release-notes/$TAG.md" --latest

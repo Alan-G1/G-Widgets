@@ -20,3 +20,11 @@ app/src/main/res/mipmap-*/ic_launcher.png
 **/keystore.properties
 **/signing.properties
 **/signing-backup/
+
+# Local development instructions and private credentials
+/AGENTS.md
+.env
+.env.*
+*.pk8
+*.key
+*.pem.key
