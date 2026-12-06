@@ -17,6 +17,16 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SearchWidgetsTest {
     private val context get() = RuntimeEnvironment.getApplication()
+    @Test fun integratedLensUsesGoogleAppDeepLink() {
+        val intent = LensActionActivity.integratedIntent()
+        assertEquals(android.content.Intent.ACTION_VIEW, intent.action)
+        assertEquals("com.google.android.googlequicksearchbox", intent.`package`)
+        assertEquals("googleapp", intent.data?.scheme)
+        assertEquals("lens", intent.data?.host)
+        assertEquals("KAw", intent.data?.getQueryParameter("lens_data"))
+        assertTrue(intent.hasCategory(android.content.Intent.CATEGORY_BROWSABLE))
+    }
+
     @Test fun allSearchIconsInflateAndDraw() {
         val icons = SearchAi.entries.map { it.icon } + listOf(
             R.drawable.ic_search_google, R.drawable.ic_search_lens, R.drawable.ic_search_magnifier)

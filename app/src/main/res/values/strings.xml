@@ -68,5 +68,5 @@
     <string name="search_style">Widget style</string>
     <string name="search_settings_hint">Search styles and AI selection</string>
     <string name="search_lens_install">Install Google Lens to launch it from the widget.</string>
-    <string name="search_lens_unavailable">Could not launch Google Lens. Check whether the standalone Google Lens app is installed.</string>
+    <string name="search_lens_unavailable">Could not open Google Lens.</string>
 </resources>
