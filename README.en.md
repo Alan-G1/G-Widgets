@@ -31,14 +31,3 @@ Updates can be installed over previous versions signed with the same certificate
 
 Market data: [Bank of Russia](https://www.cbr.ru/eng/), [MOEX ISS](https://iss.moex.com/), [Bybit](https://bybit-exchange.github.io/docs/v5/intro).
 Weather: [Open-Meteo](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); free API for non-commercial use).
-
-## Build
-
-Kotlin, Android SDK 36, JDK 17, Gradle 8.11.1, Python 3, and Pillow.
-
-```bash
-python3 tools/generate_launcher_icons.py
-gradle testDebugUnitTest assembleDebug
-```
-
-[Builds](https://github.com/Alan-G1/G-Widgets/actions) · [Release history](https://github.com/Alan-G1/G-Widgets/releases) · [Google Sans](app/src/main/res/raw/google_sans_ofl.txt) · [Crypto icons](app/src/main/res/raw/web3icons_license.txt)
