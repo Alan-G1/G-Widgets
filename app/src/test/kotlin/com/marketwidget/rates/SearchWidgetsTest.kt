@@ -17,6 +17,20 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SearchWidgetsTest {
     private val context get() = RuntimeEnvironment.getApplication()
+    @Test fun allSearchIconsInflateAndDraw() {
+        val icons = SearchAi.entries.map { it.icon } + listOf(
+            R.drawable.ic_search_google, R.drawable.ic_search_lens, R.drawable.ic_search_magnifier)
+        for (id in icons) {
+            val drawable = requireNotNull(context.getDrawable(id))
+            val bitmap = android.graphics.Bitmap.createBitmap(48, 48, android.graphics.Bitmap.Config.ARGB_8888)
+            drawable.setBounds(0, 0, 48, 48)
+            drawable.draw(android.graphics.Canvas(bitmap))
+            val pixels = IntArray(48 * 48)
+            bitmap.getPixels(pixels, 0, 48, 0, 0, 48, 48)
+            assertTrue("Empty icon: $id", pixels.any { android.graphics.Color.alpha(it) > 0 })
+        }
+    }
+
     @Test fun aiSelectionIsPerInstanceAndRestored() {
         val ids = intArrayOf(94501, 94502, 94503)
         try {
