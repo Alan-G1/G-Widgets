@@ -21,8 +21,7 @@ object WidgetPreviews {
             AnalogClockWidgetProvider::class.java to R.layout.widget_analog_preview,
             DiscsWidgetProvider::class.java to R.layout.widget_discs_preview,
             WeatherWidgetProvider::class.java to R.layout.widget_weather_preview,
-            SearchClassicProvider::class.java to R.layout.widget_search_classic,
-            SearchPlusProvider::class.java to R.layout.widget_search_plus
+            SearchPlusProvider::class.java to R.layout.widget_search_classic
         )
         items.forEach { (provider, layout) ->
             val key = provider.name

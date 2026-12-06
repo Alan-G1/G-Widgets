@@ -23,6 +23,7 @@ class WidgetActionActivity : Activity() {
         const val CALENDAR = "com.marketwidget.rates.OPEN_CALENDAR"
         const val WEATHER = "com.marketwidget.rates.OPEN_WEATHER"
         const val SEARCH_GOOGLE = "com.marketwidget.rates.SEARCH_GOOGLE"
+        const val SEARCH_FIELD = "com.marketwidget.rates.SEARCH_FIELD"
         const val SEARCH_LENS = "com.marketwidget.rates.SEARCH_LENS"
         const val SEARCH_AI = "com.marketwidget.rates.SEARCH_AI"
 
@@ -48,6 +49,7 @@ class WidgetActionActivity : Activity() {
                 CALENDAR -> openCalendar()
                 WEATHER -> openWeather()
                 SEARCH_GOOGLE -> SearchActions.google(this)
+                SEARCH_FIELD -> SearchActions.search(this)
                 SEARCH_LENS -> SearchActions.lens(this)
                 SEARCH_AI -> SearchActions.ai(this, SearchWidgets.selected(this, intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)))
                 else -> false

@@ -26,14 +26,6 @@ class MainActivity : Activity() {
             R.drawable.weather_partly, R.color.widget_icon_gram) {
             startActivity(Intent(this, WeatherSettingsActivity::class.java))
         })
-        categories.addView(SettingsUi.category(this, R.string.home_clocks, R.string.home_clocks_hint,
-            R.drawable.ic_category_clock, R.color.widget_icon_mnt) {
-            WeatherChoiceDialog.showInfo(this, R.string.home_clocks, R.string.home_clocks_info)
-        })
-        categories.addView(SettingsUi.category(this, R.string.search_classic_name, R.string.search_classic_hint,
-            R.drawable.ic_search_google, R.color.home_icon_rates_classic) {
-            WeatherChoiceDialog.showInfo(this, R.string.search_classic_name, R.string.search_classic_hint)
-        })
         categories.addView(SettingsUi.category(this, R.string.search_plus_name, R.string.search_plus_hint,
             R.drawable.ic_search_gemini, R.color.home_icon_rates_plus) {
             SearchSettingsActivity.openFromHome(this)

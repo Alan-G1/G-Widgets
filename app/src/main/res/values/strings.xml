@@ -64,4 +64,6 @@
     <string name="search_ai">AI</string>
     <string name="search_alice">Alice AI</string>
     <string name="search_add_plus">Add G•Search Plus to your home screen.</string>
+    <string name="search_name">G•Search</string>
+    <string name="search_style">Widget style</string>
 </resources>
