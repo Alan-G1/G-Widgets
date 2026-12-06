@@ -41,6 +41,20 @@ class LensActionActivity : Activity() {
 
     private fun launchLens(): Boolean {
         val pm = packageManager
+        // Google Search's mobile-web Lens link targets the integrated Google app.
+        // The lens_data parameter is part of the observed public link, not a private
+        // activity name, signature spoof or fabricated caller identity.
+        val integrated = integratedIntent()
+        try {
+            Log.i(TAG, "Integrated Lens target=${integrated.resolveActivity(pm)}")
+            startActivity(integrated)
+            Log.i(TAG, "Integrated Lens deep link dispatched")
+            return true
+        } catch (e: ActivityNotFoundException) {
+            Log.w(TAG, "Integrated Lens link unavailable", e)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Integrated Lens link refused", e)
+        }
         val launcher = pm.getLaunchIntentForPackage(LENS)
         Log.i(TAG, "User tap; SDK=${Build.VERSION.SDK_INT}; Lens launcher=${launcher?.component}")
         if (launcher != null) {
@@ -80,12 +94,16 @@ class LensActionActivity : Activity() {
                 Log.w(TAG, "Lens package missing", e)
             }
         }
-        Log.w(TAG, "No supported standalone Lens launcher; no private Google activity or store launched")
+        Log.w(TAG, "No supported integrated or standalone Lens entry point")
         return false
     }
 
     companion object {
         internal const val TAG = "GSearchLens"
         private const val LENS = "com.google.ar.lens"
+        internal fun integratedIntent() = Intent(Intent.ACTION_VIEW,
+            android.net.Uri.parse("googleapp://lens?lens_data=KAw"))
+            .addCategory(Intent.CATEGORY_BROWSABLE)
+            .setPackage("com.google.android.googlequicksearchbox")
     }
 }
