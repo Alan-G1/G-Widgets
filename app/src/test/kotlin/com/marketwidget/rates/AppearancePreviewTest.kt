@@ -42,6 +42,27 @@ class AppearancePreviewTest {
         } finally { prefs.edit().clear().commit() }
     }
 
+    @Test fun wallpaperOpeningLeavesOnlyTheRoundedPreviewTransparent() {
+        val bitmap = android.graphics.Bitmap.createBitmap(100, 120, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bitmap)
+        val color = android.graphics.Color.BLUE
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
+        val viewport = android.graphics.RectF(0f, 0f, 100f, 120f)
+        val visible = android.graphics.RectF(10f, 20f, 90f, 100f)
+        val hole = android.graphics.RectF(10f, 10f, 90f, 80f)
+        canvas.drawPath(WallpaperPreviewBackdrop.mask(viewport, hole, visible, 12f), paint)
+        assertEquals(color, bitmap.getPixel(50, 5))
+        assertEquals(color, bitmap.getPixel(50, 15))
+        assertEquals(color, bitmap.getPixel(5, 50))
+        assertEquals(color, bitmap.getPixel(50, 90))
+        assertEquals(android.graphics.Color.TRANSPARENT, bitmap.getPixel(50, 50))
+        bitmap.eraseColor(android.graphics.Color.TRANSPARENT)
+        canvas.drawPath(WallpaperPreviewBackdrop.mask(viewport,
+            android.graphics.RectF(10f, 30f, 90f, 80f), visible, 12f), paint)
+        assertEquals(color, bitmap.getPixel(11, 31))
+        assertEquals(android.graphics.Color.TRANSPARENT, bitmap.getPixel(50, 50))
+    }
+
     @Test fun discsPreviewKeepsTheActualDialAndDefaultPreviewUsesClassicClock() {
         val target = WidgetAppearance.Target(9872, DiscsWidgetProvider::class.java.name,
             R.string.discs_widget_name, "Discs")

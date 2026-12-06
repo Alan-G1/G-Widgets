@@ -45,7 +45,8 @@
     <string name="appearance_inherits">Общая настройка · %1$s</string>
     <string name="appearance_transparency">Прозрачность фона</string>
     <string name="appearance_background_only">Меняется только фон. Текст, графики, стрелки и акцентные элементы остаются непрозрачными.</string>
-    <string name="appearance_contrast_hint">0% — непрозрачный фон, 100% — прозрачный. Проверьте читаемость на обоях. В предпросмотре используется условный фон.</string>
+    <string name="appearance_contrast_hint">0% — непрозрачный фон, 100% — прозрачный. Проверьте читаемость на обоях рабочего стола.</string>
+    <string name="appearance_contrast_fallback">0% — непрозрачный фон, 100% — прозрачный. Обои недоступны, используется нейтральный фон.</string>
     <string name="appearance_apply">Применить</string>
     <string name="appearance_use_global">Использовать общую настройку</string>
     <string name="rates_choose_widget">Выберите виджет G•Rates Classic</string>

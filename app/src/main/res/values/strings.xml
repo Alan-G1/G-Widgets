@@ -46,7 +46,8 @@
     <string name="appearance_inherits">Shared setting · %1$s</string>
     <string name="appearance_transparency">Background transparency</string>
     <string name="appearance_background_only">Only the background changes. Text, charts, clock hands and accent elements remain opaque.</string>
-    <string name="appearance_contrast_hint">0% = opaque background; 100% = transparent. Check readability against your wallpaper. Preview uses a sample background.</string>
+    <string name="appearance_contrast_hint">0% = opaque background; 100% = transparent. Check readability against your home screen wallpaper.</string>
+    <string name="appearance_contrast_fallback">0% = opaque background; 100% = transparent. Wallpaper is unavailable; a neutral background is shown.</string>
     <string name="appearance_apply">Apply</string>
     <string name="appearance_use_global">Use shared setting</string>
     <string name="rates_choose_widget">Choose a G•Rates widget</string>
