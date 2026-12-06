@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify both APKs with Android apksigner and require one identical signer digest."""
+"""Verify APK signatures against a baseline APK or a pinned public certificate digest."""
 import re
 import subprocess
 import sys
@@ -36,13 +36,19 @@ def verified_digest(apksigner, apk):
 
 
 def main():
-    if len(sys.argv) != 4:
-        raise SystemExit("Usage: verify_apk_certificate.py APKSIGNER BASELINE.apk CANDIDATE.apk")
     try:
-        baseline = verified_digest(sys.argv[1], sys.argv[2])
-        candidate = verified_digest(sys.argv[1], sys.argv[3])
+        if len(sys.argv) == 5 and sys.argv[2] == "--expected":
+            baseline = sys.argv[3].replace(":", "").lower()
+            if not re.fullmatch(r"[0-9a-f]{64}", baseline):
+                raise ValueError("Invalid expected SHA-256 certificate fingerprint")
+            candidate = verified_digest(sys.argv[1], sys.argv[4])
+        elif len(sys.argv) == 4:
+            baseline = verified_digest(sys.argv[1], sys.argv[2])
+            candidate = verified_digest(sys.argv[1], sys.argv[3])
+        else:
+            raise ValueError("Usage: verify_apk_certificate.py APKSIGNER (--expected SHA256 | BASELINE.apk) CANDIDATE.apk")
         if baseline != candidate:
-            raise ValueError("Signing certificate differs from G•Widgets 2.0.0; distribution blocked")
+            raise ValueError("Signing certificate differs from expected certificate; distribution blocked")
     except (OSError, ValueError) as error:
         print(f"::error::{error}", file=sys.stderr)
         raise SystemExit(1)

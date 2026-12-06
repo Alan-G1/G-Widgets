@@ -4,12 +4,19 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Publish a tested, signed stable release from main
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   build:
+    outputs:
+      release_requested: ${{ steps.release_request.outputs.requested }}
     timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:
@@ -38,3 +45,153 @@ jobs:
 
       - name: Run unit tests and check optimized compilation
         run: gradle testDebugUnitTest assembleRelease --no-daemon
+
+      - name: Determine release intent
+        id: release_request
+        env:
+          REQUESTED: ${{ github.repository_id == '1474014962' && github.ref == 'refs/heads/main' && ((github.event_name == 'push' && startsWith(github.event.head_commit.message, 'release:')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)) }}
+        run: echo "requested=$REQUESTED" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: steps.release_request.outputs.requested == 'true'
+        with:
+          name: unsigned-release-apk
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    needs: build
+    if: >-
+      github.repository_id == '1474014962' &&
+      github.ref == 'refs/heads/main' &&
+      needs.build.outputs.release_requested == 'true'
+    environment: release-signing
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      apk_sha256: ${{ steps.verify.outputs.apk_sha256 }}
+      version: ${{ steps.verify.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: unsigned-release-apk
+          path: unsigned-apk
+
+      - name: Ensure Android signing tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -x "$ANDROID_HOME/build-tools/36.0.0/apksigner" ]]; then
+            sdkmanager "build-tools;36.0.0"
+          fi
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" version
+          test -s unsigned-apk/app-release-unsigned.apk
+
+      - name: Sign release APK (no Gradle or project scripts)
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.GW_RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.GW_RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$KEYSTORE_B64" || -z "$KEYSTORE_PASSWORD" ]]; then
+            echo "::error::Release signing credentials unavailable"
+            exit 1
+          fi
+          umask 077
+          signing_dir=$(mktemp -d "$RUNNER_TEMP/gwidgets-signing.XXXXXX")
+          trap 'rm -rf -- "$signing_dir"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$signing_dir/release.p12"
+          unset KEYSTORE_B64
+          mkdir -p signed-apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign \
+            --ks "$signing_dir/release.p12" --ks-type PKCS12 \
+            --ks-key-alias gwidgets --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEYSTORE_PASSWORD --v4-signing-enabled false \
+            --out signed-apk/app-release.apk unsigned-apk/app-release-unsigned.apk
+
+      - name: Verify new certificate, manifest and APK
+        id: verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          apk=signed-apk/app-release.apk
+          python3 tools/verify_apk_certificate.py "$tools/apksigner" --expected 3e190f02bc76fb083772417b272f1e5c36dc9b8c69c84f7ab4bcd65ae1951291 "$apk"
+          badging=$("$tools/aapt" dump badging "$apk")
+          grep -q "^package: name='com.marketwidget.rates'" <<< "$badging"
+          grep -q "^application-label:'G•Widgets'" <<< "$badging"
+          version=$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)
+          code=$(sed -n 's/^[[:space:]]*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          grep -Fq "versionCode='$code' versionName='$version'" <<< "$badging"
+          grep -q "^sdkVersion:'31'" <<< "$badging"
+          if grep -q "^application-debuggable" <<< "$badging"; then
+            echo "::error::Distribution APK must not be debuggable"
+            exit 1
+          fi
+          manifest=$("$tools/aapt" dump xmltree "$apk" AndroidManifest.xml)
+          for component in MainActivity RatesSettingsActivity AppearanceSettingsActivity FocusConfigActivity FocusWidgetProvider RatesWidgetProvider ClockWidgetProvider DiscsWidgetProvider AnalogClockWidgetProvider WeatherWidgetProvider AnalogClockConfigActivity WeatherConfigActivity WidgetActionActivity; do
+            grep -q "com.marketwidget.rates.$component" <<< "$manifest"
+          done
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "apk_sha256=$(sha256sum "$apk" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: G-Widgets-signed-release
+          path: signed-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    needs: sign
+    if: >-
+      github.repository_id == '1474014962' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: G-Widgets-signed-release
+          path: release-apk
+
+      - name: Publish verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.sign.outputs.version }}
+          APK_SHA256: ${{ needs.sign.outputs.apk_sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$APK_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          printf '%s  %s\n' "$APK_SHA256" release-apk/app-release.apk | sha256sum --check
+          TAG="v$VERSION"
+          APK="release-apk/G-Widgets-$VERSION.apk"
+          mv release-apk/app-release.apk "$APK"
+          test -f "release-notes/$TAG.md"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Release already exists; choose a new version."
+            exit 1
+          fi
+          gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "G•Widgets $VERSION" --notes-file "release-notes/$TAG.md" --latest

@@ -3,7 +3,7 @@
 Русский · [English](README.en.md)
 
 ![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84)
-[![Release](https://img.shields.io/badge/version-2.3.3-blue)](https://github.com/Alan-G1/G-Widgets/releases/latest)
+[![Release](https://img.shields.io/badge/version-2.3.4-blue)](https://github.com/Alan-G1/G-Widgets/releases/latest)
 
 Коллекция виджетов для рабочего стола Android в стиле Material 3 Expressive. Динамические цвета Material You, Google Sans, светлая и тёмная темы.
 
@@ -25,7 +25,7 @@
 1. Скачайте APK из [Releases](https://github.com/Alan-G1/G-Widgets/releases/latest) (Android 12+).
 2. Откройте приложение, затем добавьте нужный виджет через меню рабочего стола.
 
-Новые версии устанавливаются поверх предыдущих при совпадении подписи.
+**Начиная с 2.3.4 используется новый сертификат подписи.** При переходе с 2.3.3 или более ранней версии необходимо удалить старое приложение и установить новое. Настройки и размещённые виджеты потребуется восстановить. Последующие версии с новым сертификатом устанавливаются поверх предыдущих. Скачивайте APK только из официального репозитория.
 
 ## Источники данных
 
