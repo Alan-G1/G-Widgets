@@ -93,7 +93,7 @@ internal object PulseViews {
         val minuteRoom = (tileSide - 2 * tileInset - 1).coerceAtLeast(1)
         val minuteAdvance = advanceRatio(Part.MINUTE)
         if (equalDigits) {
-            val size = minOf(hourSize, minuteRoom / minuteAdvance)
+            val size = minOf(hourSize, minuteRoom / minuteAdvance, (width * .42f - 2).coerceAtLeast(1f) / advanceRatio(Part.HOUR))
             return Geometry(width, height, size, size, tileSide, gap)
         }
         val baseMinuteSize = minOf(tileSide * .75f / inkRatio(Part.MINUTE), minuteRoom / minuteAdvance)
@@ -103,13 +103,23 @@ internal object PulseViews {
         return Geometry(width, height, hourSize, minuteSize, tileSide, gap)
     }
 
-    private fun applyGeometry(views: RemoteViews, g: Geometry) = views.apply {
+    fun bandHeight(width: Float, height: Float) = minOf(height * .5f, width * .6f)
+
+    private fun applyGeometry(views: RemoteViews, g: Geometry, edge: Boolean) = views.apply {
         val px = TypedValue.COMPLEX_UNIT_PX
         setViewLayoutWidth(android.R.id.background, g.width.toFloat(), px)
         setViewLayoutHeight(android.R.id.background, g.height.toFloat(), px)
         setViewLayoutWidth(R.id.pulse_right_column, g.tileSide.toFloat(), px)
         setViewLayoutHeight(R.id.pulse_minute_pill, g.tileSide.toFloat(), px)
         setViewLayoutMargin(R.id.pulse_right_column, RemoteViews.MARGIN_LEFT, g.gap.toFloat(), px)
+        if (edge) {
+            val hourColumn = (g.width * .42f).roundToInt()
+            setViewLayoutWidth(Part.HOUR.id, hourColumn.toFloat(), px)
+            setViewLayoutWidth(R.id.pulse_right_column, (g.width - hourColumn - g.gap).toFloat(), px)
+            setViewLayoutWidth(Part.MINUTE.id, g.tileSide.toFloat(), px)
+            setViewLayoutHeight(R.id.pulse_minute_pill, bandHeight(g.width.toFloat(), g.height.toFloat()), px)
+            setInt(R.id.pulse_minute_pill, "setBackgroundResource", R.drawable.clock_plus_square)
+        }
         setTextViewTextSize(Part.HOUR.id, px, g.hourSize)
         setTextViewTextSize(Part.MINUTE.id, px, g.minuteSize)
     }
@@ -131,8 +141,7 @@ internal object PulseViews {
         val views = RemoteViews(context.packageName, layout)
         val font = views.apply(context, FrameLayout(context)).findViewById<TextView>(Part.HOUR.id).typeface
         val g = geometry(context, face(width, height), font, equalDigits)
-        applyGeometry(views, g)
-        if (equalDigits) views.setInt(R.id.pulse_minute_pill, "setBackgroundResource", R.drawable.clock_plus_square)
+        applyGeometry(views, g, equalDigits)
         val root = measured(context, views, g)
         val pill = root.findViewById<View>(R.id.pulse_minute_pill)
         val centerY = (pill.top + pill.bottom) / 2f
@@ -152,10 +161,9 @@ internal object PulseViews {
     fun preview(context: Context, width: Float = 140f, height: Float = 100f, equalDigits: Boolean = false): RemoteViews {
         val font = bold(context.resources.getFont(R.font.google_sans))
         val g = geometry(context, face(width, height), font, equalDigits)
-        val views = applyGeometry(RemoteViews(context.packageName, R.layout.widget_pulse_preview), g)
+        val views = applyGeometry(RemoteViews(context.packageName, R.layout.widget_pulse_preview), g, equalDigits)
         val image = Bitmap.createBitmap(g.width, g.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(image)
-        if (equalDigits) views.setInt(R.id.pulse_minute_pill, "setBackgroundResource", R.drawable.clock_plus_square)
         val root = measured(context, views, g)
         val row = root.findViewById<View>(R.id.pulse_content)
         val column = root.findViewById<View>(R.id.pulse_right_column)

@@ -32,7 +32,7 @@ class AppearancePreviewTest {
                 prefs.edit().putString("style", style.key).commit()
                 val before = prefs.all.toMap()
                 val preview = AppearancePreview.create(context, target, FrameLayout(context))
-                val tempId = if (style == WeatherStyle.PULSE) R.id.weather_pulse_temp else R.id.weather_temp
+                val tempId = if (style != WeatherStyle.CLASSIC) R.id.weather_pulse_temp else R.id.weather_temp
                 val label = preview.view.findViewById<TextView>(tempId)
                 assertEquals(WeatherSourceSettings.temperature(context).format("-12", null), label.text.toString())
                 assertEquals(android.R.id.background, preview.background.id)

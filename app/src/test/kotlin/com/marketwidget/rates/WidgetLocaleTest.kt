@@ -115,7 +115,7 @@ class WidgetLocaleTest {
             R.string.analog_face_square_numbers to "Index",
             R.string.analog_face_orbits to "Orbit",
             R.string.analog_face_discs to "Discs",
-            R.string.pulse_widget_name to "Plus"
+            R.string.pulse_widget_name to "Plus•I"
         )
         for (locale in listOf("en-US", "ru-RU", "de-DE")) {
             for ((id, name) in expected) assertEquals(name, context(locale).getString(id))
@@ -140,8 +140,8 @@ class WidgetLocaleTest {
         assertEquals("pulse", WeatherStyle.PULSE.key)
         for (locale in listOf("en-US", "ru-RU", "de-DE")) {
             val ctx = context(locale)
-            assertEquals("Plus", ctx.getString(R.string.pulse_widget_name))
-            assertEquals("Plus", ctx.getString(WeatherStyle.PULSE.labelId))
+            assertEquals("Plus•I", ctx.getString(R.string.pulse_widget_name))
+            assertEquals("Plus•I", ctx.getString(WeatherStyle.PULSE.labelId))
             assertEquals("Classic", ctx.getString(WeatherStyle.CLASSIC.labelId))
         }
     }

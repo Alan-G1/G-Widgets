@@ -107,8 +107,8 @@ internal object WeatherWidgets {
         val variants = AdaptiveWidgetViews.sizes(hostOptions, fallback).size
         val selectedStyle = style(context, id)
         AdaptiveWidgetViews.build(hostOptions, fallback) { size ->
-            if (selectedStyle == WeatherStyle.PULSE) {
-                val pulse = WeatherPulseViews.views(context, size.width, size.height, displayed, icon, variants, unit)
+            if (selectedStyle != WeatherStyle.CLASSIC) {
+                val pulse = WeatherPulseViews.views(context, size.width, size.height, displayed, icon, variants, unit, edge = selectedStyle == WeatherStyle.PULSE_II)
                 val configure = Intent(context, WeatherConfigActivity::class.java)
                     .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

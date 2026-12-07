@@ -35,7 +35,7 @@ internal object WeatherPulseViews {
 
     /** Fixed size per face and unit, bounded by the longest supported reading.
      * Changing city, temperature or weather condition cannot change this geometry. */
-    fun geometry(context: Context, width: Float, height: Float, unit: WeatherTemperature): Geometry {
+    fun geometry(context: Context, width: Float, height: Float, unit: WeatherTemperature, edge: Boolean = false): Geometry {
         val face = PulseViews.face(width, height)
         val w = face.width
         val h = face.height
@@ -72,7 +72,7 @@ internal object WeatherPulseViews {
         var high = min(min((fittingWidth - pad).coerceAtLeast(1f) * 100f / refW.coerceAtLeast(1f),
             (readingHeight - pad).coerceAtLeast(1f) * 100f / refH.coerceAtLeast(1f)),
             (fittingWidth - pad).coerceAtLeast(1f) * 100f / (preferredWidth + preferredHeight))
-        fun circleDiameter(inkHeight: Float) = (inkHeight * 1.15f)
+        fun circleDiameter(inkHeight: Float) = if (edge) PulseViews.bandHeight(w, h) else (inkHeight * 1.15f)
             .coerceIn(1f, min(maxPill, readingHeight).coerceAtLeast(1f))
 
         fun fits(px: Float): Boolean {
@@ -114,8 +114,8 @@ internal object WeatherPulseViews {
 
     fun views(context: Context, width: Float, height: Float, temperature: String,
               icon: Int, variants: Int = 1,
-              unit: WeatherTemperature = WeatherTemperature.displayUnit(temperature)): RemoteViews {
-        val g = geometry(context, width, height, unit)
+              unit: WeatherTemperature = WeatherTemperature.displayUnit(temperature), edge: Boolean = false): RemoteViews {
+        val g = geometry(context, width, height, unit, edge)
         val dp = TypedValue.COMPLEX_UNIT_DIP
         val views = RemoteViews(context.packageName, R.layout.widget_weather_pulse)
         val face = PulseViews.face(width, height)
@@ -133,6 +133,14 @@ internal object WeatherPulseViews {
         views.setViewLayoutHeight(R.id.weather_pulse_pill, g.height, dp)
         views.setViewLayoutMargin(R.id.weather_pulse_pill, RemoteViews.MARGIN_LEFT, rowLeft, dp)
         views.setViewLayoutMargin(R.id.weather_pulse_pill, RemoteViews.MARGIN_TOP, g.pillTop, dp)
+        if (edge) {
+            val bandWidth = rowLeft + g.pillWidth
+            views.setViewLayoutMargin(R.id.weather_pulse_pill, RemoteViews.MARGIN_LEFT, 0f, dp)
+            views.setViewLayoutWidth(R.id.weather_pulse_pill, bandWidth, dp)
+            views.setInt(R.id.weather_pulse_pill, "setBackgroundResource", R.drawable.weather_plus_edge)
+            // Center the glyph on the semicircle at the trailing end.
+            views.setFloat(R.id.weather_pulse_icon, "setTranslationX", rowLeft * density / 2f)
+        }
         views.setViewLayoutWidth(R.id.weather_pulse_icon, g.icon, dp)
         views.setViewLayoutHeight(R.id.weather_pulse_icon, g.icon, dp)
         views.setImageViewResource(R.id.weather_pulse_icon, icon)
@@ -148,8 +156,8 @@ internal object WeatherPulseViews {
         return views
     }
 
-    fun preview(context: Context, width: Float, height: Float): RemoteViews {
+    fun preview(context: Context, width: Float, height: Float, edge: Boolean = false): RemoteViews {
         val unit = WeatherSourceSettings.temperature(context)
-        return views(context, width, height, unit.format("-16", null), R.drawable.weather_snow, unit = unit)
+        return views(context, width, height, unit.format("-16", null), R.drawable.weather_snow, unit = unit, edge = edge)
     }
 }

@@ -65,7 +65,7 @@ class WeatherConfigActivity : Activity() {
             WeatherChoiceDialog.show(this, R.string.weather_style_title, choices.map { style ->
                 val preview = when (style) {
                     WeatherStyle.CLASSIC -> ClassicWidgetViews.weatherPreview(this, width.toFloat(), height.toFloat())
-                    WeatherStyle.PULSE -> WeatherPulseViews.preview(this, width.toFloat(), height.toFloat())
+                    WeatherStyle.PULSE, WeatherStyle.PULSE_II -> WeatherPulseViews.preview(this, width.toFloat(), height.toFloat(), edge = style == WeatherStyle.PULSE_II)
                 }
                 WeatherChoiceDialog.Option(getString(style.labelId), preview = preview, previewWidth = width, previewHeight = height)
             }, choices.indexOf(selectedStyle)) { index ->

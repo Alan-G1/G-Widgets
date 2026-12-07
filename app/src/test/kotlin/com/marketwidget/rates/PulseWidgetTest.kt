@@ -95,13 +95,17 @@ class PulseWidgetTest {
         }
     }
 
-    @Test fun plusTwoUsesEqualTypeAndSquareTile() {
+    @Test fun plusTwoUsesEqualTypeAndEdgeBand() {
         for ((w, h) in listOf(72 to 48, 140 to 96, 120 to 172, 224 to 96)) {
             val root = inflate(PulseViews.live(context, w.toFloat(), h.toFloat(), equalDigits = true), w, h)
             val hour = root.findViewById<TextClock>(R.id.pulse_hour)
             val minute = root.findViewById<TextClock>(R.id.pulse_minute)
             val tile = root.findViewById<View>(R.id.pulse_minute_pill)
-            assertEquals(tile.width, tile.height)
+            val face = PulseViews.face(w.toFloat(), h.toFloat())
+            assertEquals(PulseViews.bandHeight(face.width, face.height).roundToInt(), tile.height)
+            val column = root.findViewById<View>(R.id.pulse_right_column)
+            val row = root.findViewById<View>(R.id.pulse_content)
+            assertEquals(face.width.roundToInt(), row.left + column.left + tile.right)
             assertEquals(hour.textSize, minute.textSize, .01f)
             assertEquals(hour.baseline + hour.translationY, minute.baseline + minute.translationY, 1f)
         }
