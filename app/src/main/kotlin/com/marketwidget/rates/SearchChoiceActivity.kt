@@ -1,5 +1,10 @@
 package com.marketwidget.rates
 
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.widget.ScrollView
 import android.app.Activity
 import android.os.Bundle
 import android.view.Window
@@ -12,20 +17,45 @@ class SearchChoiceActivity : Activity() {
         requestWindowFeature(Window.FEATURE_NO_TITLE)
         setFinishOnTouchOutside(true)
         setTitle(R.string.search_where)
+        fun dp(value: Int) = SettingsUi.dp(this, value)
+        fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
+            cornerRadius = dp(radius).toFloat()
+            setColor(getColor(color))
+        }
+        window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         val options = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            val pad = SettingsUi.dp(this@SearchChoiceActivity, 20)
-            setPadding(pad, pad, pad, pad)
+            setPadding(dp(20), dp(12), dp(20), dp(20))
         }
-        options.addView(SettingsUi.label(this, getString(R.string.search_where), 22f, true))
-        fun choice(label: Int, launch: (Activity) -> Boolean) {
-            options.addView(SettingsUi.button(this, label) {
-                if (!launch(this)) Toast.makeText(this, R.string.widget_action_unavailable, Toast.LENGTH_SHORT).show()
-                finish()
-            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = SettingsUi.dp(this@SearchChoiceActivity, 8) })
+        options.addView(SettingsUi.label(this, getString(R.string.search_where), 24f, true))
+        fun choice(label: String, icon: Int, launch: (Activity) -> Boolean) {
+            val row = SettingsUi.label(this, label, 17f).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                setTextColor(getColor(R.color.widget_text_primary))
+                background = rounded(R.color.widget_hero_pill, 16)
+                val mark = requireNotNull(getDrawable(icon)).mutate()
+                mark.setTint(getColor(R.color.widget_text_primary))
+                mark.setBounds(0, 0, dp(24), dp(24))
+                setCompoundDrawablesRelative(mark, null, null, null)
+                compoundDrawablePadding = dp(16)
+                setPaddingRelative(dp(18), 0, dp(16), 0)
+                isFocusable = true
+                setOnClickListener {
+                    if (!launch(this@SearchChoiceActivity)) Toast.makeText(this@SearchChoiceActivity,
+                        R.string.widget_action_unavailable, Toast.LENGTH_SHORT).show()
+                    finish()
+                }
+            }
+            options.addView(row, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(4) })
         }
-        choice(R.string.search_google, SearchActions::search)
-        choice(R.string.search_browser, SearchActions::browser)
-        setContentView(options)
+        choice(getString(R.string.search_google), R.drawable.ic_search_google, SearchActions::search)
+        choice(getString(R.string.search_browser), R.drawable.ic_choice_browser, SearchActions::browser)
+        choice("YouTube", R.drawable.ic_choice_youtube, SearchActions::youtube)
+        setContentView(ScrollView(this).apply {
+            background = rounded(R.color.widget_card_surface, 28)
+            clipToOutline = true
+            addView(options)
+        })
+        window.setLayout((resources.displayMetrics.widthPixels - dp(40)).coerceIn(1, dp(360)), -2)
     }
 }
