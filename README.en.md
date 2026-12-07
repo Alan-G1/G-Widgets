@@ -3,7 +3,7 @@
 [Русский](README.md) · English
 
 ![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84)
-[![Release](https://img.shields.io/badge/version-2.3.4-blue)](https://github.com/Alan-G1/G-Widgets/releases/latest)
+[![Release](https://img.shields.io/badge/version-2.3.5-blue)](https://github.com/Alan-G1/G-Widgets/releases/latest)
 
 A collection of Android home screen widgets with Material 3 Expressive design, dynamic Material You colors, Google Sans, and light and dark themes.
 
@@ -17,7 +17,7 @@ A collection of Android home screen widgets with Material 3 Expressive design, d
 | G•Clock Discs | Clock with rotating digits |
 | G•Clock Analog | Five analog clock faces |
 | G•Weather | Current weather, Classic and Plus styles |
-| G•Search | In the test build: Google Search, Lens, Plus style with a choice of AI |
+| G•Search | Google Search and Lens, Classic and Plus with a choice of assistant in Plus |
 
 Widget settings and background transparency can be customized individually.
 
