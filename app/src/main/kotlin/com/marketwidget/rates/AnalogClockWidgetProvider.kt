@@ -18,15 +18,18 @@ internal enum class AnalogFace(val key: String, val layout: Int, val label: Int)
     DISCS("digit_discs", R.layout.widget_analog_digit_discs, R.string.analog_face_discs),
     NUMBERS("numbers", R.layout.widget_analog_numbers, R.string.analog_face_numbers),
     DATE("date", R.layout.widget_analog_date, R.string.analog_face_date),
-    PULSE("pulse", R.layout.widget_pulse, R.string.pulse_widget_name);
+    PULSE("pulse", R.layout.widget_pulse, R.string.pulse_widget_name),
+    PULSE_II("pulse_ii", R.layout.widget_pulse, R.string.clock_plus_ii);
+
+    val isPulse get() = this == PULSE || this == PULSE_II
 
     companion object {
         fun fromKey(key: String?) = entries.firstOrNull { it.key == key } ?: NUMBERS
         // The null option is the classic digital face. DISCS stays in this enum for
         // compatibility with saved widget IDs, not as an analog picker choice.
         fun pickerChoices(digital: Boolean, legacyDiscs: Boolean = false): List<AnalogFace?> =
-            if (digital) if (legacyDiscs) listOf(PULSE, null, DISCS) else listOf(PULSE, null)
-            else entries.filter { it != DISCS && it != PULSE }
+            if (digital) if (legacyDiscs) listOf(PULSE, PULSE_II, null, DISCS) else listOf(PULSE, PULSE_II, null)
+            else entries.filter { it != DISCS && !it.isPulse }
     }
 }
 
@@ -83,7 +86,7 @@ internal object AnalogClockViews {
 
     fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle,
                frame: DiscFrame? = null, forcedFace: AnalogFace? = null) {
-        val selected = (forcedFace ?: face(context, id)).let { if (it == AnalogFace.PULSE) AnalogFace.NUMBERS else it }
+        val selected = (forcedFace ?: face(context, id)).let { if (it.isPulse) AnalogFace.NUMBERS else it }
         val layers = if (selected == AnalogFace.DISCS) frame ?: DiscFrame(context, LocalTime.now()) else null
         val fallback = SizeF(120f, 120f)
         val sizes = AdaptiveWidgetViews.sizes(options, fallback)

@@ -49,12 +49,13 @@ internal object AppearancePreview {
                 AnalogClockViews.views(context, AnalogFace.DISCS, AnalogClockViews.side(size.width, size.height)) to R.id.analog_face
             AnalogClockWidgetProvider::class.java.name -> {
                 val face = AnalogClockViews.face(context, requireNotNull(id)).let {
-                    if (it == AnalogFace.PULSE) AnalogFace.NUMBERS else it
+                    if (it.isPulse) AnalogFace.NUMBERS else it
                 }
                 AnalogClockViews.views(context, face, AnalogClockViews.side(size.width, size.height)) to R.id.analog_face
             }
             else -> {
                 when (id?.let { AnalogClockViews.face(context, it) }) {
+                    AnalogFace.PULSE_II -> PulseViews.live(context, size.width, size.height, equalDigits = true) to android.R.id.background
                     AnalogFace.PULSE -> PulseViews.live(context, size.width, size.height) to android.R.id.background
                     AnalogFace.DISCS -> AnalogClockViews.views(context, AnalogFace.DISCS,
                         AnalogClockViews.side(size.width, size.height)) to R.id.analog_face

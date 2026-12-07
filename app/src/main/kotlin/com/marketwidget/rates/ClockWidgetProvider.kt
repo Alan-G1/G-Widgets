@@ -35,16 +35,17 @@ class ClockWidgetProvider : AppWidgetProvider() {
         val styles = oldIds.map { AnalogClockViews.face(context, it) }
         AnalogClockViews.delete(context, oldIds)
         newIds.zip(styles).forEach { (id, selected) ->
-            if (selected == AnalogFace.DISCS || selected == AnalogFace.PULSE) AnalogClockViews.save(context, id, selected)
+            if (selected == AnalogFace.DISCS || selected.isPulse) AnalogClockViews.save(context, id, selected)
             else AnalogClockViews.delete(context, intArrayOf(id))
         }
         super.onRestored(context, oldIds, newIds)
     }
 
     internal fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
-        if (AnalogClockViews.face(context, id) == AnalogFace.PULSE) {
+        val style = AnalogClockViews.face(context, id)
+        if (style.isPulse) {
             manager.updateAppWidget(id, AdaptiveWidgetViews.build(options, SizeF(140f, 100f)) { size ->
-                PulseViews.live(context, size.width, size.height, id).also {
+                PulseViews.live(context, size.width, size.height, id, equalDigits = style == AnalogFace.PULSE_II).also {
                     WidgetAppearance.apply(context, it, android.R.id.background, id)
                 }
             })

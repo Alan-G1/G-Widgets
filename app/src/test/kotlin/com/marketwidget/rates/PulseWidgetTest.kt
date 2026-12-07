@@ -95,6 +95,18 @@ class PulseWidgetTest {
         }
     }
 
+    @Test fun plusTwoUsesEqualTypeAndSquareTile() {
+        for ((w, h) in listOf(72 to 48, 140 to 96, 120 to 172, 224 to 96)) {
+            val root = inflate(PulseViews.live(context, w.toFloat(), h.toFloat(), equalDigits = true), w, h)
+            val hour = root.findViewById<TextClock>(R.id.pulse_hour)
+            val minute = root.findViewById<TextClock>(R.id.pulse_minute)
+            val tile = root.findViewById<View>(R.id.pulse_minute_pill)
+            assertEquals(tile.width, tile.height)
+            assertEquals(hour.textSize, minute.textSize, .01f)
+            assertEquals(hour.baseline + hour.translationY, minute.baseline + minute.translationY, 1f)
+        }
+    }
+
     @Test fun addingWidthKeepsClockTypeAtTheSameSize() {
         val compact = inflate(PulseViews.live(context, 145f, 96f), 145, 96)
         val wide = inflate(PulseViews.live(context, 224f, 96f), 224, 96)

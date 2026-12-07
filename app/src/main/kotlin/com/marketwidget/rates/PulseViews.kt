@@ -70,13 +70,13 @@ internal object PulseViews {
     internal fun columnGap(width: Int, height: Int): Int =
         (minOf(width, height) * .035f).roundToInt().coerceAtLeast(2)
 
-    private fun geometry(context: Context, face: Face, font: Typeface): Geometry {
+    private fun geometry(context: Context, face: Face, font: Typeface, equalDigits: Boolean): Geometry {
         val density = context.resources.displayMetrics.density
         val width = (face.width * density).roundToInt()
         val height = (face.height * density).roundToInt()
         val gap = columnGap(width, height)
         val room = (width - 2 * horizontalInset(width, height) - gap).coerceAtLeast(2)
-        val tileSide = minOf(height * .37f, room * .44f).roundToInt().coerceAtLeast(1)
+        val tileSide = (if (equalDigits) minOf(height * .63f, room * .54f) else minOf(height * .37f, room * .44f)).roundToInt().coerceAtLeast(1)
         val tileInset = (tileSide * .075f).roundToInt().coerceAtLeast(1)
         val bundled = bold(context.resources.getFont(R.font.google_sans))
         val fonts = listOf(font, bundled)
@@ -92,6 +92,10 @@ internal object PulseViews {
         val hourSize = minOf(height * .34f / inkRatio(Part.HOUR), hourRoom / advanceRatio(Part.HOUR))
         val minuteRoom = (tileSide - 2 * tileInset - 1).coerceAtLeast(1)
         val minuteAdvance = advanceRatio(Part.MINUTE)
+        if (equalDigits) {
+            val size = minOf(hourSize, minuteRoom / minuteAdvance)
+            return Geometry(width, height, size, size, tileSide, gap)
+        }
         val baseMinuteSize = minOf(tileSide * .75f / inkRatio(Part.MINUTE), minuteRoom / minuteAdvance)
         // Increase the minute digits by 1dp while retaining at least 1dp of side padding.
         val minuteSize = minOf(baseMinuteSize + density,
@@ -121,19 +125,20 @@ internal object PulseViews {
     private fun baseline(label: TextView, part: Part, centerY: Float): Float =
         centerY - digitEnvelope(label.paint, part).exactCenterY()
 
-    fun live(context: Context, width: Float, height: Float, id: Int? = null): RemoteViews {
+    fun live(context: Context, width: Float, height: Float, id: Int? = null, equalDigits: Boolean = false): RemoteViews {
         val layout = if (WidgetTypography.systemHasFont) R.layout.widget_pulse
             else R.layout.widget_pulse_bundled
         val views = RemoteViews(context.packageName, layout)
         val font = views.apply(context, FrameLayout(context)).findViewById<TextView>(Part.HOUR.id).typeface
-        val g = geometry(context, face(width, height), font)
+        val g = geometry(context, face(width, height), font, equalDigits)
         applyGeometry(views, g)
+        if (equalDigits) views.setInt(R.id.pulse_minute_pill, "setBackgroundResource", R.drawable.clock_plus_square)
         val root = measured(context, views, g)
         val pill = root.findViewById<View>(R.id.pulse_minute_pill)
         val centerY = (pill.top + pill.bottom) / 2f
         for (part in Part.entries) {
             val label = root.findViewById<TextView>(part.id)
-            views.setFloat(part.id, "setTranslationY", baseline(label, part, centerY) - label.baseline)
+            views.setFloat(part.id, "setTranslationY", baseline(label, if (equalDigits) Part.HOUR else part, centerY) - label.baseline)
         }
         if (id != null) {
             val action = WidgetActionActivity.pending(context, id, WidgetActionActivity.CLOCK)
@@ -144,12 +149,13 @@ internal object PulseViews {
     }
 
     /** Draw picker digits with the bundled font to match the live proportions. */
-    fun preview(context: Context, width: Float = 140f, height: Float = 100f): RemoteViews {
+    fun preview(context: Context, width: Float = 140f, height: Float = 100f, equalDigits: Boolean = false): RemoteViews {
         val font = bold(context.resources.getFont(R.font.google_sans))
-        val g = geometry(context, face(width, height), font)
+        val g = geometry(context, face(width, height), font, equalDigits)
         val views = applyGeometry(RemoteViews(context.packageName, R.layout.widget_pulse_preview), g)
         val image = Bitmap.createBitmap(g.width, g.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(image)
+        if (equalDigits) views.setInt(R.id.pulse_minute_pill, "setBackgroundResource", R.drawable.clock_plus_square)
         val root = measured(context, views, g)
         val row = root.findViewById<View>(R.id.pulse_content)
         val column = root.findViewById<View>(R.id.pulse_right_column)
@@ -164,7 +170,7 @@ internal object PulseViews {
             }
             val centerX = row.left + (if (part == Part.MINUTE) column.left else 0) +
                 label.left + label.width / 2f
-            canvas.drawText(part.sample, centerX, centerY - digitEnvelope(p, part).exactCenterY(), p)
+            canvas.drawText(part.sample, centerX, centerY - digitEnvelope(p, if (equalDigits) Part.HOUR else part).exactCenterY(), p)
             views.setTextColor(part.id, Color.TRANSPARENT)
         }
         views.setImageViewBitmap(R.id.pulse_preview_ink, image)

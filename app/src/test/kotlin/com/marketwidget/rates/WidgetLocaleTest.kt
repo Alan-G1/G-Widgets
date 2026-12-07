@@ -88,8 +88,8 @@ class WidgetLocaleTest {
     }
 
     @Test fun newDiscsUseDedicatedProviderWithoutInvalidatingLegacyKeys() {
-        assertEquals(listOf(AnalogFace.PULSE, null), AnalogFace.pickerChoices(true))
-        assertEquals(listOf(AnalogFace.PULSE, null, AnalogFace.DISCS), AnalogFace.pickerChoices(true, legacyDiscs = true))
+        assertEquals(listOf(AnalogFace.PULSE, AnalogFace.PULSE_II, null), AnalogFace.pickerChoices(true))
+        assertEquals(listOf(AnalogFace.PULSE, AnalogFace.PULSE_II, null, AnalogFace.DISCS), AnalogFace.pickerChoices(true, legacyDiscs = true))
         assertEquals(5, AnalogFace.pickerChoices(false).size)
         assertFalse(AnalogFace.pickerChoices(false).contains(AnalogFace.DISCS))
         assertFalse(AnalogFace.pickerChoices(false).contains(AnalogFace.PULSE))
@@ -125,7 +125,7 @@ class WidgetLocaleTest {
     @Test fun clockFacesAndPickerPreviewsInflateWithBundledResources() {
         val context = context("ru-RU")
         assertNotNull(context.resources.getFont(R.font.google_sans))
-        for (face in AnalogFace.entries.filter { it != AnalogFace.PULSE }) {
+        for (face in AnalogFace.entries.filter { !it.isPulse }) {
             val root = AnalogClockViews.views(context, face, 120f).apply(context, FrameLayout(context))
             assertNotNull(root.findViewById<View>(R.id.analog_face))
         }

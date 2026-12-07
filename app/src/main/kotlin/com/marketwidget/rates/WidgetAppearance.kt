@@ -96,6 +96,7 @@ internal object WidgetAppearance {
                     RatesWidgetProvider::class.java -> RatesPreferences.visible(context, id).joinToString(" · ") { it.name }
                     FocusWidgetProvider::class.java -> FocusWidgets.config(context, id).primary.pair
                     ClockWidgetProvider::class.java -> when (AnalogClockViews.face(context, id)) {
+                        AnalogFace.PULSE_II -> context.getString(R.string.clock_plus_ii)
                         AnalogFace.PULSE -> context.getString(R.string.pulse_widget_name)
                         AnalogFace.DISCS -> context.getString(R.string.analog_face_discs)
                         else -> context.getString(R.string.clock_face_classic)
