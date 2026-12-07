@@ -20,9 +20,26 @@ internal object SearchActions {
         open(activity, Intent(Intent.ACTION_WEB_SEARCH).setPackage(GOOGLE)) ||
         open(activity, Intent(Intent.ACTION_SEARCH).setPackage(GOOGLE)) ||
         web(activity, "https://www.google.com/")
+    // Observed home-screen shortcut contract; Google does not document it as a stable API.
+    internal fun integratedLensIntent() = Intent(Intent.ACTION_VIEW, Uri.parse("google://lens"))
+        .setClassName(GOOGLE, "com.google.android.apps.search.lens.LensExportedActivity")
+        .putExtra("LensHomescreenShortcut", true)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    internal fun directLensIntent(context: Context): Intent? {
+        val pm = context.packageManager
+        val candidates = listOfNotNull(pm.getLaunchIntentForPackage("com.google.ar.lens"), integratedLensIntent())
+        return candidates.firstOrNull { candidate ->
+            val info = candidate.resolveActivityInfo(pm, 0)
+            info != null && info.exported && info.enabled &&
+                (info.permission == null || context.checkSelfPermission(info.permission) == android.content.pm.PackageManager.PERMISSION_GRANTED)
+        }?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
     fun lensPending(context: Context, id: Int): PendingIntent {
-        // Resolve on every tap, not when the widget was last rendered.
-        val launch = Intent(context, LensActionActivity::class.java)
+        // Direct activity PendingIntent like a launcher shortcut; retain legacy fallback
+        // only if no exported destination is currently available.
+        val launch = directLensIntent(context) ?: Intent(context, LensActionActivity::class.java)
             .setAction(WidgetActionActivity.SEARCH_LENS)
             .putExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, id)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)

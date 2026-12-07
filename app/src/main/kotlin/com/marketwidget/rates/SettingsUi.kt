@@ -151,7 +151,9 @@ internal object SettingsUi {
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = dp(activity, 15).toFloat()
-                    setColor(activity.getColor(accent))
+                    // Five distinct subdued hue seeds, harmonized lightly with Monet.
+                    setColor(androidx.core.graphics.ColorUtils.blendARGB(
+                        activity.getColor(accent), activity.getColor(R.color.widget_hero_bg), .20f))
                 }
                 val inset = dp(activity, 11)
                 setPadding(inset, inset, inset, inset)

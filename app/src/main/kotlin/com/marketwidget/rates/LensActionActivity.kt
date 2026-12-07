@@ -41,6 +41,17 @@ class LensActionActivity : Activity() {
 
     private fun launchLens(): Boolean {
         val pm = packageManager
+        SearchActions.directLensIntent(this)?.let { direct ->
+            try {
+                startActivity(direct)
+                Log.i(TAG, "Home-screen Lens shortcut dispatched")
+                return true
+            } catch (e: ActivityNotFoundException) {
+                Log.w(TAG, "Lens shortcut unavailable", e)
+            } catch (e: SecurityException) {
+                Log.w(TAG, "Lens shortcut refused", e)
+            }
+        }
         // Google Search's mobile-web Lens link targets the integrated Google app.
         // The lens_data parameter is part of the observed public link, not a private
         // activity name, signature spoof or fabricated caller identity.

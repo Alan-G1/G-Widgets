@@ -23,11 +23,11 @@ class MainActivity : Activity() {
             FocusConfigActivity.openFromHome(this)
         })
         categories.addView(SettingsUi.category(this, R.string.home_weather, R.string.home_weather_hint,
-            R.drawable.weather_partly, R.color.widget_icon_gram) {
+            R.drawable.weather_partly, R.color.home_icon_weather) {
             startActivity(Intent(this, WeatherSettingsActivity::class.java))
         })
         categories.addView(SettingsUi.category(this, R.string.search_name, R.string.search_settings_hint,
-            R.drawable.ic_search_gemini, R.color.home_icon_rates_plus) {
+            R.drawable.ic_search_magnifier, R.color.home_icon_search) {
             SearchSettingsActivity.openFromHome(this)
         })
         categories.addView(SettingsUi.category(this, R.string.appearance_title, R.string.appearance_home_hint,

@@ -124,7 +124,7 @@ class SearchSettingsActivity : Activity() {
             if (plus) gap(8)
             if (plus) SettingsUi.preference(this, root, R.string.search_ai, selected.nameFor(this)) {
                 WeatherChoiceDialog.show(this, R.string.search_ai,
-                    SearchAi.entries.map { WeatherChoiceDialog.Option(it.nameFor(this)) }, selected.ordinal) {
+                    SearchAi.entries.map { WeatherChoiceDialog.Option(it.nameFor(this), icon = it.icon) }, selected.ordinal) {
                     selected = SearchAi.entries[it]; screen()
                 }
             }
