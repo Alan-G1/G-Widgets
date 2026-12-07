@@ -1,5 +1,9 @@
 # G•Widgets
 
+<p align="center">
+  <img src="docs/images/readme-header.png" width="100%" alt="Предпросмотр виджетов G•Widgets">
+</p>
+
 Русский · [English](README.en.md)
 
 ![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84)
