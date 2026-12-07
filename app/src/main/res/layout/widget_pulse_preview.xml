@@ -15,6 +15,7 @@
                 android:textSize="38dp" android:textColor="@color/widget_text_primary"
                 android:text="21" />
             <FrameLayout android:id="@+id/pulse_right_column"
+                android:clipChildren="false" android:clipToPadding="false"
                 android:layout_width="25dp" android:layout_height="match_parent"
                 android:layout_marginLeft="4dp">
                 <FrameLayout android:id="@+id/pulse_minute_pill"

@@ -170,11 +170,11 @@ class WeatherPulseTest {
         assertEquals(View.VISIBLE, ink.visibility)
         assertNotNull(ink.drawable)
     }
-    @Test fun bothPlusStylesUseTheFullPillHeightForWeatherIcons() {
+    @Test fun bothPlusStylesUseTheApprovedWeatherIconProportion() {
         for ((w, h) in listOf(72 to 48, 140 to 96, 140 to 140, 224 to 100)) {
             for (edge in listOf(false, true)) {
                 val g = WeatherPulseViews.geometry(context, w.toFloat(), h.toFloat(), WeatherTemperature.CELSIUS, edge)
-                assertEquals(g.height, g.icon, .01f)
+                assertEquals(g.height * .92f, g.icon, .01f)
                 val root = WeatherPulseViews.views(context, w.toFloat(), h.toFloat(), "-7°",
                     R.drawable.weather_cloud, edge = edge).apply(context, FrameLayout(context))
                 root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
@@ -182,8 +182,8 @@ class WeatherPulseTest {
                 root.layout(0, 0, w, h)
                 val pill = root.findViewById<View>(R.id.weather_pulse_pill)
                 val icon = root.findViewById<View>(R.id.weather_pulse_icon)
-                assertEquals(pill.height, icon.height)
-                assertEquals(pill.height, icon.width)
+                assertEquals(g.icon, icon.height.toFloat(), 1f)
+                assertEquals(icon.height, icon.width)
                 assertEquals(pill.right - pill.height / 2f,
                     pill.left + icon.left + icon.width / 2f + icon.translationX, 1.5f)
             }

@@ -113,19 +113,16 @@ class PulseWidgetTest {
             val classicRow = classic.findViewById<View>(R.id.pulse_content)
             assertEquals(classicRow.left + classicHour.left, row.left + hour.left)
             assertEquals(classicHour.width, hour.width)
-            assertEquals(classicHour.textSize, hour.textSize, .01f)
+            assertTrue(hour.textSize <= classicHour.textSize + .01f)
             val classicMinute = classic.findViewById<TextClock>(R.id.pulse_minute)
             val classicColumn = classic.findViewById<View>(R.id.pulse_right_column)
             assertEquals(classicRow.left + classicColumn.left + classicMinute.left + classicMinute.width / 2f,
-                row.left + column.left + minute.left + minute.width / 2f, .01f)
-            assertTrue(column.left > hour.right)
-            assertTrue(minute.textSize <= hour.textSize)
+                row.left + column.left + minute.left + minute.translationX + minute.width / 2f, .01f)
+            assertEquals(hour.textSize, minute.textSize, .01f)
             for (value in 0..59) {
                 assertTrue(minute.paint.measureText(value.toString().padStart(2, '0')) <= minute.width)
             }
-            if (hour.textSize == minute.textSize) {
-                assertEquals(hour.baseline + hour.translationY, minute.baseline + minute.translationY, 1f)
-            }
+            assertEquals(hour.baseline + hour.translationY, minute.baseline + minute.translationY, 1f)
         }
     }
 
@@ -138,7 +135,7 @@ class PulseWidgetTest {
                 val hour = root.findViewById<View>(R.id.pulse_hour)
                 val minute = root.findViewById<View>(R.id.pulse_minute)
                 return listOf(row.left + hour.left + hour.width / 2f,
-                    row.left + column.left + minute.left + minute.width / 2f)
+                    row.left + column.left + minute.left + minute.translationX + minute.width / 2f)
             }
             assertEquals(centers(false), centers(true))
         }
@@ -153,7 +150,7 @@ class PulseWidgetTest {
                 R.id.pulse_right_column, R.id.pulse_minute_pill).flatMap { id ->
                 val view = root.findViewById<View>(id)
                 listOf(view.left.toFloat(), view.top.toFloat(), view.width.toFloat(), view.height.toFloat(),
-                    (view as? TextView)?.textSize ?: 0f, view.translationY)
+                    (view as? TextView)?.textSize ?: 0f, view.translationX, view.translationY)
             }
             fun layout() {
                 root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),

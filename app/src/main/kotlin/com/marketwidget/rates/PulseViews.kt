@@ -27,7 +27,8 @@ internal object PulseViews {
     data class Face(val width: Float, val height: Float)
     private data class Geometry(val width: Int, val height: Int, val hourSize: Float,
         val minuteSize: Float, val tileSide: Int, val gap: Int,
-        val hourWidth: Int, val rowLeft: Int, val bandWidth: Int, val minuteExtra: Int = 0)
+        val hourWidth: Int, val rowLeft: Int, val bandWidth: Int, val minuteExtra: Int = 0,
+        val minuteLabelExtra: Int = 0)
 
     fun face(width: Float, height: Float): Face {
         if (!width.isFinite() || !height.isFinite() || width < 24f || height < 16f)
@@ -101,15 +102,34 @@ internal object PulseViews {
         val rowLeft = ((width - hourWidth - gap - tileSide) / 2).coerceAtLeast(0)
         val bandWidth = (width - rowLeft - hourWidth - gap).coerceAtLeast(1)
         if (equalDigits) {
-            // Anchor the minutes to the original tile center, not the center
-            // of the longer gradient. If larger digits need extra space, use
-            // only the available inter-digit gap symmetrically around that
-            // anchor, preserving a positive gap from the hour column.
-            val target = minOf(hourSize, bandHeight(width.toFloat(), height.toFloat()) * .85f / inkRatio(Part.MINUTE))
-            val needed = ceil((target * minuteAdvance + 2f * density - tileSide) / 2f).toInt().coerceAtLeast(0)
-            val extra = minOf(needed, (gap - 1).coerceAtLeast(0), (bandWidth - tileSide).coerceAtLeast(0))
-            val minuteSize = minOf(target, (tileSide + 2 * extra - 2f * density).coerceAtLeast(1f) / minuteAdvance)
-            return Geometry(width, height, hourSize, minuteSize, tileSide, gap, hourWidth, rowLeft, bandWidth, extra)
+            // Keep both approved digit centers fixed. Size the two labels with
+            // one shared font size; never fit the minutes independently to
+            // the old, smaller Plus I tile.
+            fun inkExtent(part: Part, left: Boolean): Float = fonts.maxOf { family ->
+                val p = paint(family, 100f)
+                pairs(part).maxOf { pair ->
+                    val bounds = Rect()
+                    p.getTextBounds(pair, 0, pair.length, bounds)
+                    val half = p.measureText(pair) / 2f
+                    if (left) half - bounds.left else bounds.right - half
+                }
+            } / 100f
+            val hourRight = inkExtent(Part.HOUR, false).coerceAtLeast(.01f)
+            val minuteLeft = inkExtent(Part.MINUTE, true).coerceAtLeast(.01f)
+            val minuteRight = inkExtent(Part.MINUTE, false).coerceAtLeast(.01f)
+            val centerDistance = (hourWidth + tileSide) / 2f + gap
+            val rightRoom = bandWidth - tileSide / 2f
+            // Normally retain the hour size. Only a genuinely insufficient
+            // space between the actual glyphs can reduce BOTH sizes together.
+            val common = minOf(hourSize,
+                (centerDistance - 2f * density).coerceAtLeast(1f) / (hourRight + minuteLeft),
+                (rightRoom - density).coerceAtLeast(1f) / minuteRight)
+            val labelExtra = ceil((common * minuteAdvance + 2f * density - tileSide) / 2f).toInt().coerceAtLeast(0)
+            // The gradient can extend into unused hour-label padding, but
+            // never into the visible hour digits.
+            val inkExtra = ceil(common * minuteLeft + density - tileSide / 2f).toInt().coerceAtLeast(0)
+            val extra = maxOf(minOf(labelExtra, (gap - 1).coerceAtLeast(0)), inkExtra)
+            return Geometry(width, height, common, common, tileSide, gap, hourWidth, rowLeft, bandWidth, extra, labelExtra)
         }
         val baseMinuteSize = minOf(tileSide * .75f / inkRatio(Part.MINUTE), minuteRoom / minuteAdvance)
         // Increase the minute digits by 1dp while retaining at least 1dp of side padding.
@@ -134,7 +154,9 @@ internal object PulseViews {
         setViewLayoutWidth(R.id.pulse_right_column, columnWidth.toFloat(), px)
         setViewLayoutWidth(R.id.pulse_minute_pill, columnWidth.toFloat(), px)
         // The foreground label and gradient have independent widths.
-        setViewLayoutWidth(Part.MINUTE.id, (g.tileSide + 2 * extra).toFloat(), px)
+        val labelExtra = if (edge) g.minuteLabelExtra else 0
+        setViewLayoutWidth(Part.MINUTE.id, (g.tileSide + 2 * labelExtra).toFloat(), px)
+        setFloat(Part.MINUTE.id, "setTranslationX", (extra - labelExtra).toFloat())
         setViewLayoutHeight(R.id.pulse_minute_pill,
             if (edge) bandHeight(g.width.toFloat(), g.height.toFloat()) else g.tileSide.toFloat(), px)
         setViewLayoutMargin(R.id.pulse_right_column, RemoteViews.MARGIN_LEFT, (g.gap - extra).toFloat(), px)
@@ -197,7 +219,7 @@ internal object PulseViews {
                 textAlign = Paint.Align.CENTER
             }
             val centerX = row.left + (if (part == Part.MINUTE) column.left else 0) +
-                label.left + label.width / 2f
+                label.left + label.translationX + label.width / 2f
             canvas.drawText(part.sample, centerX, centerY - digitEnvelope(p, if (equalDigits && g.hourSize == g.minuteSize) Part.HOUR else part).exactCenterY(), p)
             views.setTextColor(part.id, Color.TRANSPARENT)
         }
