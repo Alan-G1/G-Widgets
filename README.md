@@ -7,7 +7,7 @@
 Русский · [English](README.en.md)
 
 ![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84)
-[![Release](https://img.shields.io/badge/version-2.3.5-blue)](https://github.com/Alan-G1/G-Widgets/releases/latest)
+[![Release](https://img.shields.io/badge/version-2.3.6-blue)](https://github.com/Alan-G1/G-Widgets/releases/latest)
 
 Коллекция виджетов для рабочего стола Android в стиле Material 3 Expressive. Динамические цвета Material You, Google Sans, светлая и тёмная темы.
 
