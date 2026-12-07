@@ -1,5 +1,11 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="64dp" android:height="64dp" android:viewportWidth="100" android:viewportHeight="100">
-    <path android:fillColor="@color/widget_button_bg"
-        android:pathData="M20,0H80Q100,0 100,20V80Q100,100 80,100H20Q0,100 0,80V20Q0,0 20,0Z" />
+    <path android:pathData="M20,0H80Q100,0 100,20V80Q100,100 80,100H20Q0,100 0,80V20Q0,0 20,0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="50"
+                android:endX="100" android:endY="50"
+                android:startColor="@color/widget_button_bg" android:endColor="@color/widget_bg" />
+        </aapt:attr>
+    </path>
 </vector>
