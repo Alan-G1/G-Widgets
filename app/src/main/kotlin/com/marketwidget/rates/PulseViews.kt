@@ -27,7 +27,7 @@ internal object PulseViews {
     data class Face(val width: Float, val height: Float)
     private data class Geometry(val width: Int, val height: Int, val hourSize: Float,
         val minuteSize: Float, val tileSide: Int, val gap: Int,
-        val hourWidth: Int, val rowLeft: Int, val bandWidth: Int)
+        val hourWidth: Int, val rowLeft: Int, val bandWidth: Int, val minuteExtra: Int = 0)
 
     fun face(width: Float, height: Float): Face {
         if (!width.isFinite() || !height.isFinite() || width < 24f || height < 16f)
@@ -101,11 +101,15 @@ internal object PulseViews {
         val rowLeft = ((width - hourWidth - gap - tileSide) / 2).coerceAtLeast(0)
         val bandWidth = (width - rowLeft - hourWidth - gap).coerceAtLeast(1)
         if (equalDigits) {
-            // Expand only the minute column toward the right edge. On unusually
-            // narrow faces reduce minutes if necessary, never move/shrink hours.
-            val minuteSize = minOf(hourSize, (bandWidth - 2f * density).coerceAtLeast(1f) / minuteAdvance,
-                bandHeight(width.toFloat(), height.toFloat()) * .85f / inkRatio(Part.MINUTE))
-            return Geometry(width, height, hourSize, minuteSize, tileSide, gap, hourWidth, rowLeft, bandWidth)
+            // Anchor the minutes to the original tile center, not the center
+            // of the longer gradient. If larger digits need extra space, use
+            // only the available inter-digit gap symmetrically around that
+            // anchor, preserving a positive gap from the hour column.
+            val target = minOf(hourSize, bandHeight(width.toFloat(), height.toFloat()) * .85f / inkRatio(Part.MINUTE))
+            val needed = ceil((target * minuteAdvance + 2f * density - tileSide) / 2f).toInt().coerceAtLeast(0)
+            val extra = minOf(needed, (gap - 1).coerceAtLeast(0), (bandWidth - tileSide).coerceAtLeast(0))
+            val minuteSize = minOf(target, (tileSide + 2 * extra - 2f * density).coerceAtLeast(1f) / minuteAdvance)
+            return Geometry(width, height, hourSize, minuteSize, tileSide, gap, hourWidth, rowLeft, bandWidth, extra)
         }
         val baseMinuteSize = minOf(tileSide * .75f / inkRatio(Part.MINUTE), minuteRoom / minuteAdvance)
         // Increase the minute digits by 1dp while retaining at least 1dp of side padding.
@@ -122,16 +126,18 @@ internal object PulseViews {
         setViewLayoutHeight(android.R.id.background, g.height.toFloat(), px)
         // RemoteViews may be reapplied to the existing launcher hierarchy.
         // Set every style-dependent property in BOTH directions.
-        val columnWidth = if (edge) g.bandWidth else g.tileSide
+        val extra = if (edge) g.minuteExtra else 0
+        val columnWidth = if (edge) g.bandWidth + extra else g.tileSide
         setViewLayoutWidth(R.id.pulse_content, g.width.toFloat(), px)
         setViewPadding(R.id.pulse_content, g.rowLeft, 0, 0, 0)
         setViewLayoutWidth(Part.HOUR.id, g.hourWidth.toFloat(), px)
         setViewLayoutWidth(R.id.pulse_right_column, columnWidth.toFloat(), px)
         setViewLayoutWidth(R.id.pulse_minute_pill, columnWidth.toFloat(), px)
-        setViewLayoutWidth(Part.MINUTE.id, columnWidth.toFloat(), px)
+        // The foreground label and gradient have independent widths.
+        setViewLayoutWidth(Part.MINUTE.id, (g.tileSide + 2 * extra).toFloat(), px)
         setViewLayoutHeight(R.id.pulse_minute_pill,
             if (edge) bandHeight(g.width.toFloat(), g.height.toFloat()) else g.tileSide.toFloat(), px)
-        setViewLayoutMargin(R.id.pulse_right_column, RemoteViews.MARGIN_LEFT, g.gap.toFloat(), px)
+        setViewLayoutMargin(R.id.pulse_right_column, RemoteViews.MARGIN_LEFT, (g.gap - extra).toFloat(), px)
         setInt(R.id.pulse_minute_pill, "setBackgroundResource",
             if (edge) R.drawable.clock_plus_square else R.drawable.clock_plus_minute_background)
         setTextViewTextSize(Part.HOUR.id, px, g.hourSize)

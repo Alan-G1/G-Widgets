@@ -88,7 +88,7 @@ internal object WeatherPulseViews {
         }
         p.textSize = low.coerceAtLeast(1f)
         val diameter = circleDiameter(envelope().second)
-        return Geometry(inset, gap, diameter, diameter, usable - diameter, diameter * .80f,
+        return Geometry(inset, gap, diameter, diameter, usable - diameter, diameter,
             p.textSize / density, (h - diameter) / 2f, readingHeight, inset)
     }
 

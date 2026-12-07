@@ -97,7 +97,7 @@ class PulseWidgetTest {
         }
     }
 
-    @Test fun plusTwoKeepsHourPositionAndExtendsMinuteBand() {
+    @Test fun plusTwoKeepsBothDigitCentersAndExtendsMinuteBand() {
         for ((w, h) in listOf(72 to 48, 140 to 96, 120 to 172, 224 to 96)) {
             val root = inflate(PulseViews.live(context, w.toFloat(), h.toFloat(), equalDigits = true), w, h)
             val hour = root.findViewById<TextClock>(R.id.pulse_hour)
@@ -114,6 +114,11 @@ class PulseWidgetTest {
             assertEquals(classicRow.left + classicHour.left, row.left + hour.left)
             assertEquals(classicHour.width, hour.width)
             assertEquals(classicHour.textSize, hour.textSize, .01f)
+            val classicMinute = classic.findViewById<TextClock>(R.id.pulse_minute)
+            val classicColumn = classic.findViewById<View>(R.id.pulse_right_column)
+            assertEquals(classicRow.left + classicColumn.left + classicMinute.left + classicMinute.width / 2f,
+                row.left + column.left + minute.left + minute.width / 2f, .01f)
+            assertTrue(column.left > hour.right)
             assertTrue(minute.textSize <= hour.textSize)
             for (value in 0..59) {
                 assertTrue(minute.paint.measureText(value.toString().padStart(2, '0')) <= minute.width)
@@ -121,6 +126,21 @@ class PulseWidgetTest {
             if (hour.textSize == minute.textSize) {
                 assertEquals(hour.baseline + hour.translationY, minute.baseline + minute.translationY, 1f)
             }
+        }
+    }
+
+    @Test fun pickerKeepsBothDigitCentersBetweenPlusStyles() {
+        for ((w, h) in listOf(72 to 48, 140 to 96, 120 to 172, 224 to 96)) {
+            fun centers(edge: Boolean): List<Float> {
+                val root = inflate(PulseViews.preview(context, w.toFloat(), h.toFloat(), equalDigits = edge), w, h)
+                val row = root.findViewById<View>(R.id.pulse_content)
+                val column = root.findViewById<View>(R.id.pulse_right_column)
+                val hour = root.findViewById<View>(R.id.pulse_hour)
+                val minute = root.findViewById<View>(R.id.pulse_minute)
+                return listOf(row.left + hour.left + hour.width / 2f,
+                    row.left + column.left + minute.left + minute.width / 2f)
+            }
+            assertEquals(centers(false), centers(true))
         }
     }
 
