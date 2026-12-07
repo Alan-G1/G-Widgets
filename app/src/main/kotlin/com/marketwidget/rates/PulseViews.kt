@@ -102,8 +102,8 @@ internal object PulseViews {
         val rowLeft = ((width - hourWidth - gap - tileSide) / 2).coerceAtLeast(0)
         val bandWidth = (width - rowLeft - hourWidth - gap).coerceAtLeast(1)
         if (equalDigits) {
-            // Keep both approved digit centers fixed. Size the two labels with
-            // one shared font size; never fit the minutes independently to
+            // Preserve the approved separation and size the two labels with
+            // one shared font size; never fit minutes independently to
             // the old, smaller Plus I tile.
             fun inkExtent(part: Part, left: Boolean): Float = fonts.maxOf { family ->
                 val p = paint(family, 100f)
@@ -129,7 +129,19 @@ internal object PulseViews {
             // never into the visible hour digits.
             val inkExtra = ceil(common * minuteLeft + density - tileSide / 2f).toInt().coerceAtLeast(0)
             val extra = maxOf(minOf(labelExtra, (gap - 1).coerceAtLeast(0)), inkExtra)
-            return Geometry(width, height, common, common, tileSide, gap, hourWidth, rowLeft, bandWidth, extra, labelExtra)
+            // Center the complete visible digit envelope, not the original
+            // Plus I tile footprint. Move both labels together without changing
+            // their font size, separation or vertical position.
+            val hourLeft = inkExtent(Part.HOUR, true).coerceAtLeast(.01f)
+            val hourCenter = rowLeft + hourWidth / 2f
+            val minuteCenter = rowLeft + hourWidth + gap + tileSide / 2f
+            val inkLeft = hourCenter - common * hourLeft
+            val inkRight = minuteCenter + common * minuteRight
+            val correction = ((width - inkLeft - inkRight) / 2f).roundToInt()
+            val centeredLeft = (rowLeft + correction).coerceAtLeast(0)
+            val centeredBand = width - centeredLeft - hourWidth - gap
+            return Geometry(width, height, common, common, tileSide, gap, hourWidth,
+                centeredLeft, centeredBand, extra, labelExtra)
         }
         val baseMinuteSize = minOf(tileSide * .75f / inkRatio(Part.MINUTE), minuteRoom / minuteAdvance)
         // Increase the minute digits by 1dp while retaining at least 1dp of side padding.

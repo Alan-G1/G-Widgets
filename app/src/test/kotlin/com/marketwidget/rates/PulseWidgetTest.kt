@@ -97,7 +97,7 @@ class PulseWidgetTest {
         }
     }
 
-    @Test fun plusTwoKeepsBothDigitCentersAndExtendsMinuteBand() {
+    @Test fun plusTwoCentersDigitPairAndExtendsMinuteBand() {
         for ((w, h) in listOf(72 to 48, 140 to 96, 120 to 172, 224 to 96)) {
             val root = inflate(PulseViews.live(context, w.toFloat(), h.toFloat(), equalDigits = true), w, h)
             val hour = root.findViewById<TextClock>(R.id.pulse_hour)
@@ -110,14 +110,16 @@ class PulseWidgetTest {
             assertEquals(face.width.roundToInt(), row.left + column.left + tile.right)
             val classic = inflate(PulseViews.live(context, w.toFloat(), h.toFloat()), w, h)
             val classicHour = classic.findViewById<TextClock>(R.id.pulse_hour)
-            val classicRow = classic.findViewById<View>(R.id.pulse_content)
-            assertEquals(classicRow.left + classicHour.left, row.left + hour.left)
             assertEquals(classicHour.width, hour.width)
             assertTrue(hour.textSize <= classicHour.textSize + .01f)
             val classicMinute = classic.findViewById<TextClock>(R.id.pulse_minute)
             val classicColumn = classic.findViewById<View>(R.id.pulse_right_column)
-            assertEquals(classicRow.left + classicColumn.left + classicMinute.left + classicMinute.width / 2f,
-                row.left + column.left + minute.left + minute.translationX + minute.width / 2f, .01f)
+            val classicDistance = classicColumn.left + classicMinute.left + classicMinute.width / 2f -
+                (classicHour.left + classicHour.width / 2f)
+            val distance = column.left + minute.left + minute.translationX + minute.width / 2f -
+                (hour.left + hour.width / 2f)
+            assertEquals(classicDistance, distance, .01f)
+            assertCenteredDigitEnvelope(root, face.width)
             assertEquals(hour.textSize, minute.textSize, .01f)
             for (value in 0..59) {
                 assertTrue(minute.paint.measureText(value.toString().padStart(2, '0')) <= minute.width)
@@ -126,7 +128,30 @@ class PulseWidgetTest {
         }
     }
 
-    @Test fun pickerKeepsBothDigitCentersBetweenPlusStyles() {
+    private fun assertCenteredDigitEnvelope(root: View, width: Float) {
+        val row = root.findViewById<View>(R.id.pulse_content)
+        val column = root.findViewById<View>(R.id.pulse_right_column)
+        val hour = root.findViewById<TextView>(R.id.pulse_hour)
+        val minute = root.findViewById<TextView>(R.id.pulse_minute)
+        val hourCenter = row.left + hour.left + hour.width / 2f
+        val minuteCenter = row.left + column.left + minute.left + minute.translationX + minute.width / 2f
+        fun extent(label: TextView, limit: Int, left: Boolean): Float {
+            val bounds = android.graphics.Rect()
+            return (0..limit).maxOf { value ->
+                val pair = value.toString().padStart(2, '0')
+                label.paint.getTextBounds(pair, 0, pair.length, bounds)
+                val half = label.paint.measureText(pair) / 2f
+                if (left) half - bounds.left else bounds.right - half
+            }
+        }
+        val leftMargin = hourCenter - extent(hour, 23, true)
+        val rightMargin = width - minuteCenter - extent(minute, 59, false)
+        // Allow glyph raster rounding and differences between the system and
+        // bundled font used to compute the conservative layout envelope.
+        assertEquals(leftMargin, rightMargin, 3f)
+    }
+
+    @Test fun pickerCentersDigitPairAndPreservesSeparation() {
         for ((w, h) in listOf(72 to 48, 140 to 96, 120 to 172, 224 to 96)) {
             fun centers(edge: Boolean): List<Float> {
                 val root = inflate(PulseViews.preview(context, w.toFloat(), h.toFloat(), equalDigits = edge), w, h)
@@ -134,10 +159,13 @@ class PulseWidgetTest {
                 val column = root.findViewById<View>(R.id.pulse_right_column)
                 val hour = root.findViewById<View>(R.id.pulse_hour)
                 val minute = root.findViewById<View>(R.id.pulse_minute)
+                if (edge) assertCenteredDigitEnvelope(root, PulseViews.face(w.toFloat(), h.toFloat()).width)
                 return listOf(row.left + hour.left + hour.width / 2f,
                     row.left + column.left + minute.left + minute.translationX + minute.width / 2f)
             }
-            assertEquals(centers(false), centers(true))
+            val one = centers(false)
+            val two = centers(true)
+            assertEquals(one[1] - one[0], two[1] - two[0], .01f)
         }
     }
 
