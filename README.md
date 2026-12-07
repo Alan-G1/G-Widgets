@@ -3,7 +3,7 @@
 Русский · [English](README.en.md)
 
 ![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84)
-[![Release](https://img.shields.io/badge/version-2.3.4-blue)](https://github.com/Alan-G1/G-Widgets/releases/latest)
+[![Release](https://img.shields.io/badge/version-2.3.5-blue)](https://github.com/Alan-G1/G-Widgets/releases/latest)
 
 Коллекция виджетов для рабочего стола Android в стиле Material 3 Expressive. Динамические цвета Material You, Google Sans, светлая и тёмная темы.
 
@@ -17,7 +17,7 @@
 | G•Clock Discs | Часы с вращающимися цифрами |
 | G•Clock Analog | Пять аналоговых циферблатов |
 | G•Weather | Текущая погода, стили Classic и Plus |
-| G•Search | В тестовой версии: поиск Google, Объектив, стиль Plus с выбором ИИ |
+| G•Search | Поиск Google и Объектив, Classic и Plus с выбором ассистента в Plus |
 
 Настройки и прозрачность фона можно задавать отдельно для каждого виджета.
 
