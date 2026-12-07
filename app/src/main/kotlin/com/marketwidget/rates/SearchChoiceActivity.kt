@@ -25,19 +25,21 @@ class SearchChoiceActivity : Activity() {
         window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         val options = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(12), dp(20), dp(20))
+            setPadding(dp(16), dp(8), dp(16), dp(16))
         }
-        options.addView(SettingsUi.label(this, getString(R.string.search_where), 24f, true))
+        options.addView(SettingsUi.label(this, getString(R.string.search_where), 21f, true).apply {
+            setTextColor(getColor(R.color.widget_button_bg))
+        })
         fun choice(label: String, icon: Int, launch: (Activity) -> Boolean) {
-            val row = SettingsUi.label(this, label, 17f).apply {
+            val row = SettingsUi.label(this, label, 15f).apply {
                 gravity = Gravity.CENTER_VERTICAL
-                setTextColor(getColor(R.color.widget_text_primary))
-                background = rounded(R.color.widget_hero_pill, 16)
+                setTextColor(getColor(R.color.widget_button_text))
+                background = rounded(R.color.widget_button_bg, 16)
                 val mark = requireNotNull(getDrawable(icon)).mutate()
-                mark.setTint(getColor(R.color.widget_text_primary))
-                mark.setBounds(0, 0, dp(24), dp(24))
+                mark.setTint(getColor(R.color.widget_button_text))
+                mark.setBounds(0, 0, dp(21), dp(21))
                 setCompoundDrawablesRelative(mark, null, null, null)
-                compoundDrawablePadding = dp(16)
+                compoundDrawablePadding = dp(12)
                 setPaddingRelative(dp(18), 0, dp(16), 0)
                 isFocusable = true
                 setOnClickListener {
@@ -46,16 +48,16 @@ class SearchChoiceActivity : Activity() {
                     finish()
                 }
             }
-            options.addView(row, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(4) })
+            options.addView(row, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(4) })
         }
         choice(getString(R.string.search_google), R.drawable.ic_search_google, SearchActions::search)
         choice(getString(R.string.search_browser), R.drawable.ic_choice_browser, SearchActions::browser)
         choice("YouTube", R.drawable.ic_choice_youtube, SearchActions::youtube)
         setContentView(ScrollView(this).apply {
-            background = rounded(R.color.widget_card_surface, 28)
+            background = rounded(R.color.widget_bg, 28)
             clipToOutline = true
             addView(options)
         })
-        window.setLayout((resources.displayMetrics.widthPixels - dp(40)).coerceIn(1, dp(360)), -2)
+        window.setLayout((resources.displayMetrics.widthPixels - dp(56)).coerceIn(1, dp(304)), -2)
     }
 }
