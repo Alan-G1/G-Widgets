@@ -169,6 +169,27 @@ class PulseWidgetTest {
         }
     }
 
+    private fun assertEdgeCorners(pill: View) {
+        val shape = pill.background as GradientDrawable
+        val radius = context.resources.getDimension(android.R.dimen.system_app_widget_inner_radius)
+        assertTrue(radius > 0f)
+        assertEquals(GradientDrawable.RECTANGLE, shape.shape)
+        assertArrayEquals(floatArrayOf(radius, radius, 0f, 0f, 0f, 0f, radius, radius),
+            shape.cornerRadii, .01f)
+        assertEquals(GradientDrawable.Orientation.LEFT_RIGHT, shape.orientation)
+    }
+
+    @Test fun plusTwoUsesCircularSystemInnerCornersAtEveryAspectRatio() {
+        for ((w, h) in listOf(72 to 48, 140 to 96, 224 to 96, 300 to 96, 120 to 172, 224 to 150)) {
+            for (views in listOf(
+                PulseViews.live(context, w.toFloat(), h.toFloat(), equalDigits = true),
+                PulseViews.preview(context, w.toFloat(), h.toFloat(), equalDigits = true))) {
+                val root = inflate(views, w, h)
+                assertEdgeCorners(root.findViewById<View>(R.id.pulse_minute_pill))
+            }
+        }
+    }
+
     @Test fun reapplyingPlusOneRestoresOriginalClockGeometry() {
         for ((w, h) in listOf(72 to 48, 140 to 96, 120 to 172, 224 to 96)) {
             val one = PulseViews.live(context, w.toFloat(), h.toFloat())
@@ -189,7 +210,7 @@ class PulseWidgetTest {
             repeat(2) {
                 two.reapply(context, root)
                 layout()
-                assertFalse(root.findViewById<View>(R.id.pulse_minute_pill).background is GradientDrawable)
+                assertEdgeCorners(root.findViewById<View>(R.id.pulse_minute_pill))
                 one.reapply(context, root)
                 layout()
                 assertEquals(before, snapshot())
