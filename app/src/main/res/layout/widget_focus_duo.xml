@@ -17,7 +17,7 @@
         <TextView android:id="@+id/focus_price" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/google_sans" android:textFontWeight="700" android:textSize="30sp" android:includeFontPadding="false" android:singleLine="true" android:ellipsize="end" android:gravity="start" android:textColor="@color/widget_text_primary" android:text="—" />
         <ImageView android:id="@+id/focus_price_ink" android:layout_width="match_parent" android:layout_height="match_parent" android:tag="w700" android:visibility="gone" android:importantForAccessibility="no" android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
     </FrameLayout>
-                <TextView android:id="@+id/focus_period_next" android:layout_width="48dp" android:layout_height="48dp" android:gravity="center" android:fontFamily="@font/google_sans" android:includeFontPadding="false" android:singleLine="true" android:text="@string/rates_period_week" android:textSize="11sp" android:textColor="@color/widget_text_secondary" android:background="@drawable/focus_period_idle" android:clickable="true" />
+                <TextView android:id="@+id/focus_period_next" android:layout_width="48dp" android:layout_height="48dp" android:gravity="center" android:fontFamily="@font/google_sans" android:includeFontPadding="false" android:singleLine="true" android:text="@string/rates_period_week" android:textSize="11sp" android:textColor="@color/widget_button_text" android:background="@drawable/focus_period_active" android:clickable="true" />
                 
             </LinearLayout>
         </LinearLayout>

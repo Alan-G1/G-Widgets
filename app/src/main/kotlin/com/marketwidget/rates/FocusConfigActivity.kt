@@ -33,6 +33,9 @@ class FocusConfigActivity : Activity() {
         root.addView(SettingsUi.back(this))
         root.addView(SettingsUi.label(this, getString(R.string.focus_name), 28f, true))
         root.addView(SettingsUi.label(this, getString(R.string.focus_config_hint), 15f))
+        fun gap(dp: Int = 8) = root.addView(android.view.View(this),
+            LinearLayout.LayoutParams(-1, SettingsUi.dp(this, dp)))
+        gap()
         SettingsUi.preference(this, root, R.string.focus_primary, draft.primary.pair, summarySp = 13f) {
             val choices = FocusWidgets.instruments
             WeatherChoiceDialog.show(this, R.string.focus_primary, choices.map { WeatherChoiceDialog.Option(it.pair) },
@@ -42,6 +45,7 @@ class FocusConfigActivity : Activity() {
                 screen()
             }
         }
+        gap()
         for (index in 0..1) {
             val title = if (index == 0) R.string.focus_secondary_one else R.string.focus_secondary_two
             val current = draft.secondary.getOrNull(index)
@@ -61,13 +65,16 @@ class FocusConfigActivity : Activity() {
                     screen()
                 }
             }
+            gap()
         }
         SettingsUi.preference(this, root, R.string.focus_period, getString(draft.period.label), summarySp = 13f) {
             WeatherChoiceDialog.show(this, R.string.focus_period, RatePeriod.entries.map {
                 WeatherChoiceDialog.Option(getString(it.label))
             }, draft.period.ordinal) { index -> draft = draft.copy(period = RatePeriod.entries[index]); screen() }
         }
+        gap()
         root.addView(SettingsUi.label(this, getString(R.string.rates_crypto_request_hint), 14f))
+        gap(12)
         root.addView(SettingsUi.button(this, R.string.appearance_apply) {
             FocusWidgets.save(this, id, draft)
             FocusWidgets.render(this, id)

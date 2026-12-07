@@ -164,12 +164,18 @@ class FocusWidgetTest {
                     assertTrue(second.left - first.right >= 6)
                     assertNotNull(root.findViewById<ImageView>(R.id.focus_extra_1_change).drawable)
                     assertNotNull(root.findViewById<ImageView>(R.id.focus_extra_2_change).drawable)
-                    if (mode == FocusMode.DUO) assertTrue(root.findViewById<TextView>(R.id.focus_period_next).text.toString().startsWith(context.getString(config.period.label)))
+                    if (mode == FocusMode.DUO) {
+                        val period = root.findViewById<TextView>(R.id.focus_period_next)
+                        assertTrue(period.text.toString().startsWith(context.getString(config.period.label)))
+                        assertEquals(context.getColor(R.color.widget_button_text), period.currentTextColor)
+                    }
                     assertEquals("XRP", root.findViewById<TextView>(R.id.focus_extra_1_label).text.toString())
                     assertEquals("TRX", root.findViewById<TextView>(R.id.focus_extra_2_label).text.toString())
                 }
                 if (mode == FocusMode.EXTENDED) {
                     assertEquals("100", root.findViewById<TextView>(R.id.focus_axis_high).text.toString())
+                    assertEquals(context.getColor(R.color.widget_button_text), root.findViewById<TextView>(R.id.focus_period_week).currentTextColor)
+                    assertEquals(context.getColor(R.color.widget_text_primary), root.findViewById<TextView>(R.id.focus_period_day).currentTextColor)
                 }
             }
         } finally { cache.edit().clear().commit() }
