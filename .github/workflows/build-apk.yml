@@ -66,6 +66,12 @@ jobs:
           REQUESTED: ${{ github.repository_id == '1474014962' && github.ref == 'refs/heads/main' && ((github.event_name == 'push' && startsWith(github.event.head_commit.message, 'release:')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)) }}
           SIGNING: ${{ github.repository_id == '1474014962' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
         run: |
+          version=$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)
+          if [[ "$REQUESTED" == true ]]; then
+            [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Stable release requires a numeric versionName"; exit 1; }
+          else
+            [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta)[0-9]+)?$ ]] || { echo "::error::Invalid test versionName"; exit 1; }
+          fi
           echo "requested=$REQUESTED" >> "$GITHUB_OUTPUT"
           echo "signing=$SIGNING" >> "$GITHUB_OUTPUT"
 
@@ -141,6 +147,8 @@ jobs:
 
       - name: Verify new certificate, manifest and APK
         id: verify
+        env:
+          RELEASE_REQUESTED: ${{ needs.build.outputs.release_requested }}
         shell: bash
         run: |
           set -euo pipefail
@@ -152,7 +160,11 @@ jobs:
           grep -q "^application-label:'G•Widgets'" <<< "$badging"
           version=$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)
           code=$(sed -n 's/^[[:space:]]*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts)
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$RELEASE_REQUESTED" == true ]]; then
+            [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Stable release requires a numeric versionName"; exit 1; }
+          else
+            [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta)[0-9]+)?$ ]] || { echo "::error::Invalid test versionName"; exit 1; }
+          fi
           grep -Fq "versionCode='$code' versionName='$version'" <<< "$badging"
           grep -q "^sdkVersion:'31'" <<< "$badging"
           if grep -q "^application-debuggable" <<< "$badging"; then
