@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Google Weather outlined Set 5; source: mrdarrengriffin/google-weather-icons/sets/set-5/light/clear_night.svg.
+     Geometry adapted to a single alpha mask for the existing Monet tint. Original artwork belongs to Google. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="40dp" android:height="40dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.65"
-        android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M19.5,16.7 C15.8,17.6 11.6,15.4 10.1,11.8 C9.1,9.3 9.3,6.8 10.6,4.4 C6.1,5.2 3.2,9 4,13.5 C4.8,18 9,20.8 13.5,20 C16,19.6 18.1,18.3 19.5,16.7 Z" />
+    android:width="40dp" android:height="40dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M25.761 2c-3.077 3.766-4.917 8.544-4.917 13.743 0 12.153 10.055 22.005 22.459 22.005.233 0 .465-.003.697-.01C39.884 42.774 33.556 46 26.459 46 14.055 46 4 36.148 4 23.995 4 12.07 13.68 2.36 25.761 2z" />
 </vector>
