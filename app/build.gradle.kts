@@ -55,9 +55,11 @@ android {
     }
 
     testOptions.unitTests.isIncludeAndroidResources = true
-    // Resolve Robolectric's runtime Android SDK from the canonical Maven Central endpoint.
+    // Robolectric's large Android runtime artifacts are rate-limited on Maven Central.
+    // Use Google's Maven Central mirror for the runtime downloader.
     testOptions.unitTests.all {
-        it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+        it.systemProperty("robolectric.dependency.repo.id", "google-maven-central")
+        it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2/")
         it.testLogging {
             exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
         }
