@@ -25,4 +25,5 @@
     <string name="weather_pulse_configure">%1$s · %2$s · Выбрать город или стиль виджета</string>
     <string name="weather_stale_refresh">Данные погоды устарели. Нажмите для обновления.</string>
     <string name="weather_refresh_requested">Запрошено обновление погоды</string>
+    <string name="weather_retry_first">Не удалось загрузить погоду. Нажмите, чтобы повторить.</string>
 </resources>

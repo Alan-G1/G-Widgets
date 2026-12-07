@@ -20,6 +20,10 @@ internal object SearchActions {
         open(activity, Intent(Intent.ACTION_WEB_SEARCH).setPackage(GOOGLE)) ||
         open(activity, Intent(Intent.ACTION_SEARCH).setPackage(GOOGLE)) ||
         web(activity, "https://www.google.com/")
+    fun browser(activity: Activity) =
+        open(activity, Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_BROWSER)) ||
+        web(activity, "https://www.google.com/")
+
     // Observed home-screen shortcut contract; Google does not document it as a stable API.
     internal fun integratedLensIntent() = Intent(Intent.ACTION_VIEW, Uri.parse("google://lens"))
         .setClassName(GOOGLE, "com.google.android.apps.search.lens.LensExportedActivity")

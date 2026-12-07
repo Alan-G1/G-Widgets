@@ -23,6 +23,32 @@ import org.robolectric.annotation.GraphicsMode
 class WeatherPulseTest {
     private val context get() = RuntimeEnvironment.getApplication()
 
+    @Test fun firstFetchRetryDisappearsAsSoonAsTemperatureArrives() {
+        val id = 95301
+        val prefs = WeatherWidgets.prefs(context, id)
+        try {
+            for (style in WeatherStyle.entries) {
+                prefs.edit().clear().commit()
+                WeatherWidgets.saveConfig(context, id, WeatherCity("Berlin", 52.52, 13.405), null, style)
+                val parent = FrameLayout(context)
+                fun views() = WeatherWidgets.buildViews(context, id, android.os.Bundle())
+                val root = views().apply(context, parent)
+                val indicator = root.findViewById<ImageView>(R.id.weather_stale_indicator)
+                assertEquals(View.GONE, indicator.visibility)
+                prefs.edit().putBoolean("failed", true).commit()
+                views().reapply(context, root)
+                assertEquals(View.VISIBLE, indicator.visibility)
+                assertEquals(context.getString(R.string.weather_retry_first), indicator.contentDescription)
+                prefs.edit().putBoolean("failed", false).putString("temp_celsius", "4.0")
+                    .putLong("updated", System.currentTimeMillis()).commit()
+                views().reapply(context, root)
+                assertEquals(View.GONE, indicator.visibility)
+            }
+        } finally {
+            prefs.edit().clear().commit()
+        }
+    }
+
     @Test fun classicRemainsDefaultAndStyleChangePreservesReading() {
         val id = 12345
         val city = WeatherCity("Berlin", 52.52, 13.405)

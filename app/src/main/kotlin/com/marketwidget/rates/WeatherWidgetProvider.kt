@@ -77,6 +77,7 @@ internal object WeatherWidgets {
         val city = city(context, id)
         val time = p.getLong("updated", 0L)
         val stale = WeatherRefreshPolicy.stale(time, System.currentTimeMillis())
+        val firstFetchFailed = city != null && time == 0L && p.getBoolean("failed", false)
         val code = p.getInt("weather_code", WeatherApi.legacyCode(p.getString("condition", null)))
         val kind = WeatherApi.iconKind(code, p.getBoolean("is_day", true))
         val icon = when (kind) {
@@ -123,7 +124,7 @@ internal object WeatherWidgets {
                     city?.name ?: context.getString(R.string.weather_choose_city), condition))
                 pulse.setContentDescription(R.id.weather_pulse_temp, context.getString(R.string.weather_reading_description,
                     condition, reading, context.getString(R.string.widget_action_weather)))
-                applyFreshnessIndicator(context, pulse, id, stale)
+                applyFreshnessIndicator(context, pulse, id, stale, firstFetchFailed)
                 WidgetAppearance.apply(context, pulse, android.R.id.background, id)
                 return@build pulse
             }
@@ -148,17 +149,19 @@ internal object WeatherWidgets {
             views.setOnClickPendingIntent(R.id.weather_reading, openWeather)
             views.setOnClickPendingIntent(R.id.weather_icon, openWeather)
             views.setOnClickPendingIntent(R.id.weather_temp, openWeather)
-            applyFreshnessIndicator(context, views, id, stale)
+            applyFreshnessIndicator(context, views, id, stale, firstFetchFailed)
             WidgetAppearance.apply(context, views, android.R.id.background, id)
             WidgetTypography.apply(context, views, (face.width - 20f).coerceAtLeast(24f),
                 variants = variants, imageCount = 2)
         }
     }
-    internal fun applyFreshnessIndicator(context: Context, views: RemoteViews, id: Int, stale: Boolean) {
+    private fun applyFreshnessIndicator(context: Context, views: RemoteViews, id: Int, stale: Boolean, firstFetchFailed: Boolean) {
         views.setViewVisibility(R.id.weather_stale_indicator,
-            if (stale) android.view.View.VISIBLE else android.view.View.GONE)
+            if (stale || firstFetchFailed) android.view.View.VISIBLE else android.view.View.GONE)
+        views.setImageViewResource(R.id.weather_stale_indicator,
+            if (firstFetchFailed) R.drawable.ic_refresh else R.drawable.weather_stale_clock)
         views.setContentDescription(R.id.weather_stale_indicator,
-            context.getString(R.string.weather_stale_refresh))
+            context.getString(if (firstFetchFailed) R.string.weather_retry_first else R.string.weather_stale_refresh))
         val intent = Intent(context, WeatherWidgetProvider::class.java).setAction(ACTION_REFRESH)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
         views.setOnClickPendingIntent(R.id.weather_stale_indicator, PendingIntent.getBroadcast(context, id, intent,

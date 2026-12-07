@@ -28,7 +28,8 @@ class WidgetActionActivity : Activity() {
         const val SEARCH_AI = "com.marketwidget.rates.SEARCH_AI"
 
         internal fun pending(context: Context, widgetId: Int, action: String): PendingIntent {
-            val launch = Intent(context, WidgetActionActivity::class.java)
+            val target = if (action == SEARCH_FIELD) SearchChoiceActivity::class.java else WidgetActionActivity::class.java
+            val launch = Intent(context, target)
                 .setAction(action)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
@@ -49,7 +50,7 @@ class WidgetActionActivity : Activity() {
                 CALENDAR -> openCalendar()
                 WEATHER -> openWeather()
                 SEARCH_GOOGLE -> SearchActions.google(this)
-                SEARCH_FIELD -> SearchActions.search(this)
+                SEARCH_FIELD -> open(Intent(this, SearchChoiceActivity::class.java)) // Existing widget shortcuts.
                 SEARCH_LENS -> SearchActions.lens(this)
                 SEARCH_AI -> SearchActions.ai(this, SearchWidgets.selected(this, intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)))
                 else -> false

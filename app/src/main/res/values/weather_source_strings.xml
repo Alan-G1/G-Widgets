@@ -25,4 +25,5 @@
     <string name="weather_pulse_configure">%1$s · %2$s · Choose city or widget style</string>
     <string name="weather_stale_refresh">Weather data is out of date. Tap to refresh.</string>
     <string name="weather_refresh_requested">Weather refresh requested</string>
+    <string name="weather_retry_first">Could not load the weather. Tap to retry.</string>
 </resources>

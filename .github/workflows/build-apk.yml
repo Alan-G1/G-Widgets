@@ -23,6 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
@@ -64,6 +65,7 @@ jobs:
         id: release_request
         env:
           REQUESTED: ${{ github.repository_id == '1474014962' && github.ref == 'refs/heads/main' && ((github.event_name == 'push' && startsWith(github.event.head_commit.message, 'release:')) || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)) }}
+          BEFORE: ${{ github.event.before }}
           SIGNING: ${{ github.repository_id == '1474014962' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
         run: |
           version=$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)
@@ -73,7 +75,21 @@ jobs:
             [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta)[0-9]+)?$ ]] || { echo "::error::Invalid test versionName"; exit 1; }
           fi
           echo "requested=$REQUESTED" >> "$GITHUB_OUTPUT"
+          if [[ "$SIGNING" == true && "$REQUESTED" != true && "$GITHUB_EVENT_NAME" == push ]] &&
+             git cat-file -e "$BEFORE^{commit}" 2>/dev/null &&
+             git diff --quiet "$BEFORE" "$GITHUB_SHA" -- . ':!README.md' ':!README.en.md' ':!docs/**'; then
+            SIGNING=false
+          fi
           echo "signing=$SIGNING" >> "$GITHUB_OUTPUT"
+
+      - name: Archive R8 mapping for this release
+        if: steps.release_request.outputs.requested == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: G-Widgets-R8-${{ github.sha }}
+          path: app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+          retention-days: 90
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: steps.release_request.outputs.signing == 'true'
