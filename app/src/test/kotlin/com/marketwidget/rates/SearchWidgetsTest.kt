@@ -17,6 +17,15 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SearchWidgetsTest {
     private val context get() = RuntimeEnvironment.getApplication()
+    @Test fun homeScreenLensShortcutHasExplicitComponentAndExtra() {
+        val intent = SearchActions.integratedLensIntent()
+        assertEquals(android.content.Intent.ACTION_VIEW, intent.action)
+        assertEquals("google://lens", intent.dataString)
+        assertEquals("com.google.android.googlequicksearchbox", intent.component?.packageName)
+        assertEquals("com.google.android.apps.search.lens.LensExportedActivity", intent.component?.className)
+        assertTrue(intent.getBooleanExtra("LensHomescreenShortcut", false))
+    }
+
     @Test fun integratedLensUsesGoogleAppDeepLink() {
         val intent = LensActionActivity.integratedIntent()
         assertEquals(android.content.Intent.ACTION_VIEW, intent.action)

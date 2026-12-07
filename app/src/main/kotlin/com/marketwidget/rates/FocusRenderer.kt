@@ -178,10 +178,13 @@ internal object FocusRenderer {
                     val viewId = periods[index]
                     views.setInt(viewId, "setBackgroundResource",
                         if (period == config.period) R.drawable.focus_period_active else R.drawable.focus_period_idle)
+                    views.setColor(viewId, "setTextColor", if (period == config.period) R.color.widget_button_text else R.color.widget_text_primary)
                     if (id != null) views.setOnClickPendingIntent(viewId,
                         FocusWidgets.action(context, id, FocusWidgetProvider.ACTION_PERIOD, period.name))
                 }
             } else {
+                views.setColor(R.id.focus_period_next, "setTextColor", R.color.widget_button_text)
+                views.setInt(R.id.focus_period_next, "setBackgroundResource", R.drawable.focus_period_active)
                 views.setTextViewText(R.id.focus_period_next, context.getString(config.period.label) + " ›")
                 views.setContentDescription(R.id.focus_period_next, context.getString(R.string.focus_next_period,
                     context.getString(config.period.label)))

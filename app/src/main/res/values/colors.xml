@@ -21,7 +21,9 @@
     <color name="widget_switch_track">@android:color/system_accent1_100</color>
     <color name="widget_button_text">@android:color/system_neutral1_50</color>
     <color name="disc_inactive">@android:color/system_accent2_700</color>
-    <color name="home_icon_rates_classic">@android:color/system_accent1_100</color>
-    <color name="home_icon_rates_plus">@android:color/system_accent3_100</color>
-    <color name="home_icon_appearance">@android:color/system_neutral2_200</color>
+    <color name="home_icon_rates_classic">#C9DEE9</color>
+    <color name="home_icon_rates_plus">#DDD5ED</color>
+    <color name="home_icon_appearance">#ECD3DF</color>
+    <color name="home_icon_weather">#D0E4D6</color>
+    <color name="home_icon_search">#EBDDC2</color>
 </resources>

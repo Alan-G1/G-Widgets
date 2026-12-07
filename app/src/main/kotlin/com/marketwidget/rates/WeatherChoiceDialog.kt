@@ -14,7 +14,8 @@ import android.widget.ScrollView
 /** Single choice with app typography and dynamic colors, including disabled options. */
 internal object WeatherChoiceDialog {
     data class Option(val label: String, val detail: String? = null, val enabled: Boolean = true,
-        val preview: android.widget.RemoteViews? = null, val previewWidth: Int = 140, val previewHeight: Int = 100)
+        val preview: android.widget.RemoteViews? = null, val previewWidth: Int = 140, val previewHeight: Int = 100,
+        val icon: Int? = null)
 
     fun showInfo(activity: Activity, title: Int, message: Int) {
         val dialog = Dialog(activity)
@@ -84,6 +85,13 @@ internal object WeatherChoiceDialog {
                 }
                 minimumHeight = SettingsUi.dp(activity, 56)
                 compoundDrawablePadding = SettingsUi.dp(activity, 12)
+                option.icon?.let { res ->
+                    val mark = requireNotNull(activity.getDrawable(res)).mutate()
+                    val side = SettingsUi.dp(activity, 24)
+                    mark.setBounds(0, 0, side, side)
+                    mark.setTint(activity.getColor(if (option.enabled) R.color.widget_text_primary else R.color.widget_text_secondary))
+                    setCompoundDrawablesRelative(null, null, mark, null)
+                }
                 setPaddingRelative(SettingsUi.dp(activity, 12), SettingsUi.dp(activity, 8),
                     SettingsUi.dp(activity, 12), SettingsUi.dp(activity, 8))
                 setOnClickListener {

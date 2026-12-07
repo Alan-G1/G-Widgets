@@ -17,6 +17,7 @@ A collection of Android home screen widgets with Material 3 Expressive design, d
 | G•Clock Discs | Clock with rotating digits |
 | G•Clock Analog | Five analog clock faces |
 | G•Weather | Current weather, Classic and Plus styles |
+| G•Search | In the test build: Google Search, Lens, Plus style with a choice of AI |
 
 Widget settings and background transparency can be customized individually.
 
