@@ -170,6 +170,37 @@ class WeatherPulseTest {
         assertEquals(View.VISIBLE, ink.visibility)
         assertNotNull(ink.drawable)
     }
+    @Test fun reapplyingPlusOneRestoresCircleAndIcon() {
+        for ((w, h) in listOf(72 to 48, 140 to 96, 140 to 140, 224 to 100)) {
+            val one = WeatherPulseViews.views(context, w.toFloat(), h.toFloat(), "-7°", R.drawable.weather_sun)
+            val two = WeatherPulseViews.views(context, w.toFloat(), h.toFloat(), "-7°", R.drawable.weather_sun, edge = true)
+            val root = one.apply(context, FrameLayout(context))
+            fun layout() {
+                root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+                root.layout(0, 0, w, h)
+            }
+            val pill = root.findViewById<View>(R.id.weather_pulse_pill)
+            val icon = root.findViewById<View>(R.id.weather_pulse_icon)
+            val temp = root.findViewById<View>(R.id.weather_pulse_temp_box)
+            fun snapshot() = listOf(pill.left.toFloat(), pill.width.toFloat(), pill.height.toFloat(),
+                icon.left.toFloat(), icon.width.toFloat(), icon.translationX, temp.left.toFloat(), temp.width.toFloat())
+            layout()
+            val before = snapshot()
+            repeat(2) {
+                two.reapply(context, root)
+                layout()
+                assertEquals(0, pill.left)
+                assertEquals(GradientDrawable.RECTANGLE, (pill.background as GradientDrawable).shape)
+                one.reapply(context, root)
+                layout()
+                assertEquals(before, snapshot())
+                assertEquals(GradientDrawable.OVAL, (pill.background as GradientDrawable).shape)
+                assertEquals(0f, icon.translationX, .01f)
+            }
+        }
+    }
+
     @Test fun growingWidthKeepsTheWeatherAccentAtTheSameSize() {
         val compact = WeatherPulseViews.geometry(context, 144f, 96f, WeatherTemperature.CELSIUS)
         val wide = WeatherPulseViews.geometry(context, 224f, 96f, WeatherTemperature.CELSIUS)

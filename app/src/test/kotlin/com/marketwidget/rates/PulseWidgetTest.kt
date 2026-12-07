@@ -84,9 +84,11 @@ class PulseWidgetTest {
                 root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
                 root.layout(0, 0, w, h)
-                assertTrue(row.left >= inset - 1)
-                assertTrue(face.width - row.right >= inset - 1)
-                assertTrue(abs(row.left - (face.width - row.right)) <= 1)
+                val left = row.left + hour.left
+                val right = row.left + column.right
+                assertTrue(left >= inset - 1)
+                assertTrue(face.width - right >= inset - 1)
+                assertTrue(abs(left - (face.width - right)) <= 1)
                 assertEquals(gap, column.left - hour.right)
             }
             for (value in 0..59) {
@@ -95,7 +97,7 @@ class PulseWidgetTest {
         }
     }
 
-    @Test fun plusTwoUsesEqualTypeAndEdgeBand() {
+    @Test fun plusTwoKeepsHourPositionAndExtendsMinuteBand() {
         for ((w, h) in listOf(72 to 48, 140 to 96, 120 to 172, 224 to 96)) {
             val root = inflate(PulseViews.live(context, w.toFloat(), h.toFloat(), equalDigits = true), w, h)
             val hour = root.findViewById<TextClock>(R.id.pulse_hour)
@@ -106,8 +108,48 @@ class PulseWidgetTest {
             val column = root.findViewById<View>(R.id.pulse_right_column)
             val row = root.findViewById<View>(R.id.pulse_content)
             assertEquals(face.width.roundToInt(), row.left + column.left + tile.right)
-            assertEquals(hour.textSize, minute.textSize, .01f)
-            assertEquals(hour.baseline + hour.translationY, minute.baseline + minute.translationY, 1f)
+            val classic = inflate(PulseViews.live(context, w.toFloat(), h.toFloat()), w, h)
+            val classicHour = classic.findViewById<TextClock>(R.id.pulse_hour)
+            val classicRow = classic.findViewById<View>(R.id.pulse_content)
+            assertEquals(classicRow.left + classicHour.left, row.left + hour.left)
+            assertEquals(classicHour.width, hour.width)
+            assertEquals(classicHour.textSize, hour.textSize, .01f)
+            assertTrue(minute.textSize <= hour.textSize)
+            for (value in 0..59) {
+                assertTrue(minute.paint.measureText(value.toString().padStart(2, '0')) <= minute.width)
+            }
+            if (hour.textSize == minute.textSize) {
+                assertEquals(hour.baseline + hour.translationY, minute.baseline + minute.translationY, 1f)
+            }
+        }
+    }
+
+    @Test fun reapplyingPlusOneRestoresOriginalClockGeometry() {
+        for ((w, h) in listOf(72 to 48, 140 to 96, 120 to 172, 224 to 96)) {
+            val one = PulseViews.live(context, w.toFloat(), h.toFloat())
+            val two = PulseViews.live(context, w.toFloat(), h.toFloat(), equalDigits = true)
+            val root = inflate(one, w, h)
+            fun snapshot(): List<Float> = listOf(R.id.pulse_hour, R.id.pulse_minute,
+                R.id.pulse_right_column, R.id.pulse_minute_pill).flatMap { id ->
+                val view = root.findViewById<View>(id)
+                listOf(view.left.toFloat(), view.top.toFloat(), view.width.toFloat(), view.height.toFloat(),
+                    (view as? TextView)?.textSize ?: 0f, view.translationY)
+            }
+            fun layout() {
+                root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+                root.layout(0, 0, w, h)
+            }
+            val before = snapshot()
+            repeat(2) {
+                two.reapply(context, root)
+                layout()
+                assertFalse(root.findViewById<View>(R.id.pulse_minute_pill).background is GradientDrawable)
+                one.reapply(context, root)
+                layout()
+                assertEquals(before, snapshot())
+                assertEquals(8f, (root.findViewById<View>(R.id.pulse_minute_pill).background as GradientDrawable).cornerRadius, .01f)
+            }
         }
     }
 

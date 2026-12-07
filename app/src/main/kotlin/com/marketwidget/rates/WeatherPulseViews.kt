@@ -129,18 +129,16 @@ internal object WeatherPulseViews {
             .coerceAtLeast(g.inset)
         views.setViewLayoutWidth(android.R.id.background, face.width, dp)
         views.setViewLayoutHeight(android.R.id.background, face.height, dp)
-        views.setViewLayoutWidth(R.id.weather_pulse_pill, g.pillWidth, dp)
+        // A launcher can reuse the same layout when switching styles. Always
+        // restore the circle and zero icon translation in Plus I.
+        views.setViewLayoutWidth(R.id.weather_pulse_pill, if (edge) rowLeft + g.pillWidth else g.pillWidth, dp)
         views.setViewLayoutHeight(R.id.weather_pulse_pill, g.height, dp)
-        views.setViewLayoutMargin(R.id.weather_pulse_pill, RemoteViews.MARGIN_LEFT, rowLeft, dp)
+        views.setViewLayoutMargin(R.id.weather_pulse_pill, RemoteViews.MARGIN_LEFT, if (edge) 0f else rowLeft, dp)
         views.setViewLayoutMargin(R.id.weather_pulse_pill, RemoteViews.MARGIN_TOP, g.pillTop, dp)
-        if (edge) {
-            val bandWidth = rowLeft + g.pillWidth
-            views.setViewLayoutMargin(R.id.weather_pulse_pill, RemoteViews.MARGIN_LEFT, 0f, dp)
-            views.setViewLayoutWidth(R.id.weather_pulse_pill, bandWidth, dp)
-            views.setInt(R.id.weather_pulse_pill, "setBackgroundResource", R.drawable.weather_plus_edge)
-            // Center the glyph on the semicircle at the trailing end.
-            views.setFloat(R.id.weather_pulse_icon, "setTranslationX", rowLeft * density / 2f)
-        }
+        views.setInt(R.id.weather_pulse_pill, "setBackgroundResource",
+            if (edge) R.drawable.weather_plus_edge else R.drawable.weather_plus_icon_background)
+        // Center the glyph on the semicircle at the trailing end.
+        views.setFloat(R.id.weather_pulse_icon, "setTranslationX", if (edge) rowLeft * density / 2f else 0f)
         views.setViewLayoutWidth(R.id.weather_pulse_icon, g.icon, dp)
         views.setViewLayoutHeight(R.id.weather_pulse_icon, g.icon, dp)
         views.setImageViewResource(R.id.weather_pulse_icon, icon)
