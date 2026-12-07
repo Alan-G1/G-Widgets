@@ -26,4 +26,5 @@
     <color name="home_icon_appearance">#ECD3DF</color>
     <color name="home_icon_weather">#D0E4D6</color>
     <color name="home_icon_search">#EBDDC2</color>
+    <color name="search_tonal_surface">@android:color/system_accent2_50</color>
 </resources>

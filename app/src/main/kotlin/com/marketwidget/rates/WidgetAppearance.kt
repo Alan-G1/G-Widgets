@@ -88,7 +88,7 @@ internal object WidgetAppearance {
             AnalogClockWidgetProvider::class.java to R.string.analog_clock_name,
             WeatherWidgetProvider::class.java to R.string.weather_widget_name,
             SearchClassicProvider::class.java to R.string.search_classic_name,
-            SearchPlusProvider::class.java to R.string.search_plus_name
+            SearchPlusProvider::class.java to R.string.search_name
         )
         return providers.flatMap { (provider, title) ->
             manager.getAppWidgetIds(ComponentName(context, provider)).sorted().map { id ->
@@ -103,7 +103,7 @@ internal object WidgetAppearance {
                     DiscsWidgetProvider::class.java -> context.getString(R.string.analog_face_discs)
                     AnalogClockWidgetProvider::class.java -> context.getString(AnalogClockViews.face(context, id).label)
                     SearchClassicProvider::class.java -> context.getString(R.string.search_google)
-                    SearchPlusProvider::class.java -> if (SearchWidgets.isPlus(context, id)) SearchWidgets.selected(context, id).nameFor(context) else context.getString(R.string.search_google)
+                    SearchPlusProvider::class.java -> if (SearchWidgets.isPlus(context, id)) SearchWidgets.style(context, id).label + " · " + SearchWidgets.selected(context, id).nameFor(context) else SearchStyle.CLASSIC.label
                     else -> listOfNotNull(WeatherWidgets.city(context, id)?.name,
                         context.getString(WeatherWidgets.style(context, id).labelId)).joinToString(" · ")
                 }

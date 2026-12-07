@@ -21,7 +21,7 @@
 | G•Clock Discs | Часы с вращающимися цифрами |
 | G•Clock Analog | Пять аналоговых циферблатов |
 | G•Weather | Текущая погода, стили Classic и Plus |
-| G•Search | Поиск Google и Объектив, Classic и Plus с выбором ассистента в Plus |
+| G•Search | Поиск Google и Объектив, Classic, Plus I, Plus II и Plus III с выбором ассистента в стилях Plus |
 
 Настройки и прозрачность фона можно задавать отдельно для каждого виджета.
 

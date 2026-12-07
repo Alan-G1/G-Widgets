@@ -21,39 +21,59 @@ internal enum class SearchAi(val label: String, val icon: Int, val pkg: String, 
     fun nameFor(context: Context) = if (this == ALICE) context.getString(R.string.search_alice) else label
 }
 
+internal enum class SearchStyle(val label: String) {
+    CLASSIC("Classic"), PLUS_I("Plus I"), PLUS_II("Plus II"), PLUS_III("Plus III")
+}
+
 internal object SearchWidgets {
     val fallback = SizeF(300f, 56f)
     private fun prefs(context: Context) = context.getSharedPreferences("search_widgets", Context.MODE_PRIVATE)
     fun ids(context: Context) = AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, SearchPlusProvider::class.java))
-    fun isPlus(context: Context, id: Int) = prefs(context).getBoolean("plus_$id", true)
-    fun saveStyle(context: Context, id: Int, plus: Boolean) = prefs(context).edit().putBoolean("plus_$id", plus).apply()
+    fun style(context: Context, id: Int): SearchStyle {
+        val p = prefs(context)
+        return SearchStyle.entries.find { it.name == p.getString("style_$id", null) }
+            ?: if (p.getBoolean("plus_$id", true)) SearchStyle.PLUS_I else SearchStyle.CLASSIC
+    }
+    fun isPlus(context: Context, id: Int) = style(context, id) != SearchStyle.CLASSIC
+    fun saveStyle(context: Context, id: Int, style: SearchStyle) =
+        prefs(context).edit().putString("style_$id", style.name).remove("plus_$id").apply()
     fun selected(context: Context, id: Int?) = SearchAi.entries.firstOrNull {
         it.name == prefs(context).getString("ai_${id ?: 0}", null)
     } ?: SearchAi.GEMINI
     fun save(context: Context, id: Int, ai: SearchAi) = prefs(context).edit().putString("ai_$id", ai.name).apply()
     fun delete(context: Context, ids: IntArray) {
         val edit = prefs(context).edit()
-        ids.forEach { edit.remove("ai_$it").remove("plus_$it") }
+        ids.forEach { edit.remove("ai_$it").remove("plus_$it").remove("style_$it") }
         edit.apply()
         WidgetAppearance.delete(context, ids)
     }
     fun restore(context: Context, oldIds: IntArray, newIds: IntArray) {
         val saved = oldIds.map { selected(context, it) }
-        val styles = oldIds.map { isPlus(context, it) }
+        val styles = oldIds.map { style(context, it) }
         val edit = prefs(context).edit()
-        oldIds.forEach { edit.remove("ai_$it").remove("plus_$it") }
-        newIds.zip(styles).forEach { (id, plus) -> edit.putBoolean("plus_$id", plus) }
+        oldIds.forEach { edit.remove("ai_$it").remove("plus_$it").remove("style_$it") }
+        newIds.zip(styles).forEach { (id, style) -> edit.putString("style_$id", style.name) }
         newIds.zip(saved).forEach { (id, ai) -> edit.putString("ai_$id", ai.name) }
         edit.apply()
         WidgetAppearance.restore(context, oldIds, newIds)
     }
-    fun views(context: Context, plus: Boolean, id: Int? = null, size: SizeF = fallback): RemoteViews {
-        val selected = selected(context, id)
+    fun views(context: Context, plus: Boolean, id: Int? = null, size: SizeF = fallback,
+              variant: SearchStyle = if (plus && id != null) style(context, id) else SearchStyle.PLUS_I,
+              assistant: SearchAi = selected(context, id)): RemoteViews {
         return RemoteViews(context.packageName, if (plus) R.layout.widget_search_plus else R.layout.widget_search_classic).apply {
             setViewLayoutHeight(android.R.id.background, size.height.coerceIn(40f, 56f), TypedValue.COMPLEX_UNIT_DIP)
             if (plus) {
-                setImageViewResource(R.id.search_ai, selected.icon)
-                setContentDescription(R.id.search_ai, selected.nameFor(context))
+                val tonedField = variant == SearchStyle.PLUS_II || variant == SearchStyle.PLUS_III
+                val tonedAi = variant == SearchStyle.PLUS_II
+                fun pill(toned: Boolean) = if (toned) R.drawable.search_pill_tonal else R.drawable.search_pill
+                fun ink(toned: Boolean) = context.getColor(if (toned) R.color.widget_button_bg else R.color.widget_button_text)
+                setInt(R.id.search_ai, "setBackgroundResource", pill(tonedAi))
+                setInt(R.id.search_pill_content, "setBackgroundResource", pill(tonedField))
+                setInt(R.id.search_ai, "setColorFilter", ink(tonedAi))
+                setInt(R.id.search_google, "setColorFilter", ink(tonedField))
+                setTextColor(R.id.search_field, ink(tonedField))
+                setImageViewResource(R.id.search_ai, assistant.icon)
+                setContentDescription(R.id.search_ai, assistant.nameFor(context))
             }
             if (id != null) {
                 setOnClickPendingIntent(R.id.search_google, WidgetActionActivity.pending(context, id, WidgetActionActivity.SEARCH_GOOGLE))
@@ -99,7 +119,7 @@ class SearchSettingsActivity : Activity() {
         val result = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
         setResult(RESULT_CANCELED, result)
         if (id !in SearchWidgets.ids(this)) { finish(); return }
-        var plus = SearchWidgets.isPlus(this, id)
+        var style = SearchWidgets.style(this, id)
         var selected = SearchWidgets.selected(this, id)
         fun screen() {
             val root = SettingsUi.screen(this)
@@ -109,20 +129,22 @@ class SearchSettingsActivity : Activity() {
             root.addView(SettingsUi.label(this, getString(R.string.search_name), 28f, true))
             gap(20)
             val host = android.widget.FrameLayout(this)
-            host.addView(SearchWidgets.views(this, plus, size = SearchWidgets.fallback).apply(this, host),
+            host.addView(SearchWidgets.views(this, style != SearchStyle.CLASSIC, variant = style, assistant = selected).apply(this, host),
                 android.widget.FrameLayout.LayoutParams(-1, -1))
-            if (plus) host.findViewById<android.widget.ImageView>(R.id.search_ai).setImageResource(selected.icon)
             root.addView(host, android.widget.LinearLayout.LayoutParams(-1, SettingsUi.dp(this, 56)))
             gap(20)
             SettingsUi.preference(this, root, R.string.search_style,
-                if (plus) "Plus" else "Classic") {
-                WeatherChoiceDialog.show(this, R.string.search_style, listOf(
-                    WeatherChoiceDialog.Option("Classic", preview = SearchWidgets.views(this, false), previewWidth = 250, previewHeight = 56),
-                    WeatherChoiceDialog.Option("Plus", preview = SearchWidgets.views(this, true), previewWidth = 250, previewHeight = 56)
-                ), if (plus) 1 else 0) { plus = it == 1; screen() }
+                style.label) {
+                val choices = SearchStyle.entries.map { item ->
+                    WeatherChoiceDialog.Option(item.label, preview = SearchWidgets.views(this,
+                        item != SearchStyle.CLASSIC, variant = item, assistant = selected), previewWidth = 250, previewHeight = 56)
+                }
+                WeatherChoiceDialog.show(this, R.string.search_style, choices, style.ordinal) {
+                    style = SearchStyle.entries[it]; screen()
+                }
             }
-            if (plus) gap(8)
-            if (plus) SettingsUi.preference(this, root, R.string.search_ai, selected.nameFor(this)) {
+            if (style != SearchStyle.CLASSIC) gap(8)
+            if (style != SearchStyle.CLASSIC) SettingsUi.preference(this, root, R.string.search_ai, selected.nameFor(this)) {
                 WeatherChoiceDialog.show(this, R.string.search_ai,
                     SearchAi.entries.map { WeatherChoiceDialog.Option(it.nameFor(this), icon = it.icon) }, selected.ordinal) {
                     selected = SearchAi.entries[it]; screen()
@@ -130,7 +152,7 @@ class SearchSettingsActivity : Activity() {
             }
             gap(16)
             root.addView(SettingsUi.button(this, R.string.appearance_apply) {
-                SearchWidgets.saveStyle(this, id, plus)
+                SearchWidgets.saveStyle(this, id, style)
                 SearchWidgets.save(this, id, selected)
                 SearchWidgets.render(this, AppWidgetManager.getInstance(this), id, true)
                 setResult(RESULT_OK, result)
@@ -148,7 +170,7 @@ class SearchSettingsActivity : Activity() {
                 0 -> WeatherChoiceDialog.showInfo(activity, R.string.search_name, R.string.search_add_plus)
                 1 -> open(ids.first())
                 else -> WeatherChoiceDialog.show(activity, R.string.search_name, ids.map {
-                    WeatherChoiceDialog.Option(if (SearchWidgets.isPlus(activity, it)) "Plus · " + SearchWidgets.selected(activity, it).nameFor(activity) else "Classic", "#$it")
+                    WeatherChoiceDialog.Option(if (SearchWidgets.isPlus(activity, it)) SearchWidgets.style(activity, it).label + " · " + SearchWidgets.selected(activity, it).nameFor(activity) else "Classic", "#$it")
                 }, -1) { open(ids[it]) }
             }
         }

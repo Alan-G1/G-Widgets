@@ -50,12 +50,23 @@ class SearchWidgetsTest {
         }
     }
 
+    @Test fun plusStylesSurviveRestore() {
+        val ids = intArrayOf(94510, 94511)
+        try {
+            for (variant in SearchStyle.entries) {
+                SearchWidgets.saveStyle(context, ids[0], variant)
+                SearchWidgets.restore(context, intArrayOf(ids[0]), intArrayOf(ids[1]))
+                assertEquals(variant, SearchWidgets.style(context, ids[1]))
+            }
+        } finally { SearchWidgets.delete(context, ids) }
+    }
+
     @Test fun aiSelectionIsPerInstanceAndRestored() {
         val ids = intArrayOf(94501, 94502, 94503)
         try {
             SearchWidgets.save(context, ids[0], SearchAi.ALICE)
             SearchWidgets.save(context, ids[1], SearchAi.GROK)
-            SearchWidgets.saveStyle(context, ids[0], false)
+            SearchWidgets.saveStyle(context, ids[0], SearchStyle.CLASSIC)
             assertFalse(SearchWidgets.isPlus(context, ids[0]))
             assertTrue(SearchWidgets.isPlus(context, ids[1]))
             assertEquals(SearchAi.ALICE, SearchWidgets.selected(context, ids[0]))
