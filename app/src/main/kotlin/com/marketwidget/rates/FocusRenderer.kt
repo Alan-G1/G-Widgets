@@ -73,7 +73,9 @@ internal object FocusRenderer {
     }
 
     private fun setLogo(views: RemoteViews, id: Int, instrument: RateInstrument) {
-        views.setImageViewResource(id, logo(instrument))
+        val chineseFlag = instrument == RateInstrument.CNY
+        views.setImageViewResource(id, if (chineseFlag) R.drawable.flag_cn else logo(instrument))
+        views.setInt(id, "setBackgroundResource", if (chineseFlag) R.drawable.bg_flag_cn_circle else 0)
     }
 
     private fun fitText(context: Context, views: RemoteViews, id: Int, text: String, sp: Float,
