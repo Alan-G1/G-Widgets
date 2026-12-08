@@ -150,7 +150,6 @@ internal object FocusRenderer {
             views.setViewLayoutHeight(R.id.focus_compact_footer, compactRowHeight, TypedValue.COMPLEX_UNIT_DIP)
         }
         views.setImageViewBitmap(R.id.focus_badge, badge.bitmap)
-        views.setColorStateList(R.id.focus_badge, "setImageTintList", R.color.widget_button_bg)
         views.setContentDescription(R.id.focus_badge, context.getString(R.string.rates_change_description,
             context.getString(config.period.label), badge.text))
         if (compact) {
@@ -209,7 +208,6 @@ internal object FocusRenderer {
                 val extraBadge = RateBadge.render(context, item.change)
                 views.setViewLayoutWidth(slot.change, extraBadgeWidth, TypedValue.COMPLEX_UNIT_DIP)
                 views.setImageViewBitmap(slot.change, extraBadge.bitmap)
-                views.setColorStateList(slot.change, "setImageTintList", R.color.widget_button_bg)
                 views.setContentDescription(slot.change, context.getString(R.string.rates_change_description,
                     context.getString(config.period.label), extraBadge.text))
                 views.setContentDescription(slot.root, context.getString(R.string.focus_promote, instrument.pair,

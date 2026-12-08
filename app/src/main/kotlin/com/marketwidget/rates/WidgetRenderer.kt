@@ -69,7 +69,6 @@ internal object WidgetRenderer {
             val percent = if (stale) null else RateBadge.change(raw?.toDoubleOrNull(), reference)
             val badge = RateBadge.render(context, percent)
             views.setImageViewBitmap(ids.badge, badge.bitmap)
-            views.setColorStateList(ids.badge, "setImageTintList", R.color.widget_button_bg)
             views.setContentDescription(ids.badge, context.getString(R.string.rates_change_description, context.getString(period.label), badge.text))
             views.setImageViewBitmap(slot.chartId, RatesHistory.chart(context, historyKey).let { sparkline(context, it.values, it.timestamps) })
         }
