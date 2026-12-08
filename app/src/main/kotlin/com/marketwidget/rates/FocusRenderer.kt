@@ -59,7 +59,7 @@ internal object FocusRenderer {
     fun logo(instrument: RateInstrument): Int = when (instrument) {
         RateInstrument.USD -> R.drawable.flag_us
         RateInstrument.EUR -> R.drawable.flag_eu
-        RateInstrument.CNY -> R.drawable.focus_flag_cn
+        RateInstrument.CNY -> R.drawable.flag_cn
         RateInstrument.BTC -> R.drawable.logo_btc
         RateInstrument.ETH -> R.drawable.logo_eth_bw_circle
         RateInstrument.GRAM -> R.drawable.logo_gram
@@ -74,7 +74,7 @@ internal object FocusRenderer {
 
     private fun setLogo(views: RemoteViews, id: Int, instrument: RateInstrument) {
         val chineseFlag = instrument == RateInstrument.CNY
-        views.setImageViewResource(id, if (chineseFlag) R.drawable.flag_cn else logo(instrument))
+        views.setImageViewResource(id, logo(instrument))
         views.setInt(id, "setBackgroundResource", if (chineseFlag) R.drawable.bg_flag_cn_circle else 0)
     }
 
