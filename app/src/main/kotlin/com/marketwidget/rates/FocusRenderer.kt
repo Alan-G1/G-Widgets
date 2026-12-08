@@ -122,6 +122,8 @@ internal object FocusRenderer {
         val verticalPadPx = (verticalPadDp * density + .5f).toInt()
         views.setViewPadding(android.R.id.background, padPx, verticalPadPx, padPx, verticalPadPx)
         val width = (size.width - 2 * padDp).coerceAtLeast(1f)
+        val singleDuo = mode == FocusMode.DUO && config.secondary.isEmpty()
+        val periodRow = extended || (singleDuo && width >= 150f * scale)
         val refresh = !compact && (extended || size.width >= 280f)
         val headerWidth = width - if (refresh) 48f else 0f
         val topRowInsetDp = if (mode == FocusMode.DUO)
@@ -138,7 +140,7 @@ internal object FocusRenderer {
             2 * compactRowHeight - 4f).coerceAtLeast(10f) * .85f / scale) else 30f
         val priceWidth = headerWidth - when {
             compact -> 0f
-            extended -> 0f
+            extended || singleDuo -> 0f
             else -> 48f
         }
         fitText(context, views, R.id.focus_price, reading.price, priceSp, priceWidth, 700)
@@ -164,7 +166,7 @@ internal object FocusRenderer {
             val extrasHeight = if (config.secondary.isEmpty()) 0f else cardHeight + 6f
             val headerHeight = if (extended) maxOf(48f, 60f * scale) else 22f + maxOf(48f, 38f * scale)
             val chartHeight = (size.height - 2 * verticalPadDp - headerHeight -
-                (if (extended) 48f else 0f) - extrasHeight).coerceAtLeast(8f)
+                (if (singleDuo) 52f else if (extended) 48f else 0f) - extrasHeight).coerceAtLeast(8f)
             val budget = WidgetRaster.perImage(context, variants, 8)
             views.setImageViewBitmap(R.id.focus_chart, sparkline(context, reading.series.values, reading.series.timestamps,
                 widthDp = (width - if (extended) 56f else 0f).coerceAtLeast(8f),
@@ -178,6 +180,14 @@ internal object FocusRenderer {
                 views.setTextViewText(R.id.focus_axis_high, axis(hi))
                 views.setTextViewText(R.id.focus_axis_mid, axis(if (lo != null && hi != null) (lo + hi) / 2 else null))
                 views.setTextViewText(R.id.focus_axis_low, axis(lo))
+            }
+            if (mode == FocusMode.DUO) {
+                views.setViewVisibility(R.id.focus_period_next, if (singleDuo) View.GONE else View.VISIBLE)
+                views.setViewVisibility(R.id.focus_periods, if (periodRow) View.VISIBLE else View.GONE)
+                views.setViewVisibility(R.id.focus_period_footer_next, if (singleDuo && !periodRow) View.VISIBLE else View.GONE)
+                views.setViewLayoutMargin(R.id.focus_periods, RemoteViews.MARGIN_TOP, 4f, TypedValue.COMPLEX_UNIT_DIP)
+            }
+            if (periodRow) {
                 for ((index, period) in RatePeriod.entries.withIndex()) {
                     val viewId = periods[index]
                     views.setInt(viewId, "setBackgroundResource",
@@ -187,12 +197,13 @@ internal object FocusRenderer {
                         FocusWidgets.action(context, id, FocusWidgetProvider.ACTION_PERIOD, period.name))
                 }
             } else {
-                views.setColor(R.id.focus_period_next, "setTextColor", R.color.widget_button_text)
-                views.setInt(R.id.focus_period_next, "setBackgroundResource", R.drawable.focus_period_active)
-                views.setTextViewText(R.id.focus_period_next, context.getString(config.period.label) + " ›")
-                views.setContentDescription(R.id.focus_period_next, context.getString(R.string.focus_next_period,
+                val nextButton = if (singleDuo) R.id.focus_period_footer_next else R.id.focus_period_next
+                views.setColor(nextButton, "setTextColor", R.color.widget_button_text)
+                views.setInt(nextButton, "setBackgroundResource", R.drawable.focus_period_active)
+                views.setTextViewText(nextButton, context.getString(config.period.label) + " ›")
+                views.setContentDescription(nextButton, context.getString(R.string.focus_next_period,
                     context.getString(config.period.label)))
-                if (id != null) views.setOnClickPendingIntent(R.id.focus_period_next,
+                if (id != null) views.setOnClickPendingIntent(nextButton,
                     FocusWidgets.action(context, id, FocusWidgetProvider.ACTION_NEXT))
             }
             views.setViewVisibility(R.id.focus_extras, if (config.secondary.isEmpty()) View.GONE else View.VISIBLE)
