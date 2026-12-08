@@ -1,0 +1,5 @@
+<resources>
+    <string name="widget_open_on_tap">Open on tap</string>
+    <string name="widget_tap_default">Default</string>
+    <string name="widget_search_apps">Search apps</string>
+</resources>

@@ -37,7 +37,7 @@ internal object WeatherChoiceDialog {
         showDialog(activity, dialog, root)
     }
 
-    private fun showDialog(activity: Activity, dialog: Dialog, root: LinearLayout) {
+    internal fun showDialog(activity: Activity, dialog: Dialog, root: LinearLayout) {
         dialog.setContentView(root)
         dialog.setCanceledOnTouchOutside(true)
         dialog.show()

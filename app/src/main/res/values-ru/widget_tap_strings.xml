@@ -1,0 +1,5 @@
+<resources>
+    <string name="widget_open_on_tap">Открывать при нажатии</string>
+    <string name="widget_tap_default">По умолчанию</string>
+    <string name="widget_search_apps">Поиск приложений</string>
+</resources>

@@ -24,6 +24,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onDeleted(context: Context, ids: IntArray) {
+        WidgetTapApp.delete(context, ids)
         WidgetAppearance.delete(context, ids)
         AnalogClockViews.delete(context, ids)
         DiscUpdates.schedule(context)
@@ -31,6 +32,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onRestored(context: Context, oldIds: IntArray, newIds: IntArray) {
+        WidgetTapApp.restore(context, oldIds, newIds)
         WidgetAppearance.restore(context, oldIds, newIds)
         val styles = oldIds.map { AnalogClockViews.face(context, it) }
         AnalogClockViews.delete(context, oldIds)
@@ -61,6 +63,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
             val face = ClassicWidgetViews.face(size)
             val metrics = WidgetSizing.clock(face.width, face.height, context.resources.configuration.fontScale)
             ClassicWidgetViews.clock(context, face, metrics).apply {
+                setOnClickPendingIntent(android.R.id.background, WidgetActionActivity.pending(context, id, WidgetActionActivity.CLOCK))
                 if (metrics.tall) {
                     val openClock = WidgetActionActivity.pending(context, id, WidgetActionActivity.CLOCK)
                     setOnClickPendingIntent(R.id.clock_hour, openClock)

@@ -20,6 +20,7 @@ class WeatherConfigActivity : Activity() {
     private val executor = Executors.newSingleThreadExecutor()
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private lateinit var sourcePicker: WeatherSourcePicker
+    private lateinit var tapApp: WidgetTapApp
     private var selectedStyle = WeatherStyle.CLASSIC
 
     override fun onCreate(state: Bundle?) {
@@ -73,6 +74,7 @@ class WeatherConfigActivity : Activity() {
                 styleSummary.text = getString(selectedStyle.labelId)
             }
         }
+        tapApp = WidgetTapApp(this, widgetId, settings, state)
         sourcePicker = WeatherSourcePicker(this, settings, initialModel, true)
         val save = findViewById<Button>(R.id.weather_save_source)
         WeatherWidgets.city(this, widgetId)?.let { city ->
@@ -133,6 +135,7 @@ class WeatherConfigActivity : Activity() {
     }
 
     private fun selectCity(city: WeatherCity) {
+        tapApp.save()
         val needsFetch = WeatherWidgets.saveConfig(this, widgetId, city, sourcePicker.selected(), selectedStyle)
         WeatherWidgets.render(this, widgetId)
         WeatherWidgets.schedule(this)
@@ -143,6 +146,7 @@ class WeatherConfigActivity : Activity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         if (::sourcePicker.isInitialized) outState.putString("draft_model", sourcePicker.selected()?.apiModel)
+        if (::tapApp.isInitialized) tapApp.keepDraft(outState)
         outState.putString("draft_style", selectedStyle.key)
         super.onSaveInstanceState(outState)
     }

@@ -28,6 +28,15 @@ class WidgetActionActivity : Activity() {
         const val SEARCH_AI = "com.marketwidget.rates.SEARCH_AI"
 
         internal fun pending(context: Context, widgetId: Int, action: String): PendingIntent {
+            if (action == CLOCK || action == WEATHER) {
+                val component = WidgetTapApp.read(context, widgetId)
+                if (component != null) {
+                    val intent = Intent.makeMainActivity(component)
+                    if (intent.resolveActivityInfo(context.packageManager, 0)?.exported == true)
+                        return PendingIntent.getActivity(context, widgetId, intent,
+                            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                }
+            }
             val target = if (action == SEARCH_FIELD) SearchChoiceActivity::class.java else WidgetActionActivity::class.java
             val launch = Intent(context, target)
                 .setAction(action)

@@ -27,6 +27,13 @@ import android.widget.TextView
 import kotlin.math.roundToInt
 
 class AnalogClockConfigActivity : Activity() {
+    private lateinit var tapApp: WidgetTapApp
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        if (::tapApp.isInitialized) tapApp.keepDraft(outState)
+        super.onSaveInstanceState(outState)
+    }
+
     private fun dp(value: Int) = (value * resources.displayMetrics.density).roundToInt()
 
     private var refreshDiscs: (() -> Unit)? = null
@@ -88,6 +95,7 @@ class AnalogClockConfigActivity : Activity() {
             setPadding(0, dp(12), 0, dp(22))
         }, LinearLayout.LayoutParams(-1, -2))
 
+        tapApp = WidgetTapApp(this, id, root, state)
         val scroll = ScrollView(this).apply { isFillViewport = true; isVerticalScrollBarEnabled = false }
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val list = LinearLayout(this).apply {
@@ -106,6 +114,21 @@ class AnalogClockConfigActivity : Activity() {
         // Discs preference for analog instances, but never offer it to new analog widgets.
         val choices = if (discs) listOf(AnalogFace.DISCS)
             else AnalogFace.pickerChoices(digital, digital && AnalogClockViews.face(this, id) == AnalogFace.DISCS)
+        fun applyFace(face: AnalogFace?) {
+            tapApp.save()
+            if (face == null) AnalogClockViews.delete(this, intArrayOf(id))
+            else AnalogClockViews.save(this, id, face)
+            if (digital) ClockWidgetProvider().render(this, manager, id, manager.getAppWidgetOptions(id))
+            else AnalogClockViews.render(this, manager, id, manager.getAppWidgetOptions(id),
+                forcedFace = if (discs) AnalogFace.DISCS else null)
+            DiscUpdates.schedule(this)
+            setResult(RESULT_OK, result)
+            finish()
+        }
+        root.addView(SettingsUi.button(this, R.string.appearance_apply) {
+            val current = AnalogClockViews.face(this, id)
+            applyFace(if (discs) AnalogFace.DISCS else if (current in choices) current else null)
+        })
         choices.forEach { face ->
             val label = face?.label ?: R.string.clock_face_classic
             val previewHeight = if (face == null || face.isPulse)
@@ -143,16 +166,7 @@ class AnalogClockConfigActivity : Activity() {
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 setPadding(0, dp(14), 0, 0)
             }, LinearLayout.LayoutParams(-1, -2))
-            row.setOnClickListener {
-                if (face == null) AnalogClockViews.delete(this, intArrayOf(id))
-                else AnalogClockViews.save(this, id, face)
-                if (digital) ClockWidgetProvider().render(this, manager, id, manager.getAppWidgetOptions(id))
-                else AnalogClockViews.render(this, manager, id, manager.getAppWidgetOptions(id),
-                    forcedFace = if (discs) AnalogFace.DISCS else null)
-                DiscUpdates.schedule(this)
-                setResult(RESULT_OK, result)
-                finish()
-            }
+            row.setOnClickListener { applyFace(face) }
             list.addView(row, LinearLayout.LayoutParams(-1, -2))
             if (face == AnalogFace.DISCS || (!digital && face == choices.last() && !WidgetTypography.systemHasFont)) {
                 val settings = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName"))
