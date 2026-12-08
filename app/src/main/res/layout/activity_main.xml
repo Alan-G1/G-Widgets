@@ -291,6 +291,60 @@
                 android:scaleType="fitCenter"
                 android:background="@drawable/bg_instrument_icon_circle"
                 android:clipToOutline="true"
+                android:contentDescription="XAUT / USDT"
+                android:src="@drawable/logo_xaut_circle" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView android:fontFamily="@font/google_sans"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="XAUT / USDT"
+                    android:textColor="@color/widget_text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView android:fontFamily="@font/google_sans"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="@string/rates_instrument_xaut"
+                    android:textColor="@color/widget_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:theme="@style/Theme.GWidgets.RatesSwitch"
+                style="@style/Widget.GWidgets.RatesSwitch"
+                android:id="@+id/show_xaut"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/rates_show_xaut"
+                android:showText="false" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_instrument_card"
+            android:gravity="center_vertical"
+            android:minHeight="82dp"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="12dp">
+
+            <ImageView
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:scaleType="fitCenter"
+                android:background="@drawable/bg_instrument_icon_circle"
+                android:clipToOutline="true"
                 android:contentDescription="GRAM / USDT"
                 android:src="@drawable/logo_gram" />
 

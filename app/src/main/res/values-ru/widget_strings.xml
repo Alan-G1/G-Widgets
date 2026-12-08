@@ -99,12 +99,16 @@
     <string name="preview_value_trx">0,25</string>
     <string name="rates_show_xrp">Показывать XRP / USDT</string>
     <string name="rates_show_doge">Показывать DOGE / USDT</string>
+    <string name="rates_show_xaut">Показывать XAUT / USDT</string>
     <string name="rates_chart_xrp">Динамика XRP / USDT</string>
     <string name="rates_chart_doge">Динамика DOGE / USDT</string>
+    <string name="rates_chart_xaut">Динамика XAUT / USDT</string>
     <string name="rates_instrument_xrp">XRP</string>
     <string name="rates_instrument_doge">Dogecoin</string>
+    <string name="rates_instrument_xaut">Tether Gold</string>
     <string name="preview_value_xrp">0,75</string>
     <string name="preview_value_doge">0,14</string>
+    <string name="preview_value_xaut">3750,25</string>
     <string name="focus_description">График основного актива и до двух дополнительных котировок.</string>
     <string name="focus_home_hint">Основной актив и дополнительные котировки</string>
     <string name="focus_config_hint">Выберите основной актив, до двух дополнительных и период графика.</string>

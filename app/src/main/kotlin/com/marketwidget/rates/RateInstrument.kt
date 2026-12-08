@@ -13,6 +13,7 @@ internal enum class RateInstrument(
     USD("usd_rub", R.id.show_usd, R.id.row_usd, R.id.usd_value, R.id.usd_chart, R.id.divider_1, "R01235"),
     EUR("eur_rub", R.id.show_eur, R.id.row_eur, R.id.eur_value, R.id.eur_chart, R.id.divider_2, "R01239"),
     CNY("cny_rub", R.id.show_cny, R.id.row_cny, R.id.cny_value, R.id.cny_chart, R.id.divider_3, "R01375"),
+    XAUT("xaut_usdt", R.id.show_xaut, R.id.row_xaut, R.id.xaut_value, R.id.xaut_chart, R.id.divider_xaut),
     GRAM("gram_usdt", R.id.show_gram, R.id.row_gram, R.id.gram_value, R.id.gram_chart, R.id.divider_4, precision = 8),
     MNT("mnt_usdt", R.id.show_mnt, R.id.row_mnt, R.id.mnt_value, R.id.mnt_chart, R.id.divider_5, precision = 8),
     BTC("btc_usdt", R.id.show_btc, R.id.row_btc, R.id.btc_value, R.id.btc_chart, R.id.divider_6),
@@ -25,6 +26,6 @@ internal enum class RateInstrument(
 
     val pair get() = name + if (cbrId != null) " / RUB" else " / USDT"
     val showKey = "show_" + quoteKey.substringBefore('_')
-    val defaultVisible get() = this != BNB && this != SOL && this != TRX && this != XRP && this != DOGE
+    val defaultVisible get() = this != XAUT && this != BNB && this != SOL && this != TRX && this != XRP && this != DOGE
     val spotSymbol get() = name + "USDT"
 }

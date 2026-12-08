@@ -50,7 +50,12 @@ internal object RatesPreferences {
     fun decodeOrder(raw: String?): List<RateInstrument> {
         val known = RateInstrument.entries.associateBy { it.quoteKey }
         val saved = raw.orEmpty().split(',').mapNotNull { known[it] }.distinct()
-        return saved + RateInstrument.entries.filterNot { it in saved }
+        val order = (saved + RateInstrument.entries.filterNot { it in saved }).toMutableList()
+        if (RateInstrument.XAUT !in saved) {
+            order.remove(RateInstrument.XAUT)
+            order.add(order.indexOfLast { it.cbrId != null } + 1, RateInstrument.XAUT)
+        }
+        return order
     }
 
     fun ids(context: Context): IntArray = AppWidgetManager.getInstance(context)

@@ -247,6 +247,67 @@
     </LinearLayout>
     <TextView android:id="@+id/divider_3" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
     <LinearLayout
+        android:id="@+id/row_xaut"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/xaut_column"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp"
+            android:paddingBottom="3dp"
+            android:orientation="vertical">
+            <FrameLayout android:id="@+id/xaut_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
+                <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+                android:id="@+id/xaut_label"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:text="XAUT / USDT"
+                android:textColor="@color/widget_text_primary"
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
+                <ImageView android:id="@+id/xaut_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
+                    android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
+            </FrameLayout>
+            <ImageView
+                android:id="@+id/xaut_chart"
+                android:layout_width="100dp"
+                android:layout_height="1dp"
+                android:contentDescription="@string/rates_chart_xaut"
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="vertical" android:gravity="end|center_vertical">
+        <FrameLayout android:id="@+id/xaut_value_box" android:layout_width="wrap_content" android:layout_height="24sp">
+            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+            android:id="@+id/xaut_value"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:text="—"
+            android:textColor="@color/widget_text_primary"
+            android:textSize="18sp"
+            android:gravity="end|center_vertical"
+            android:maxLines="1" android:includeFontPadding="false" />
+            <ImageView android:id="@+id/xaut_value_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
+                android:tint="@color/widget_text_primary" android:scaleType="fitEnd" />
+        </FrameLayout>
+            <ImageView android:id="@+id/xaut_badge" android:layout_width="66dp"
+                android:layout_height="16dp" android:scaleType="fitEnd" android:visibility="visible" android:importantForAccessibility="yes" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/divider_xaut" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
+    <LinearLayout
         android:id="@+id/row_gram"
         android:layout_width="match_parent"
         android:layout_height="0dp"

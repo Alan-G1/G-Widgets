@@ -100,12 +100,16 @@
     <string name="preview_value_trx">0.25</string>
     <string name="rates_show_xrp">Show XRP / USDT</string>
     <string name="rates_show_doge">Show DOGE / USDT</string>
+    <string name="rates_show_xaut">Show XAUT / USDT</string>
     <string name="rates_chart_xrp">XRP / USDT price chart</string>
     <string name="rates_chart_doge">DOGE / USDT price chart</string>
+    <string name="rates_chart_xaut">XAUT / USDT price chart</string>
     <string name="rates_instrument_xrp">XRP</string>
     <string name="rates_instrument_doge">Dogecoin</string>
+    <string name="rates_instrument_xaut">Tether Gold</string>
     <string name="preview_value_xrp">0.75</string>
     <string name="preview_value_doge">0.14</string>
+    <string name="preview_value_xaut">3750.25</string>
     <string name="focus_name" translatable="false">G•Rates Plus</string>
     <string name="focus_description">Chart for one asset and quotes for up to two others.</string>
     <string name="focus_home_hint">Main asset and additional quotes</string>
