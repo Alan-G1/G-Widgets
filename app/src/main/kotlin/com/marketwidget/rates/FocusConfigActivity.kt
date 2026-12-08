@@ -38,7 +38,7 @@ class FocusConfigActivity : Activity() {
         gap()
         SettingsUi.preference(this, root, R.string.focus_primary, draft.primary.pair, summarySp = 13f) {
             val choices = FocusWidgets.instruments
-            WeatherChoiceDialog.show(this, R.string.focus_primary, choices.map { WeatherChoiceDialog.Option(it.pair) },
+            WeatherChoiceDialog.show(this, R.string.focus_primary, choices.map { WeatherChoiceDialog.Option(it.pair, icon = FocusRenderer.logo(it), tintIcon = false) },
                 choices.indexOf(draft.primary)) { index ->
                 val selected = choices[index]
                 draft = if (selected in draft.secondary) draft.promote(selected) else draft.copy(primary = selected).normalized()
@@ -54,7 +54,8 @@ class FocusConfigActivity : Activity() {
                     it != draft.primary && (it == current || it !in draft.secondary)
                 }
                 WeatherChoiceDialog.show(this, title, choices.map {
-                    WeatherChoiceDialog.Option(it?.pair ?: getString(R.string.focus_none))
+                    WeatherChoiceDialog.Option(it?.pair ?: getString(R.string.focus_none),
+                        icon = it?.let(FocusRenderer::logo), tintIcon = false)
                 }, choices.indexOf(current)) { choice ->
                     val list = draft.secondary.toMutableList()
                     val chosen = choices[choice]

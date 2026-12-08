@@ -15,7 +15,7 @@ import android.widget.ScrollView
 internal object WeatherChoiceDialog {
     data class Option(val label: String, val detail: String? = null, val enabled: Boolean = true,
         val preview: android.widget.RemoteViews? = null, val previewWidth: Int = 140, val previewHeight: Int = 100,
-        val icon: Int? = null)
+        val icon: Int? = null, val tintIcon: Boolean = true)
 
     fun showInfo(activity: Activity, title: Int, message: Int) {
         val dialog = Dialog(activity)
@@ -89,7 +89,7 @@ internal object WeatherChoiceDialog {
                     val mark = requireNotNull(activity.getDrawable(res)).mutate()
                     val side = SettingsUi.dp(activity, 24)
                     mark.setBounds(0, 0, side, side)
-                    mark.setTint(activity.getColor(if (option.enabled) R.color.widget_text_primary else R.color.widget_text_secondary))
+                    if (option.tintIcon) mark.setTint(activity.getColor(if (option.enabled) R.color.widget_text_primary else R.color.widget_text_secondary))
                     setCompoundDrawablesRelative(null, null, mark, null)
                 }
                 setPaddingRelative(SettingsUi.dp(activity, 12), SettingsUi.dp(activity, 8),

@@ -56,24 +56,24 @@ internal object FocusRenderer {
             change, RatesHistory.chart(context, key), stale)
     }
 
+    fun logo(instrument: RateInstrument): Int = when (instrument) {
+        RateInstrument.USD -> R.drawable.flag_us
+        RateInstrument.EUR -> R.drawable.flag_eu
+        RateInstrument.CNY -> R.drawable.focus_flag_cn
+        RateInstrument.BTC -> R.drawable.logo_btc
+        RateInstrument.ETH -> R.drawable.logo_eth_bw_circle
+        RateInstrument.GRAM -> R.drawable.logo_gram
+        RateInstrument.MNT -> R.drawable.logo_mnt
+        RateInstrument.BNB -> R.drawable.logo_bnb_circle
+        RateInstrument.SOL -> R.drawable.logo_sol_circle
+        RateInstrument.TRX -> R.drawable.logo_trx_circle
+        RateInstrument.XRP -> R.drawable.logo_xrp_circle
+        RateInstrument.DOGE -> R.drawable.logo_doge_circle
+        RateInstrument.XAUT -> R.drawable.logo_xaut_circle
+    }
+
     private fun setLogo(views: RemoteViews, id: Int, instrument: RateInstrument) {
-        val icon = when (instrument) {
-            RateInstrument.USD -> R.drawable.flag_us
-            RateInstrument.EUR -> R.drawable.flag_eu
-            RateInstrument.CNY -> R.drawable.flag_cn
-            RateInstrument.BTC -> R.drawable.logo_btc
-            RateInstrument.ETH -> R.drawable.logo_eth_bw_circle
-            RateInstrument.GRAM -> R.drawable.logo_gram
-            RateInstrument.MNT -> R.drawable.logo_mnt
-            RateInstrument.BNB -> R.drawable.logo_bnb_circle
-            RateInstrument.SOL -> R.drawable.logo_sol_circle
-            RateInstrument.TRX -> R.drawable.logo_trx_circle
-            RateInstrument.XRP -> R.drawable.logo_xrp_circle
-            RateInstrument.DOGE -> R.drawable.logo_doge_circle
-            RateInstrument.XAUT -> R.drawable.logo_xaut_circle
-        }
-        views.setImageViewResource(id, icon)
-        views.setInt(id, "setBackgroundResource", if (instrument == RateInstrument.CNY) R.drawable.bg_flag_cn_circle else 0)
+        views.setImageViewResource(id, logo(instrument))
     }
 
     private fun fitText(context: Context, views: RemoteViews, id: Int, text: String, sp: Float,
