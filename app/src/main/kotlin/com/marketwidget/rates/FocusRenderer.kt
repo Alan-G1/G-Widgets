@@ -33,6 +33,7 @@ internal object FocusRenderer {
                 RateInstrument.CNY -> 13.2
                 RateInstrument.BTC -> 92540.0
                 RateInstrument.XRP -> .7481
+                RateInstrument.DOGE -> .1428
                 RateInstrument.TRX -> .2578
                 else -> 145.0
             }
@@ -67,6 +68,7 @@ internal object FocusRenderer {
             RateInstrument.SOL -> R.drawable.logo_sol_circle
             RateInstrument.TRX -> R.drawable.logo_trx_circle
             RateInstrument.XRP -> R.drawable.logo_xrp_circle
+            RateInstrument.DOGE -> R.drawable.logo_doge_circle
         }
         views.setImageViewResource(id, icon)
         views.setInt(id, "setBackgroundResource", if (instrument == RateInstrument.CNY) R.drawable.bg_flag_cn_circle else 0)

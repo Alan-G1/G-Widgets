@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">G•Widgets</string>
     <string name="widget_name">G•Rates Classic</string>
-    <string name="widget_description">USD, EUR, CNY, GRAM, MNT, BTC, ETH, BNB, SOL, TRX and XRP prices with charts</string>
+    <string name="widget_description">USD, EUR, CNY, GRAM, MNT, BTC, ETH, BNB, SOL, TRX, XRP and DOGE prices with charts</string>
     <string name="clock_widget_name">G•Clock</string>
     <string name="clock_widget_description">Digital clocks — Classic, Discs and Plus</string>
     <string name="weather_widget_name">G•Weather</string>
