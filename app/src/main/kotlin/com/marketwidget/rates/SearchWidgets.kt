@@ -66,12 +66,12 @@ internal object SearchWidgets {
                 val tonedField = variant == SearchStyle.PLUS_II || variant == SearchStyle.PLUS_III
                 val tonedAi = variant == SearchStyle.PLUS_II
                 fun pill(toned: Boolean) = if (toned) R.drawable.search_pill_tonal else R.drawable.search_pill
-                fun ink(toned: Boolean) = context.getColor(if (toned) R.color.widget_button_bg else R.color.widget_button_text)
+                fun ink(toned: Boolean) = if (toned) R.color.widget_button_bg else R.color.widget_button_text
                 setInt(R.id.search_ai, "setBackgroundResource", pill(tonedAi))
                 setInt(R.id.search_pill_content, "setBackgroundResource", pill(tonedField))
-                setInt(R.id.search_ai, "setColorFilter", ink(tonedAi))
-                setInt(R.id.search_google, "setColorFilter", ink(tonedField))
-                setTextColor(R.id.search_field, ink(tonedField))
+                setColorStateList(R.id.search_ai, "setImageTintList", ink(tonedAi))
+                setColorStateList(R.id.search_google, "setImageTintList", ink(tonedField))
+                setColorStateList(R.id.search_field, "setTextColor", ink(tonedField))
                 setImageViewResource(R.id.search_ai, assistant.icon)
                 setContentDescription(R.id.search_ai, assistant.nameFor(context))
             }
