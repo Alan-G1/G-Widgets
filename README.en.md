@@ -7,7 +7,7 @@
 [Русский](README.md) · English
 
 ![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84)
-[![Release](https://img.shields.io/badge/version-3.0.1-blue)](https://github.com/Alan-G1/G-Widgets/releases/latest)
+[![Release](https://img.shields.io/badge/version-3.0.2-blue)](https://github.com/Alan-G1/G-Widgets/releases/latest)
 
 A collection of Android home screen widgets in Material 3 Expressive and Glass styles, with dynamic Material You colors, Google Sans, and light and dark themes.
 
