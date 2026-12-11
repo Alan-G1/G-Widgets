@@ -20,4 +20,5 @@
     <string name="glass_tone_light">Light</string>
     <string name="glass_tone_dark">Dark</string>
     <string name="glass_tone_hint">Applies to all Glass widgets, including individual styles.</string>
+    <string name="glass_preview_demo_until_capture">Preview · sample background until the first home screen capture</string>
 </resources>

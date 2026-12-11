@@ -25,13 +25,14 @@ internal object SettingsUi {
             setBackgroundColor(activity.getColor(R.color.widget_bg))
             setOnApplyWindowInsetsListener { v, insets ->
                 val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-                v.setPadding(bars.left + dp(activity, 22), bars.top + dp(activity, 24),
-                    bars.right + dp(activity, 22), bars.bottom + dp(activity, 24))
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
                 insets
             }
         }
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
+            // Design spacing belongs to the scrolling content, not the fixed viewport.
+            setPadding(dp(activity, 22), dp(activity, 24), dp(activity, 22), dp(activity, 8))
             isFocusableInTouchMode = true
         }
         scroll.addView(root, FrameLayout.LayoutParams(-1, -2))

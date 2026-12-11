@@ -20,4 +20,5 @@
     <string name="glass_tone_light">Светлый</string>
     <string name="glass_tone_dark">Тёмный</string>
     <string name="glass_tone_hint">Применяется ко всем виджетам Glass, включая индивидуальное оформление.</string>
+    <string name="glass_preview_demo_until_capture">Предпросмотр · пример обоев до первого захвата фона рабочего стола</string>
 </resources>

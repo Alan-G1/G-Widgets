@@ -106,11 +106,13 @@ class AppearanceSettingsActivity : Activity() {
         lateinit var glassControls: LinearLayout
         lateinit var materialControls: LinearLayout
         lateinit var glassHelp: LinearLayout
+        val toneControls = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         fun update() {
             val glass = draftStyle == WidgetAppearance.Style.GLASS
             styleValue.text = styleName(draftStyle)
             glassControls.visibility = if (glass) View.VISIBLE else View.GONE
             glassHelp.visibility = if (glass) View.VISIBLE else View.GONE
+            toneControls.visibility = if (glass && target == null) View.VISIBLE else View.GONE
             materialControls.visibility = if (glass) View.GONE else View.VISIBLE
             livePreview?.update(draftStyle, draft, draftBlur, draftTone)
         }
@@ -188,7 +190,8 @@ class AppearanceSettingsActivity : Activity() {
         }
         glassControls.addView(SettingsUi.button(this, R.string.glass_blur_reset) { blurSlider.value = GlassBlurSettings.DEFAULT_STEPS / 2f })
         if (target == null) {
-            root.addView(SettingsUi.label(this,getString(R.string.glass_tone_title),19f,true))
+            root.addView(toneControls, LinearLayout.LayoutParams(-1, -2))
+            toneControls.addView(SettingsUi.label(this,getString(R.string.glass_tone_title),19f,true))
             val themed = ContextThemeWrapper(this,com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar)
             val group = com.google.android.material.button.MaterialButtonToggleGroup(themed).apply {
                 isSingleSelection = true
@@ -221,8 +224,8 @@ class AppearanceSettingsActivity : Activity() {
                     }
                 }
             }
-            root.addView(group,LinearLayout.LayoutParams(-1,-2))
-            root.addView(SettingsUi.label(this,getString(R.string.glass_tone_hint),13f))
+            toneControls.addView(group,LinearLayout.LayoutParams(-1,-2))
+            toneControls.addView(SettingsUi.label(this,getString(R.string.glass_tone_hint),13f))
         }
         glassHelp = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(glassHelp,LinearLayout.LayoutParams(-1,-2))

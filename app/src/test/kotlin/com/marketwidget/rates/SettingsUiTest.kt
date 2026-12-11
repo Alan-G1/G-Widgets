@@ -70,6 +70,25 @@ class SettingsUiTest {
         assertFalse(scroll.isVerticalScrollBarEnabled)
         assertTrue(scroll.clipToPadding)
     }
+    @Test fun lastSettingsRowScrollsFullyIntoView() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val root = SettingsUi.screen(activity)
+        val scroll = root.parent as ScrollView
+        repeat(12) {
+            root.addView(View(activity), LinearLayout.LayoutParams(-1, SettingsUi.dp(activity, 80)))
+        }
+        val width = SettingsUi.dp(activity, 320)
+        val height = SettingsUi.dp(activity, 400)
+        scroll.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
+        scroll.layout(0, 0, width, height)
+        scroll.scrollTo(0, Int.MAX_VALUE)
+        assertTrue(scroll.scrollY > 0)
+        val last = root.getChildAt(root.childCount - 1)
+        assertTrue(root.top + last.bottom - scroll.scrollY <= scroll.height - scroll.paddingBottom)
+        assertEquals(SettingsUi.dp(activity, 8), root.paddingBottom)
+    }
+
     @Test fun ratesLayoutKeepsControlsWithoutOldHeaderOrScrollbar() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val scroll = activity.layoutInflater.inflate(R.layout.activity_main, null) as ScrollView

@@ -111,46 +111,19 @@ internal class GlassAppearancePreview(
         val width = (host.width * ratio).roundToInt().coerceAtLeast(1)
         val height = (host.height * ratio).roundToInt().coerceAtLeast(1)
         val source = ClockGlass.previewWallpaper?.takeUnless { it.isRecycled }
-        if (source == null) {
-            // FLAG_SHOW_WALLPAPER already composites the current wallpaper in the
-            // rounded opening. Android does not expose its pixels on a fresh install.
-            // A translucent outline is honest until a real background is captured.
-            backdrop.visibility = View.GONE
-            backdrop.setImageDrawable(null)
-            val w = (rendered.background.width * widgetScale * ratio).roundToInt().coerceAtLeast(1)
-            val h = (rendered.background.height * widgetScale * ratio).roundToInt().coerceAtLeast(1)
-            val shape = GlassPresentation.shape(rendered.layout)
-            val radius = (GlassPresentation.radius(activity,shape,rendered.background.width.toFloat(),
-                rendered.background.height.toFloat()) * widgetScale * ratio).coerceIn(0f,minOf(w,h)/2f)
-            val layer = Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(layer)
-            val rect = RectF(0f,0f,w.toFloat(),h.toFloat())
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = (activity.getColor(R.color.widget_bg) and 0xffffff) or (51 shl 24)
+        // The system can show the wallpaper before we have its pixels, but cannot
+        // supply those pixels to our blur renderer. Use an explicitly labelled demo
+        // in that case, so every slider value can still be previewed.
+        val sample = if (source == null) demoWallpaper(width, height) else {
+            Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { bitmap ->
+                val canvas = Canvas(bitmap)
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+                val zoom = maxOf(width.toFloat()/source.width, height.toFloat()/source.height)
+                val x = (width-source.width*zoom)/2f
+                val y = (height-source.height*zoom)/2f
+                canvas.drawBitmap(source, null, RectF(x,y,x+source.width*zoom,y+source.height*zoom), paint)
             }
-            canvas.drawRoundRect(rect,radius,radius,paint)
-            rect.inset(.75f,.75f)
-            paint.style = Paint.Style.STROKE
-            paint.strokeWidth = 1.5f
-            paint.shader = android.graphics.LinearGradient(0f,0f,w.toFloat(),h.toFloat(),
-                intArrayOf(0xDBFFFFFF.toInt(),0x0CFFFFFF,0x0CFFFFFF,0xBDFFFFFF.toInt()),
-                floatArrayOf(0f,.46f,.54f,1f),android.graphics.Shader.TileMode.CLAMP)
-            canvas.drawRoundRect(rect,(radius-.75f).coerceAtLeast(0f),(radius-.75f).coerceAtLeast(0f),paint)
-            rendered.background.backgroundTintList = null
-            applyBackground(BitmapDrawable(activity.resources,nestedGlass(layer,soften = false)).apply {
-                gravity = android.view.Gravity.FILL; setFilterBitmap(true)
-            })
-            label.text = activity.getString(if (showsWallpaper) R.string.glass_preview_waiting_wallpaper else R.string.glass_preview_waiting_neutral)
-            label.visibility = View.VISIBLE
-            return
         }
-        val sample = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(sample)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-        val zoom = maxOf(width.toFloat()/source.width, height.toFloat()/source.height)
-        val x = (width-source.width*zoom)/2f
-        val y = (height-source.height*zoom)/2f
-        canvas.drawBitmap(source, null, RectF(x,y,x+source.width*zoom,y+source.height*zoom), paint)
         val hostPos = IntArray(2); val widgetPos = IntArray(2)
         host.getLocationOnScreen(hostPos); rendered.background.getLocationOnScreen(widgetPos)
         val left = ((widgetPos[0]-hostPos[0])*ratio).roundToInt().coerceIn(0,width-1)
@@ -165,10 +138,39 @@ internal class GlassAppearancePreview(
             rimInsetPx = GlassPresentation.rimInset(activity, GlassPresentation.shape(rendered.layout)) * widgetScale * ratio)
         backdrop.setImageBitmap(sample)
         backdrop.visibility = View.VISIBLE
-        label.text = activity.getString(R.string.glass_blur_preview_wallpaper)
+        label.text = activity.getString(if (source == null) R.string.glass_preview_demo_until_capture
+            else R.string.glass_blur_preview_wallpaper)
         label.visibility = View.VISIBLE
         rendered.background.backgroundTintList = null
         applyBackground(BitmapDrawable(activity.resources, nestedGlass(glass)).apply { gravity = android.view.Gravity.FILL; setFilterBitmap(true) })
     }
     fun close() { host.removeCallbacks(redraw); restorePanels(); backdrop.setImageDrawable(null) }
+
+    companion object {
+        /** A deterministic, local sample with visible edges at all preview sizes. */
+        internal fun demoWallpaper(width: Int, height: Int): Bitmap {
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            canvas.save()
+            canvas.scale(width / 100f, height / 100f)
+            canvas.drawColor(0xFF202C40.toInt())
+            val colors = intArrayOf(0xFF436C89.toInt(), 0xFF9BC8C6.toInt(),
+                0xFFE0DBCC.toInt(), 0xFF7774A3.toInt())
+            for (i in colors.indices) {
+                val offset = i * 19f
+                val path = android.graphics.Path().apply {
+                    moveTo(-15f, 20f + offset)
+                    cubicTo(24f, -8f + offset, 58f, 74f + offset, 115f, 18f + offset)
+                    lineTo(115f, 120f)
+                    lineTo(-15f, 120f)
+                    close()
+                }
+                paint.color = colors[i]
+                canvas.drawPath(path, paint)
+            }
+            canvas.restore()
+            return bitmap
+        }
+    }
 }

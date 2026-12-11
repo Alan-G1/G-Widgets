@@ -63,6 +63,22 @@ class AppearancePreviewTest {
         assertEquals(android.graphics.Color.TRANSPARENT, bitmap.getPixel(50, 50))
     }
 
+    @Test fun demoWallpaperRespondsToBlurBeforeFirstCapture() {
+        val sample = GlassAppearancePreview.demoWallpaper(240, 240)
+        val region = android.graphics.Rect(20, 20, 220, 220)
+        val clear = ClockGlassImage.render(sample, region, 24f, 40f, 0)
+        val blurred = ClockGlassImage.render(sample, region, 24f, 40f, 20)
+        try {
+            assertFalse(clear.sameAs(blurred))
+            assertEquals(clear.width, blurred.width)
+            assertEquals(clear.height, blurred.height)
+        } finally {
+            clear.recycle()
+            blurred.recycle()
+            sample.recycle()
+        }
+    }
+
     @Test fun discsPreviewKeepsTheActualDialAndDefaultPreviewUsesClassicClock() {
         val target = WidgetAppearance.Target(9872, DiscsWidgetProvider::class.java.name,
             R.string.discs_widget_name, "Discs")
