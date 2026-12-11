@@ -2,4 +2,5 @@
 <resources>
     <string name="glass_tint_label">Тонировка стекла</string>
     <string name="glass_tint_hint">Одна степень тонировки для всех виджетов Glass. Светлый текст — тёмная тонировка, тёмный текст — светлая.</string>
+    <string name="appearance_reset_value">Сбросить: %1$s — %2$s</string>
 </resources>

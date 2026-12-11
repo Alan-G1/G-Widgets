@@ -4,7 +4,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.RectF
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import kotlin.math.roundToInt
 
 /** A single user-selected opacity for every Glass instance, independent of wallpaper brightness. */
@@ -13,28 +14,28 @@ internal object GlassTint {
     const val STEP = 5
     fun normalize(percent: Int): Int = ((percent.coerceIn(0, MAX_PERCENT) + STEP / 2) / STEP) * STEP
 
-    private data class Key(val radius: Float, val tone: GlassPalette.Tone, val percent: Int)
+    private data class Key(val rim: ClockGlassImage.Rim, val tone: GlassPalette.Tone, val percent: Int)
     private val cache = java.util.WeakHashMap<Bitmap, Pair<Key, Bitmap>>()
 
     internal fun color(tone: GlassPalette.Tone, percent: Int): Int =
         (normalize(percent) * 255f / 100f).roundToInt().shl(24) or
             (if (tone == GlassPalette.Tone.LIGHT) Color.BLACK else Color.WHITE).and(0xffffff)
 
-    @Synchronized fun apply(base: Bitmap, radius: Float, tone: GlassPalette.Tone, percent: Int): Bitmap {
+    @Synchronized fun apply(base: Bitmap, rim: ClockGlassImage.Rim, tone: GlassPalette.Tone, percent: Int): Bitmap {
         val amount = normalize(percent)
-        if (amount == 0) return base
-        // ClockGlassImage draws a <= 1.35px stroke at the silhouette. Leave
-        // its entire antialiased footprint and transparent outer pixels alone.
-        val inset = 2.5f
-        if (minOf(base.width, base.height) <= inset * 2) return base
-        val r = radius.coerceIn(0f, minOf(base.width, base.height) / 2f)
-        val key = Key(r, tone, amount)
+        val key = Key(rim, if (amount == 0) GlassPalette.Tone.LIGHT else tone, amount)
         cache[base]?.let { if (it.first == key && !it.second.isRecycled) return it.second }
         val result = base.copy(Bitmap.Config.ARGB_8888, true)
-        val inner = RectF(inset, inset, base.width - inset, base.height - inset)
-        val innerRadius = (r - inset).coerceAtLeast(0f)
-        Canvas(result).drawRoundRect(inner, innerRadius, innerRadius,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = GlassTint.color(tone, amount) })
+        if (amount != 0) {
+            // SRC_ATOP covers the entire existing surface, preserving the
+            // silhouette's alpha, including partially covered corner pixels.
+            // No inset, no un-tinted band and no tint outside the silhouette.
+            Canvas(result).drawPaint(Paint().apply {
+                color = GlassTint.color(tone, amount)
+                xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP)
+            })
+        }
+        ClockGlassImage.drawRim(result, rim)
         cache[base] = key to result
         return result
     }

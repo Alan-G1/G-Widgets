@@ -81,13 +81,10 @@ internal object GlassPresentation {
         else -> intArrayOf()
     }
 
-    /** Reuse the untouched captured frame; tint only the surface inside its existing rim. */
+    /** Compose the tint below the original rim from the cached surface. */
     private fun tintedFrame(context: Context, frame: ClockGlass.Frame): android.graphics.Bitmap {
-        val bounds = frame.position.bounds
-        val scale = minOf(frame.bitmap.width.toFloat() / bounds.width().coerceAtLeast(1),
-            frame.bitmap.height.toFloat() / bounds.height().coerceAtLeast(1))
-        val r = radius(context, frame.position.shape, bounds.width().toFloat(), bounds.height().toFloat()) * scale
-        return GlassTint.apply(frame.bitmap, r, WidgetAppearance.glassTone(context), WidgetAppearance.glassTint(context))
+        val rim = frame.rim ?: return frame.bitmap
+        return GlassTint.apply(frame.bitmap, rim, WidgetAppearance.glassTone(context), WidgetAppearance.glassTint(context))
     }
 
     /** Called after all geometry and content actions. One composed background per size. */

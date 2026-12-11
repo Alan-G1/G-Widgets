@@ -2,4 +2,5 @@
 <resources>
     <string name="glass_tint_label">Glass tint</string>
     <string name="glass_tint_hint">One tint level for all Glass widgets. Light text uses dark tint; dark text uses light tint.</string>
+    <string name="appearance_reset_value">Reset %1$s to %2$s</string>
 </resources>

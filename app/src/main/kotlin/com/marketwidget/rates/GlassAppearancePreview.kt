@@ -137,7 +137,7 @@ internal class GlassAppearancePreview(
         val radius = GlassPresentation.radius(activity, GlassPresentation.shape(rendered.layout),
             rendered.background.width.toFloat(), rendered.background.height.toFloat()) * widgetScale * ratio
         val lens = ClockGlassImage.LENS_SIZE_DP * activity.resources.displayMetrics.density * widgetScale * ratio
-        val glass = ClockGlassImage.render(sample, region, radius, lens, steps,
+        val glass = ClockGlassImage.renderSurface(sample, region, radius, lens, steps,
             rimInsetPx = GlassPresentation.rimInset(activity, GlassPresentation.shape(rendered.layout)) * widgetScale * ratio)
         backdrop.setImageBitmap(sample)
         backdrop.visibility = View.VISIBLE
@@ -145,8 +145,7 @@ internal class GlassAppearancePreview(
             else R.string.glass_blur_preview_wallpaper)
         label.visibility = View.VISIBLE
         rendered.background.backgroundTintList = null
-        val glassScale = minOf(glass.width.toFloat() / region.width(), glass.height.toFloat() / region.height())
-        val tinted = GlassTint.apply(glass, radius * glassScale, tone, tint)
+        val tinted = GlassTint.apply(glass.bitmap, glass.rim, tone, tint)
         applyBackground(BitmapDrawable(activity.resources, nestedGlass(tinted)).apply { gravity = android.view.Gravity.FILL; setFilterBitmap(true) })
     }
     fun close() { host.removeCallbacks(redraw); restorePanels(); backdrop.setImageDrawable(null) }

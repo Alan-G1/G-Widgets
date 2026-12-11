@@ -21,7 +21,8 @@ import android.view.accessibility.AccessibilityNodeInfo
 internal object ClockGlass {
     private const val LABEL = "G•Widgets glass · "
     data class Position(val launcher: String, val bounds: Rect, val shape: GlassPresentation.Shape)
-    data class Frame(val position: Position, val bitmap: Bitmap, val steps: Int)
+    data class Frame(val position: Position, val bitmap: Bitmap, val steps: Int,
+                     val rim: ClockGlassImage.Rim? = null)
 
     val frames = java.util.concurrent.ConcurrentHashMap<Int, Frame>()
     @Volatile var active = false
@@ -269,10 +270,10 @@ class ClockGlassService : AccessibilityService() {
                         val crop = Bitmap.createBitmap(screen, area.left, area.top, area.width(), area.height())
                         try {
                             val widget = Rect(bounds).apply { offset(-area.left, -area.top) }
-                            ClockGlass.frames[request.id] = ClockGlass.Frame(request.position,
-                                ClockGlassImage.render(crop, widget, radius, lensSize, request.steps,
-                                    WidgetRaster.budgetPixels(this@ClockGlassService) / 4,
-                                    GlassPresentation.rimInset(this@ClockGlassService, request.position.shape)), request.steps)
+                            val surface = ClockGlassImage.renderSurface(crop, widget, radius, lensSize, request.steps,
+                                WidgetRaster.budgetPixels(this@ClockGlassService) / 4,
+                                GlassPresentation.rimInset(this@ClockGlassService, request.position.shape))
+                            ClockGlass.frames[request.id] = ClockGlass.Frame(request.position, surface.bitmap, request.steps, surface.rim)
                             // A preview failure must not invalidate a successfully rendered widget.
                             runCatching { ClockGlass.rememberPreview(request.id, crop, widget) }
                         } finally {

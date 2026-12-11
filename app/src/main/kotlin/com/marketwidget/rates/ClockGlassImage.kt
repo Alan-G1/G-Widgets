@@ -29,9 +29,21 @@ internal object ClockGlassImage {
         }
     }
 
+    data class Rim(val radius: Float, val stroke: Float, val inset: Float)
+    data class Surface(val bitmap: Bitmap, val rim: Rim)
+
     fun render(crop: Bitmap, widget: Rect, radiusPx: Float, lensSizePx: Float,
                blurSteps: Int = GlassBlurSettings.DEFAULT_STEPS, maxPixels: Long = Long.MAX_VALUE,
                rimInsetPx: Float = 0f): Bitmap {
+        val surface = renderSurface(crop, widget, radiusPx, lensSizePx, blurSteps, maxPixels, rimInsetPx)
+        drawRim(surface.bitmap, surface.rim)
+        return surface.bitmap
+    }
+
+    /** The cached surface contains no rim: it can be tinted without a second screenshot. */
+    fun renderSurface(crop: Bitmap, widget: Rect, radiusPx: Float, lensSizePx: Float,
+                      blurSteps: Int = GlassBlurSettings.DEFAULT_STEPS, maxPixels: Long = Long.MAX_VALUE,
+                      rimInsetPx: Float = 0f): Surface {
         val area = widget.width().toDouble() * widget.height()
         val budgetScale = sqrt((maxPixels.coerceAtLeast(1) / area.coerceAtLeast(1.0)).coerceAtMost(1.0)).toFloat()
         val scale = minOf(1f, 960f / maxOf(widget.width(), widget.height()), budgetScale)
@@ -76,25 +88,33 @@ internal object ClockGlassImage {
 
             val stroke = maxOf(.75f, 1.35f * scale)
             val rimInset = (rimInsetPx * scale).coerceIn(0f, (minOf(width, height) / 2f - stroke).coerceAtLeast(0f))
-            val inset = stroke / 2 + rimInset
-            bounds.inset(inset, inset)
-            paint.style = Paint.Style.STROKE
-            paint.strokeWidth = stroke
-            // Give each axis equal weight, even on a wide clock.
-            val horizontal = 1f / width
-            val vertical = 1f / height
-            val gradientScale = 2f / (horizontal * horizontal + vertical * vertical)
-            paint.shader = LinearGradient(
-                0f, 0f, horizontal * gradientScale, vertical * gradientScale,
-                intArrayOf(0xDBFFFFFF.toInt(), 0x0CFFFFFF, 0x0CFFFFFF, 0xBDFFFFFF.toInt()),
-                floatArrayOf(0f, .46f, .54f, 1f), Shader.TileMode.CLAMP
-            )
-            val innerRadius = (radius - inset).coerceAtLeast(0f)
-            canvas.drawRoundRect(bounds, innerRadius, innerRadius, paint)
-            return result
+            return Surface(result, Rim(radius, stroke, stroke / 2 + rimInset))
         } finally {
             texture.recycle()
         }
+    }
+
+    /** Keep the original stroke width, geometry and gradient exactly. */
+    fun drawRim(bitmap: Bitmap, rim: Rim) {
+        val width = bitmap.width
+        val height = bitmap.height
+        val bounds = RectF(0f, 0f, width.toFloat(), height.toFloat())
+        bounds.inset(rim.inset, rim.inset)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = rim.stroke
+        }
+        // Give each axis equal weight, even on a wide clock.
+        val horizontal = 1f / width
+        val vertical = 1f / height
+        val gradientScale = 2f / (horizontal * horizontal + vertical * vertical)
+        paint.shader = LinearGradient(
+            0f, 0f, horizontal * gradientScale, vertical * gradientScale,
+            intArrayOf(0xDBFFFFFF.toInt(), 0x0CFFFFFF, 0x0CFFFFFF, 0xBDFFFFFF.toInt()),
+            floatArrayOf(0f, .46f, .54f, 1f), Shader.TileMode.CLAMP
+        )
+        val innerRadius = (rim.radius - rim.inset).coerceAtLeast(0f)
+        Canvas(bitmap).drawRoundRect(bounds, innerRadius, innerRadius, paint)
     }
 
     /** Filter long white resize handles from the wallpaper sample before blurring. */
