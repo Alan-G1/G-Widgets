@@ -36,6 +36,38 @@ class SearchWidgetsTest {
         assertTrue(intent.hasCategory(android.content.Intent.CATEGORY_BROWSABLE))
     }
 
+    @Test fun chooserFollowsIndividualWidgetAppearance() {
+        val glassId = 94530
+        val materialId = 94531
+        val oldStyle = WidgetAppearance.style(context)
+        val oldBlur = WidgetAppearance.blur(context)
+        try {
+            WidgetAppearance.saveStyle(context, null, WidgetAppearance.Style.MATERIAL, 4)
+            WidgetAppearance.saveStyle(context, glassId, WidgetAppearance.Style.GLASS, 4)
+            assertFalse(SearchChoiceActivity.usesGlass(context, null))
+            assertTrue(SearchChoiceActivity.usesGlass(context, glassId))
+            WidgetAppearance.saveStyle(context, null, WidgetAppearance.Style.GLASS, 4)
+            WidgetAppearance.saveStyle(context, materialId, WidgetAppearance.Style.MATERIAL, 4)
+            assertTrue(SearchChoiceActivity.usesGlass(context, null))
+            assertFalse(SearchChoiceActivity.usesGlass(context, materialId))
+        } finally {
+            WidgetAppearance.inheritStyle(context, glassId)
+            WidgetAppearance.inheritStyle(context, materialId)
+            WidgetAppearance.saveStyle(context, null, oldStyle, oldBlur)
+        }
+    }
+
+    @Test fun chooserFallbackRemainsTranslucentAndIncreasesContrast() {
+        for (tone in GlassPalette.Tone.entries) {
+            val blur = SearchChoiceActivity.surfaceColor(tone, true)
+            val fallback = SearchChoiceActivity.surfaceColor(tone, false)
+            assertTrue(android.graphics.Color.alpha(blur) in 1..254)
+            assertTrue(android.graphics.Color.alpha(fallback) in 1..254)
+            assertTrue(android.graphics.Color.alpha(fallback) > android.graphics.Color.alpha(blur))
+            assertEquals(blur and 0xffffff, fallback and 0xffffff)
+        }
+    }
+
     @Test fun allSearchIconsInflateAndDraw() {
         val icons = SearchAi.entries.map { it.icon } + listOf(
             R.drawable.ic_search_google, R.drawable.ic_search_lens, R.drawable.ic_search_magnifier)

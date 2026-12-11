@@ -59,7 +59,9 @@ class WidgetActionActivity : Activity() {
                 CALENDAR -> openCalendar()
                 WEATHER -> openWeather()
                 SEARCH_GOOGLE -> SearchActions.google(this)
-                SEARCH_FIELD -> open(Intent(this, SearchChoiceActivity::class.java)) // Existing widget shortcuts.
+                SEARCH_FIELD -> open(Intent(this, SearchChoiceActivity::class.java)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,
+                        intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID))) // Existing widget shortcuts.
                 SEARCH_LENS -> SearchActions.lens(this)
                 SEARCH_AI -> SearchActions.ai(this, SearchWidgets.selected(this, intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)))
                 else -> false

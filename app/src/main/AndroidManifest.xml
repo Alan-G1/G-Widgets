@@ -120,7 +120,7 @@
             android:taskAffinity="com.marketwidget.rates.searchchoice"
             android:excludeFromRecents="true"
             android:noHistory="true"
-            android:theme="@style/Theme.Material3.DayNight.Dialog" />
+            android:theme="@style/SearchChoiceTheme" />
         <activity android:name=".LensActionActivity"
             android:exported="false"
             android:taskAffinity="com.marketwidget.rates.lens"
