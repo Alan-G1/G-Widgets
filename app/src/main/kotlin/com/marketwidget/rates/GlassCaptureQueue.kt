@@ -25,6 +25,15 @@ internal class GlassCaptureQueue {
         }.minByOrNull { failures[it.id]?.count ?: 0 }
     }
 
+    /** Earliest useful follow-up scan; null means all visible frames are current. */
+    fun nextReadyAt(visible: List<Request>, needsFrame: (Request) -> Boolean): Long? =
+        visible.asSequence().filter(needsFrame).mapNotNull { request ->
+            val observation = observed[request.id]?.takeIf { it.request == request }
+                ?: return@mapNotNull null
+            maxOf(observation.since + STABLE_MS,
+                failures[request.id]?.takeIf { it.request == request }?.retryAt ?: 0L)
+        }.minOrNull()
+
     fun complete(request: Request, success: Boolean, now: Long) {
         if (success) {
             failures.remove(request.id)
@@ -41,6 +50,6 @@ internal class GlassCaptureQueue {
     fun reset() { observed.clear(); failures.clear() }
 
     companion object {
-        const val STABLE_MS = 650L
+        const val STABLE_MS = 250L
     }
 }

@@ -25,10 +25,10 @@ class GlassCaptureQueueTest {
             assertNull(queue.select(listOf(old), 0, needs))
             assertNull(queue.select(listOf(moving), 1000, needs))
             assertNull(queue.select(listOf(moved), 1400, needs))
-            assertNull(queue.select(listOf(moved), 2049, needs))
-            assertEquals(moved, queue.select(listOf(moved), 2050, needs))
+            assertNull(queue.select(listOf(moved), 1649, needs))
+            assertEquals(moved, queue.select(listOf(moved), 1650, needs))
             assertNull(queue.select(listOf(resized), 2100, needs))
-            assertEquals(resized, queue.select(listOf(resized), 2750, needs))
+            assertEquals(resized, queue.select(listOf(resized), 2350, needs))
         }
     }
 
@@ -40,7 +40,7 @@ class GlassCaptureQueueTest {
         var clockCaptured = false
         val needs: (GlassCaptureQueue.Request) -> Boolean = { it != clock || !clockCaptured }
         assertNull(queue.select(visible, 0, needs))
-        assertEquals(weather, queue.select(visible, 650, needs))
+        assertEquals(weather, queue.select(visible, 250, needs))
         queue.complete(weather, false, 700)
         assertEquals(clock, queue.select(visible, 2500, needs))
         clockCaptured = true
@@ -59,10 +59,10 @@ class GlassCaptureQueueTest {
         val old = request()
         val changed = request(x = 150, steps = 10)
         queue.select(listOf(old), 0) { true }
-        assertEquals(old, queue.select(listOf(old), 650) { true })
+        assertEquals(old, queue.select(listOf(old), 250) { true })
         queue.complete(old, false, 700)
         assertNull(queue.select(listOf(changed), 800) { true })
-        assertEquals(changed, queue.select(listOf(changed), 1450) { true })
+        assertEquals(changed, queue.select(listOf(changed), 1050) { true })
     }
 
     @Test fun leavingHomeRequiresFreshStableObservation() {
@@ -71,16 +71,29 @@ class GlassCaptureQueueTest {
         queue.select(listOf(item), 0) { true }
         queue.leaveHome()
         assertNull(queue.select(listOf(item), 9000) { true })
-        assertEquals(item, queue.select(listOf(item), 9650) { true })
+        assertEquals(item, queue.select(listOf(item), 9250) { true })
         assertNull(queue.select(emptyList(), 10000) { true })
         assertNull(queue.select(listOf(item), 11000) { true })
+    }
+
+    @Test fun schedulesFollowUpAtStabilityDeadlineInsteadOfIdleInterval() {
+        val queue = GlassCaptureQueue()
+        val item = request()
+        val visible = listOf(item)
+        assertNull(queue.select(visible, 1000) { true })
+        assertEquals(1250L, queue.nextReadyAt(visible) { true }!!)
+        assertNull(queue.select(visible, 1249) { true })
+        assertEquals(item, queue.select(visible, 1250) { true })
+        queue.complete(item, false, 1300)
+        assertEquals(3300L, queue.nextReadyAt(visible) { true }!!)
+        assertNull(queue.nextReadyAt(visible) { false })
     }
 
     @Test fun repeatedFailuresKeepRetryDelayBounded() {
         val queue = GlassCaptureQueue()
         val item = request()
         queue.select(listOf(item), 0) { true }
-        var now = 650L
+        var now = 250L
         for (delay in listOf(2000L, 4000L, 8000L, 16000L, 30000L, 30000L)) {
             assertEquals(item, queue.select(listOf(item), now) { true })
             queue.complete(item, false, now)

@@ -123,7 +123,7 @@ class ClockGlassService : AccessibilityService() {
         // but never traverse an unrelated app's accessibility tree.
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
             (event.packageName?.toString() != homePackage || homePackage == null)) return
-        if (pending == null) scheduleRefresh(250L)
+        if (pending == null) scheduleRefresh(100L)
     }
 
     override fun onInterrupt() {
@@ -146,7 +146,7 @@ class ClockGlassService : AccessibilityService() {
         return super.onUnbind(intent)
     }
 
-    private fun scheduleRefresh(delay: Long = 650L) {
+    private fun scheduleRefresh(delay: Long = 100L) {
         if (!connected) return
         val at = SystemClock.uptimeMillis() + delay.coerceAtLeast(0L)
         // Frequent launcher content/clock events must not indefinitely postpone a scan.
@@ -204,27 +204,29 @@ class ClockGlassService : AccessibilityService() {
         val requests = visible.map { (id, position) ->
             GlassCaptureQueue.Request(id, position, WidgetAppearance.blur(this, id))
         }
-        val request = queue.select(requests, now) { candidate ->
+        val needsFrame: (GlassCaptureQueue.Request) -> Boolean = { candidate ->
             val cached = ClockGlass.frames[candidate.id]
             cached == null || cached.position != candidate.position || cached.steps != candidate.steps
         }
+        val request = queue.select(requests, now, needsFrame)
         if (request == null || now < nextAllowedAt) {
-            // Only check coordinates on the active home screen, never take a
-            // screenshot for an unchanged widget. Keep a slower scan for
-            // launchers which do not announce a move/resize.
+            // Recheck moving widgets as soon as their stability window expires,
+            // rather than waiting for the idle scan. Failed captures retain backoff.
             if (visible.isNotEmpty() || WidgetAppearance.targets(this).any { WidgetAppearance.isGlass(this, it.id) }) {
-                scheduleRefresh(if (request != null) maxOf(250L, nextAllowedAt - now) else 1500L)
+                val readyAt = queue.nextReadyAt(requests, needsFrame)
+                val delay = if (readyAt == null) 1500L
+                    else (maxOf(readyAt, nextAllowedAt) - now).coerceIn(50L, 1500L)
+                scheduleRefresh(delay)
             }
             return
         }
         pending = request
-        nextAllowedAt = now + 1800L
         ClockGlass.clearing = request.id
         val clearDeadline = now + 850L
         handler.postDelayed({ if (pending === request) finishCapture() }, 2400L)
         try {
             ClockGlass.redraw(this, request.id)
-            handler.postDelayed({ capture(request, clearDeadline) }, 200L)
+            handler.postDelayed({ capture(request, clearDeadline) }, 150L)
         } catch (_: RuntimeException) {
             finishCapture()
         }
@@ -244,6 +246,9 @@ class ClockGlassService : AccessibilityService() {
             else finishCapture()
             return
         }
+        // AOSP limits screenshot requests to one per 333 ms. Measure the
+        // cooldown from the actual call (not the start of clearing RemoteViews).
+        nextAllowedAt = SystemClock.uptimeMillis() + 500L
         try {
             takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
             override fun onSuccess(result: ScreenshotResult) {
