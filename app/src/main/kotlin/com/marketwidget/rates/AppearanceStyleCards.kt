@@ -25,7 +25,7 @@ internal class AppearanceStyleCards(
 
     init {
         orientation = HORIZONTAL
-        baselineAligned = false
+        setBaselineAligned(false)
         for (style in WidgetAppearance.Style.entries) {
             val title = activity.getString(if (style == WidgetAppearance.Style.MATERIAL)
                 R.string.glass_style_material else R.string.glass_style_glass)
