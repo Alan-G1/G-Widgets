@@ -12,6 +12,8 @@ import android.graphics.Bitmap
 import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
+import android.os.SystemClock
 import android.view.Display
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
@@ -71,13 +73,16 @@ internal object ClockGlass {
 
 /** Captures only when the default home screen is foreground and our cleared widget is visible. */
 class ClockGlassService : AccessibilityService() {
-    private data class Capture(val id: Int, val position: ClockGlass.Position, val steps: Int)
     private val handler = Handler(Looper.getMainLooper())
-    private val refresh = Runnable { refreshVisibleClock() }
-    private var pending: Capture? = null
+    private var refreshAt = Long.MAX_VALUE
+    private val refresh = Runnable {
+        refreshAt = Long.MAX_VALUE
+        refreshVisibleWidgets()
+    }
+    private var pending: GlassCaptureQueue.Request? = null
     private var connected = false
     private var homePackage: String? = null
-    private val failed = mutableMapOf<Int, Capture>()
+    private val queue = GlassCaptureQueue()
     private var nextAllowedAt = 0L
     private val wallpapers by lazy { WallpaperManager.getInstance(this) }
     private val wallpaperListener = WallpaperManager.OnColorsChangedListener { _, which ->
@@ -86,14 +91,14 @@ class ClockGlassService : AccessibilityService() {
             finishCapture()
             val oldIds = ClockGlass.frames.keys.toList()
             ClockGlass.frames.clear()
-            failed.clear()
+            queue.reset()
             oldIds.forEach { ClockGlass.redraw(this, it) }
             scheduleRefresh()
         }
     }
 
     private val appearanceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-        failed.clear()
+        queue.reset()
         val materialIds = ClockGlass.frames.keys.filter { !WidgetAppearance.isGlass(this, it) }.toIntArray()
         materialIds.forEach { ClockGlass.frames.remove(it) }
         ClockGlass.clearPreview(materialIds)
@@ -114,9 +119,11 @@ class ClockGlassService : AccessibilityService() {
         if (!connected) return
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || homePackage == null)
             homePackage = resolveHomePackage()
-        // Ignore content changes from other apps without scanning their node trees.
-        if (event.packageName?.toString() != homePackage || homePackage == null) return
-        if (pending == null) scheduleRefresh()
+        // A window transition can also mean leaving home. Recheck the root,
+        // but never traverse an unrelated app's accessibility tree.
+        if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+            (event.packageName?.toString() != homePackage || homePackage == null)) return
+        if (pending == null) scheduleRefresh(250L)
     }
 
     override fun onInterrupt() {
@@ -129,6 +136,8 @@ class ClockGlassService : AccessibilityService() {
         ClockGlass.clearPreview()
         WidgetAppearance.prefs(this).unregisterOnSharedPreferenceChangeListener(appearanceListener)
         handler.removeCallbacksAndMessages(null)
+        refreshAt = Long.MAX_VALUE
+        queue.reset()
         wallpapers.removeOnColorsChangedListener(wallpaperListener)
         val oldIds = ClockGlass.frames.keys.toList()
         ClockGlass.frames.clear()
@@ -137,11 +146,14 @@ class ClockGlassService : AccessibilityService() {
         return super.onUnbind(intent)
     }
 
-    private fun scheduleRefresh() {
+    private fun scheduleRefresh(delay: Long = 650L) {
         if (!connected) return
+        val at = SystemClock.uptimeMillis() + delay.coerceAtLeast(0L)
+        // Frequent launcher content/clock events must not indefinitely postpone a scan.
+        if (at >= refreshAt) return
         handler.removeCallbacks(refresh)
-        val cooldown = nextAllowedAt - android.os.SystemClock.uptimeMillis()
-        handler.postDelayed(refresh, maxOf(850L, cooldown))
+        refreshAt = at
+        handler.postAtTime(refresh, at)
     }
 
     private fun resolveHomePackage(): String? {
@@ -150,11 +162,13 @@ class ClockGlassService : AccessibilityService() {
             ?.activityInfo?.packageName
     }
 
-    private fun visibleClocks(clearedOnly: Boolean = false): Map<Int, ClockGlass.Position> {
-        if (getSystemService(KeyguardManager::class.java).isKeyguardLocked) return emptyMap()
-        val launcher = resolveHomePackage() ?: return emptyMap()
-        val root = rootInActiveWindow ?: return emptyMap()
-        if (root.packageName?.toString() != launcher) return emptyMap()
+    /** Null means home is not active; an empty map means home has no visible Glass markers. */
+    private fun visibleWidgets(clearedOnly: Boolean = false): Map<Int, ClockGlass.Position>? {
+        if (!getSystemService(PowerManager::class.java).isInteractive ||
+            getSystemService(KeyguardManager::class.java).isKeyguardLocked) return null
+        val launcher = homePackage ?: resolveHomePackage()?.also { homePackage = it } ?: return null
+        val root = rootInActiveWindow ?: return null
+        if (root.packageName?.toString() != launcher) return null
         val viewport = Rect().also(root::getBoundsInScreen)
         val manager = AppWidgetManager.getInstance(this)
         val result = mutableMapOf<Int, ClockGlass.Position>()
@@ -179,26 +193,55 @@ class ClockGlassService : AccessibilityService() {
         return result
     }
 
-    private fun refreshVisibleClock() {
+    private fun refreshVisibleWidgets() {
         if (!connected || pending != null) return
-        val request = visibleClocks().entries.map { (id, position) ->
-            Capture(id, position, WidgetAppearance.blur(this, id))
-        }.firstOrNull { request ->
-            val cached = ClockGlass.frames[request.id]
-            (cached == null || cached.position != request.position || cached.steps != request.steps) && failed[request.id] != request
-        } ?: return
+        val visible = visibleWidgets()
+        if (visible == null) {
+            queue.leaveHome()
+            return // Resume on the next launcher/window event; no background polling.
+        }
+        val now = SystemClock.uptimeMillis()
+        val requests = visible.map { (id, position) ->
+            GlassCaptureQueue.Request(id, position, WidgetAppearance.blur(this, id))
+        }
+        val request = queue.select(requests, now) { candidate ->
+            val cached = ClockGlass.frames[candidate.id]
+            cached == null || cached.position != candidate.position || cached.steps != candidate.steps
+        }
+        if (request == null || now < nextAllowedAt) {
+            // Only check coordinates on the active home screen, never take a
+            // screenshot for an unchanged widget. Keep a slower scan for
+            // launchers which do not announce a move/resize.
+            if (visible.isNotEmpty() || WidgetAppearance.targets(this).any { WidgetAppearance.isGlass(this, it.id) }) {
+                scheduleRefresh(if (request != null) maxOf(250L, nextAllowedAt - now) else 1500L)
+            }
+            return
+        }
         pending = request
-        nextAllowedAt = android.os.SystemClock.uptimeMillis() + 1800L
+        nextAllowedAt = now + 1800L
         ClockGlass.clearing = request.id
-        ClockGlass.redraw(this, request.id)
-        handler.postDelayed({ capture(request) }, 200L)
-        handler.postDelayed({ if (pending === request) finishCapture() }, 1200L)
+        val clearDeadline = now + 850L
+        handler.postDelayed({ if (pending === request) finishCapture() }, 2400L)
+        try {
+            ClockGlass.redraw(this, request.id)
+            handler.postDelayed({ capture(request, clearDeadline) }, 200L)
+        } catch (_: RuntimeException) {
+            finishCapture()
+        }
     }
 
-    private fun capture(request: Capture) {
+    private fun capture(request: GlassCaptureQueue.Request, clearDeadline: Long) {
         if (pending !== request) return
-        if (visibleClocks(clearedOnly = true)[request.id] != request.position) {
+        if (WidgetAppearance.blur(this, request.id) != request.steps ||
+            visibleWidgets()?.get(request.id) != request.position) {
             finishCapture()
+            return
+        }
+        if (visibleWidgets(clearedOnly = true)?.get(request.id) != request.position) {
+            // RemoteViews may need more than one frame to apply on a busy launcher.
+            if (SystemClock.uptimeMillis() < clearDeadline)
+                handler.postDelayed({ capture(request, clearDeadline) }, 100L)
+            else finishCapture()
             return
         }
         try {
@@ -206,7 +249,7 @@ class ClockGlassService : AccessibilityService() {
             override fun onSuccess(result: ScreenshotResult) {
                 val buffer = result.hardwareBuffer
                 try {
-                    if (pending !== request || WidgetAppearance.blur(this@ClockGlassService, request.id) != request.steps || visibleClocks(clearedOnly = true)[request.id] != request.position) return
+                    if (pending !== request || WidgetAppearance.blur(this@ClockGlassService, request.id) != request.steps || visibleWidgets(clearedOnly = true)?.get(request.id) != request.position) return
                     val screen = Bitmap.wrapHardwareBuffer(buffer, result.colorSpace) ?: return
                     try {
                         val bounds = request.position.bounds
@@ -251,9 +294,13 @@ class ClockGlassService : AccessibilityService() {
         val request = pending ?: return
         pending = null
         ClockGlass.clearing = null
-        ClockGlass.redraw(this, request.id)
         val cached = ClockGlass.frames[request.id]
-        if (cached == null || cached.position != request.position || cached.steps != request.steps) failed[request.id] = request
-        scheduleRefresh()
+        queue.complete(request, cached != null && cached.position == request.position && cached.steps == request.steps,
+            SystemClock.uptimeMillis())
+        try {
+            ClockGlass.redraw(this, request.id)
+        } finally {
+            scheduleRefresh()
+        }
     }
 }
