@@ -30,6 +30,70 @@ class RatesOptimizationTest {
         }
     }
 
+    @Test fun legacySevenAssetTemplateIsReplacedWithoutTouchingExistingWidgets() {
+        val defaults = RatesStore.prefs(context)
+        val old = 9082
+        val fresh = 9083
+        defaults.edit().clear().commit()
+        RatesPreferences.delete(context, old)
+        RatesPreferences.delete(context, fresh)
+        try {
+            // Create an independent configured instance, then simulate an
+            // upgrade from the previous release with the old global template.
+            val original = RatesPreferences.prefs(context, old)
+            val oldEdit = original.edit().putString("instrument_order_v1",
+                RateInstrument.entries.joinToString(",") { it.quoteKey })
+            val legacyEdit = defaults.edit().remove("rates_defaults_v3")
+                .putBoolean("rates_defaults_v2", true)
+                .putString("instrument_order_v1", RateInstrument.entries.joinToString(",") { it.quoteKey })
+                .putString("chart_period_v1", RatePeriod.MONTH.name)
+                .putString("fiat_source_v1", FiatSource.MOEX.name)
+                .putString(RateInstrument.BTC.quoteKey, "123")
+            for (instrument in RateInstrument.entries) {
+                oldEdit.putBoolean(instrument.showKey, instrument.legacyDefaultVisible)
+                legacyEdit.putBoolean(instrument.showKey, instrument.legacyDefaultVisible)
+            }
+            oldEdit.commit()
+            legacyEdit.commit()
+            assertEquals(RateInstrument.entries.filter { it.legacyDefaultVisible },
+                RatesPreferences.visible(context, old))
+            assertEquals(RatesPreferences.defaultSelection, RatesPreferences.visible(context, fresh))
+            assertEquals(RatePeriod.MONTH, RatesPreferences.period(context, fresh))
+            assertEquals(FiatSource.MOEX, RatesPreferences.source(context, fresh))
+            assertEquals("123", defaults.getString(RateInstrument.BTC.quoteKey, null))
+            // A later explicit edit of the new-widget template must survive.
+            defaults.edit().putBoolean(RateInstrument.USD.showKey, true).commit()
+            assertTrue(RateInstrument.USD in RatesPreferences.visible(context))
+            assertFalse(RateInstrument.USD in RatesPreferences.visible(context, fresh))
+        } finally {
+            RatesPreferences.delete(context, old)
+            RatesPreferences.delete(context, fresh)
+            defaults.edit().clear().commit()
+        }
+    }
+
+    @Test fun migrationPreservesNonFactorySelectionsAndOrders() {
+        val defaults = RatesStore.prefs(context)
+        val id = 9084
+        try {
+            for (customOrder in listOf(false, true)) {
+                defaults.edit().clear().commit()
+                RatesPreferences.delete(context, id)
+                val order = if (customOrder) RateInstrument.entries.reversed() else RateInstrument.entries.toList()
+                val edit = defaults.edit().putBoolean("rates_defaults_v2", true)
+                    .putString("instrument_order_v1", order.joinToString(",") { it.quoteKey })
+                val selection = if (customOrder) RateInstrument.entries.filter { it.legacyDefaultVisible }
+                    else listOf(RateInstrument.ETH, RateInstrument.XAUT)
+                for (instrument in RateInstrument.entries) edit.putBoolean(instrument.showKey, instrument in selection)
+                edit.commit()
+                assertEquals(order.filter { it in selection }, RatesPreferences.visible(context, id))
+            }
+        } finally {
+            RatesPreferences.delete(context, id)
+            defaults.edit().clear().commit()
+        }
+    }
+
     @Test fun widgetSettingsMigrateAndRemainIndependent() {
         val first = 401
         val second = 402

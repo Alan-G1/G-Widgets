@@ -47,6 +47,7 @@ internal object RatesPreferences {
     private const val PERIOD = "chart_period_v1"
     private const val SOURCE = "fiat_source_v1"
     private const val DEFAULTS_VERSION = "rates_defaults_v2"
+    private const val FOUR_ASSET_DEFAULTS_VERSION = "rates_defaults_v3"
     internal val defaultSelection = listOf(RateInstrument.BTC, RateInstrument.ETH, RateInstrument.GRAM, RateInstrument.XAUT)
 
     fun decodeOrder(raw: String?): List<RateInstrument> {
@@ -77,6 +78,23 @@ internal object RatesPreferences {
                 (if (legacy) RateInstrument.entries.toList() else decodeOrder(null)).joinToString(",") { it.quoteKey })
             for (instrument in RateInstrument.entries) if (!defaults.contains(instrument.showKey))
                 edit.putBoolean(instrument.showKey, if (legacy) instrument.legacyDefaultVisible else instrument.defaultVisible)
+            edit.apply()
+        }
+        if (!defaults.getBoolean(FOUR_ASSET_DEFAULTS_VERSION, false)) {
+            // Previous releases copied the old factory selection into the new
+            // widget template. Upgrade only that recognizable legacy preset,
+            // not a different user selection or a customized order.
+            val legacySelection = RateInstrument.entries.all {
+                defaults.getBoolean(it.showKey, it.defaultVisible) == it.legacyDefaultVisible
+            }
+            val legacyOrder = decodeOrder(defaults.getString(ORDER, null)) == RateInstrument.entries.toList()
+            val edit = defaults.edit().putBoolean(FOUR_ASSET_DEFAULTS_VERSION, true)
+            if (legacySelection && legacyOrder) {
+                edit.putString(ORDER, decodeOrder(null).joinToString(",") { it.quoteKey })
+                RateInstrument.entries.forEach { edit.putBoolean(it.showKey, it.defaultVisible) }
+            }
+            // Never rewrite per-widget preferences, chart periods, sources or
+            // cached quote/history data. The migration runs only once.
             edit.apply()
         }
         if (id == null) return defaults
