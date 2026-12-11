@@ -1,6 +1,11 @@
 # G•Widgets
 
 <p align="center">
+  <img src="docs/images/glass-color.png" width="49%" alt="Glass widgets - color">
+  <img src="docs/images/glass-mono.png" width="49%" alt="Glass widgets - monochrome">
+</p>
+
+<p align="center">
   <img src="docs/images/readme-header.png" width="100%" alt="G•Widgets widgets preview">
 </p>
 

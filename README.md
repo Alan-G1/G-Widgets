@@ -1,6 +1,11 @@
 # G•Widgets
 
 <p align="center">
+  <img src="docs/images/glass-color.png" width="49%" alt="Виджеты Glass — цветной вариант">
+  <img src="docs/images/glass-mono.png" width="49%" alt="Виджеты Glass — монохромный вариант">
+</p>
+
+<p align="center">
   <img src="docs/images/readme-header.png" width="100%" alt="Предпросмотр виджетов G•Widgets">
 </p>
 
