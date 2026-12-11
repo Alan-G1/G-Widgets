@@ -105,27 +105,26 @@ class AppearanceSettingsActivity : Activity() {
         root.addView(SettingsUi.label(this, title, 17f, true))
         val dp = { value: Int -> SettingsUi.dp(this, value) }
 
-        lateinit var styleValue: TextView
+        lateinit var styleCards: AppearanceStyleCards
         lateinit var glassControls: LinearLayout
         lateinit var materialControls: LinearLayout
         lateinit var glassHelp: LinearLayout
         val toneControls = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         fun update() {
             val glass = draftStyle == WidgetAppearance.Style.GLASS
-            styleValue.text = styleName(draftStyle)
+            styleCards.select(draftStyle)
             glassControls.visibility = if (glass) View.VISIBLE else View.GONE
             glassHelp.visibility = if (glass) View.VISIBLE else View.GONE
             toneControls.visibility = if (glass && target == null) View.VISIBLE else View.GONE
             materialControls.visibility = if (glass) View.GONE else View.VISIBLE
             livePreview?.update(draftStyle, draft, draftBlur, draftTone, draftTint)
         }
-        styleValue = SettingsUi.preference(this, root, R.string.glass_style_label, styleName(draftStyle)) {
-            val styles = WidgetAppearance.Style.entries
-            WeatherChoiceDialog.show(this, R.string.glass_style_label, styles.map { WeatherChoiceDialog.Option(styleName(it)) }, draftStyle.ordinal) {
-                draftStyle = styles[it]
-                update()
-            }
+        root.addView(SettingsUi.label(this, getString(R.string.glass_style_label), 19f, true))
+        styleCards = AppearanceStyleCards(this, draftStyle) { style ->
+            draftStyle = style
+            update()
         }
+        root.addView(styleCards, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
 
         val preview = FrameLayout(this).apply {
             background = GradientDrawable().apply { setColor(Color.TRANSPARENT); cornerRadius = dp(24).toFloat() }
