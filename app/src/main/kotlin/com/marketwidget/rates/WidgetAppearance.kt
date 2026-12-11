@@ -21,6 +21,10 @@ internal object WidgetAppearance {
     fun saveGlassTone(context: Context, tone: GlassPalette.Tone) {
         prefs(context).edit().putString("glass_tone",tone.name).apply()
     }
+    fun glassTint(context: Context): Int = GlassTint.normalize(prefs(context).getInt("glass_tint", 0))
+    fun saveGlassTint(context: Context, percent: Int) {
+        prefs(context).edit().putInt("glass_tint", GlassTint.normalize(percent)).apply()
+    }
     fun styleOverride(context: Context, id: Int): Style? = prefs(context).getString(styleKey(id), null)?.let { value -> Style.entries.firstOrNull { it.name == value } }
     fun style(context: Context, id: Int? = null): Style = id?.let { styleOverride(context, it) } ?: Style.entries.firstOrNull { it.name == prefs(context).getString(styleKey(null), null) } ?: Style.MATERIAL
     fun isGlass(context: Context, id: Int) = style(context, id) == Style.GLASS

@@ -23,6 +23,7 @@ class AppearanceSettingsActivity : Activity() {
     private var draftStyle = WidgetAppearance.Style.MATERIAL
     private var draftBlur = GlassBlurSettings.DEFAULT_STEPS
     private var draftTone = GlassPalette.Tone.LIGHT
+    private var draftTint = 0
     private var serviceStatus: TextView? = null
     private var livePreview: GlassAppearancePreview? = null
 
@@ -38,6 +39,7 @@ class AppearanceSettingsActivity : Activity() {
             draftBlur = state?.getInt("blur") ?: WidgetAppearance.blur(this, target?.id)
             draftTone = state?.getString("glass_tone")?.let { name -> GlassPalette.Tone.entries.firstOrNull { it.name == name } }
                 ?: WidgetAppearance.glassTone(this)
+            draftTint = state?.getInt("glass_tint") ?: WidgetAppearance.glassTint(this)
             editor(target)
         }
     }
@@ -47,7 +49,7 @@ class AppearanceSettingsActivity : Activity() {
         if (!intent.hasExtra(SCOPE)) overview()
         else {
             serviceStatus?.text = serviceText()
-            livePreview?.update(draftStyle, draft, draftBlur, draftTone)
+            livePreview?.update(draftStyle, draft, draftBlur, draftTone, draftTint)
         }
     }
 
@@ -56,6 +58,7 @@ class AppearanceSettingsActivity : Activity() {
         outState.putString("style", draftStyle.name)
         outState.putInt("blur", draftBlur)
         outState.putString("glass_tone",draftTone.name)
+        outState.putInt("glass_tint",draftTint)
         super.onSaveInstanceState(outState)
     }
 
@@ -114,7 +117,7 @@ class AppearanceSettingsActivity : Activity() {
             glassHelp.visibility = if (glass) View.VISIBLE else View.GONE
             toneControls.visibility = if (glass && target == null) View.VISIBLE else View.GONE
             materialControls.visibility = if (glass) View.GONE else View.VISIBLE
-            livePreview?.update(draftStyle, draft, draftBlur, draftTone)
+            livePreview?.update(draftStyle, draft, draftBlur, draftTone, draftTint)
         }
         styleValue = SettingsUi.preference(this, root, R.string.glass_style_label, styleName(draftStyle)) {
             val styles = WidgetAppearance.Style.entries
@@ -175,7 +178,7 @@ class AppearanceSettingsActivity : Activity() {
         materialControls.addView(materialSlider, LinearLayout.LayoutParams(-1, dp(64)))
         materialSlider.addOnChangeListener { bar, selected, _ ->
             draft = selected.toInt(); materialValue.text = percent(draft); bar.stateDescription = percent(draft)
-            livePreview?.update(draftStyle, draft, draftBlur, draftTone)
+            livePreview?.update(draftStyle, draft, draftBlur, draftTone, draftTint)
         }
         materialControls.addView(SettingsUi.label(this, getString(if (showsWallpaper) R.string.appearance_contrast_hint else R.string.appearance_contrast_fallback), 13f))
         glassControls.addView(SettingsUi.label(this, getString(R.string.glass_blur_label), 19f, true))
@@ -186,7 +189,7 @@ class AppearanceSettingsActivity : Activity() {
         blurSlider.addOnChangeListener { bar, selected, _ ->
             draftBlur = GlassBlurSettings.normalize((selected * 2).roundToInt())
             blurValue.text = blurPercent(draftBlur); bar.stateDescription = blurPercent(draftBlur)
-            livePreview?.update(draftStyle, draft, draftBlur, draftTone)
+            livePreview?.update(draftStyle, draft, draftBlur, draftTone, draftTint)
         }
         glassControls.addView(SettingsUi.button(this, R.string.glass_blur_reset) { blurSlider.value = GlassBlurSettings.DEFAULT_STEPS / 2f })
         if (target == null) {
@@ -220,12 +223,25 @@ class AppearanceSettingsActivity : Activity() {
                     val index = choices.indexOfFirst { it.id == checkedId }
                     if (index >= 0) {
                         draftTone = GlassPalette.Tone.entries[index]
-                        livePreview?.update(draftStyle,draft,draftBlur,draftTone)
+                        livePreview?.update(draftStyle,draft,draftBlur,draftTone,draftTint)
                     }
                 }
             }
             toneControls.addView(group,LinearLayout.LayoutParams(-1,-2))
             toneControls.addView(SettingsUi.label(this,getString(R.string.glass_tone_hint),13f))
+            toneControls.addView(SettingsUi.label(this,getString(R.string.glass_tint_label),19f,true))
+            val tintValue = SettingsUi.label(this, percent(draftTint), 20f, true)
+            toneControls.addView(tintValue)
+            val tintSlider = slider(0f, GlassTint.MAX_PERCENT.toFloat(), GlassTint.STEP.toFloat(),
+                draftTint.toFloat(), R.string.glass_tint_label) { percent(draftTint) }
+            toneControls.addView(tintSlider, LinearLayout.LayoutParams(-1, dp(64)))
+            tintSlider.addOnChangeListener { bar, selected, _ ->
+                draftTint = GlassTint.normalize(selected.toInt())
+                tintValue.text = percent(draftTint)
+                bar.stateDescription = percent(draftTint)
+                livePreview?.update(draftStyle, draft, draftBlur, draftTone, draftTint)
+            }
+            toneControls.addView(SettingsUi.label(this,getString(R.string.glass_tint_hint),13f))
         }
         glassHelp = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(glassHelp,LinearLayout.LayoutParams(-1,-2))
@@ -236,6 +252,7 @@ class AppearanceSettingsActivity : Activity() {
             if (target == null) {
                 WidgetAppearance.saveDefault(this, draft)
                 WidgetAppearance.saveGlassTone(this,draftTone)
+                WidgetAppearance.saveGlassTint(this,draftTint)
             } else WidgetAppearance.saveOverride(this, target.id, draft)
             WidgetAppearance.saveStyle(this, target?.id, draftStyle, draftBlur)
             WidgetAppearance.refresh(this, target?.id, includeOverrides = true)

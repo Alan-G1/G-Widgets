@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glass_tint_label">Glass tint</string>
+    <string name="glass_tint_hint">One tint level for all Glass widgets. Light text uses dark tint; dark text uses light tint.</string>
+</resources>

@@ -81,6 +81,15 @@ internal object GlassPresentation {
         else -> intArrayOf()
     }
 
+    /** Reuse the untouched captured frame; tint only the surface inside its existing rim. */
+    private fun tintedFrame(context: Context, frame: ClockGlass.Frame): android.graphics.Bitmap {
+        val bounds = frame.position.bounds
+        val scale = minOf(frame.bitmap.width.toFloat() / bounds.width().coerceAtLeast(1),
+            frame.bitmap.height.toFloat() / bounds.height().coerceAtLeast(1))
+        val r = radius(context, frame.position.shape, bounds.width().toFloat(), bounds.height().toFloat()) * scale
+        return GlassTint.apply(frame.bitmap, r, WidgetAppearance.glassTone(context), WidgetAppearance.glassTint(context))
+    }
+
     /** Called after all geometry and content actions. One composed background per size. */
     fun finish(context: Context, views: RemoteViews, id: Int?, width: Float, height: Float, variants: Int = 1) {
         if (id == null) return
@@ -99,7 +108,8 @@ internal object GlassPresentation {
             if (ClockGlass.clearing != id) runCatching { GlassPanels.restoreInk(context,views,ids) }
             return
         }
-        val frame = ClockGlass.frames[id]?.bitmap ?: return
+        val captured = ClockGlass.frames[id] ?: return
+        val frame = tintedFrame(context, captured)
         val face = if (spec.shape == Shape.CIRCLE || spec.shape == Shape.SQUARE) R.id.analog_face else android.R.id.background
         try {
             val excluded = if (spec.material == R.layout.widget_search_plus) SearchWidgets.glassExcluded(SearchWidgets.style(context,id)) else emptySet()
@@ -125,7 +135,8 @@ internal object GlassPresentation {
         views.setColorStateList(backgroundId, "setBackgroundTintList",
             if (clearing || bitmap != null) 0 else WidgetAppearance.colorResource(WidgetAppearance.effective(context, id)))
         views.setViewVisibility(R.id.glass_content, if (clearing) View.INVISIBLE else View.VISIBLE)
-        if (bitmap == null || innerIds(spec.material).isEmpty()) views.setImageViewBitmap(R.id.glass_texture, bitmap)
+        if (bitmap == null || innerIds(spec.material).isEmpty())
+            views.setImageViewBitmap(R.id.glass_texture, if (bitmap == null) null else tintedFrame(context, requireNotNull(frame)))
         views.setViewVisibility(R.id.glass_texture, if (bitmap == null) View.GONE else View.VISIBLE)
         if (spec.material == R.layout.widget_pulse || spec.material == R.layout.widget_pulse_bundled) {
             if (AnalogClockViews.face(context, id) == AnalogFace.PULSE_II && bitmap != null)

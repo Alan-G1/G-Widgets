@@ -31,6 +31,7 @@ internal class GlassAppearancePreview(
     private var savedPanels = emptyList<SavedPanel>()
     private var restoreInk: (() -> Unit)? = null
     private var tone = GlassPalette.Tone.LIGHT
+    private var tint = 0
     private fun restorePanels() {
         for (panel in savedPanels) {
             panel.view.background = panel.background
@@ -81,8 +82,10 @@ internal class GlassAppearancePreview(
         }
     }
 
-    fun update(style: WidgetAppearance.Style, transparency: Int, steps: Int, tone: GlassPalette.Tone) {
+    fun update(style: WidgetAppearance.Style, transparency: Int, steps: Int, tone: GlassPalette.Tone,
+               tint: Int = WidgetAppearance.glassTint(activity)) {
         this.tone = tone
+        this.tint = tint
         this.style = style
         this.transparency = transparency
         this.steps = steps
@@ -142,7 +145,9 @@ internal class GlassAppearancePreview(
             else R.string.glass_blur_preview_wallpaper)
         label.visibility = View.VISIBLE
         rendered.background.backgroundTintList = null
-        applyBackground(BitmapDrawable(activity.resources, nestedGlass(glass)).apply { gravity = android.view.Gravity.FILL; setFilterBitmap(true) })
+        val glassScale = minOf(glass.width.toFloat() / region.width(), glass.height.toFloat() / region.height())
+        val tinted = GlassTint.apply(glass, radius * glassScale, tone, tint)
+        applyBackground(BitmapDrawable(activity.resources, nestedGlass(tinted)).apply { gravity = android.view.Gravity.FILL; setFilterBitmap(true) })
     }
     fun close() { host.removeCallbacks(redraw); restorePanels(); backdrop.setImageDrawable(null) }
 
