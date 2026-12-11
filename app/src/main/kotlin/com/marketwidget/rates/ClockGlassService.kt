@@ -200,6 +200,9 @@ class ClockGlassService : AccessibilityService() {
             queue.leaveHome()
             return // Resume on the next launcher/window event; no background polling.
         }
+        // Also detect a changed palette on returning to home if an OEM
+        // does not deliver the resource configuration callback promptly.
+        WidgetPaletteMonitor.checkSoon(applicationContext)
         val now = SystemClock.uptimeMillis()
         val requests = visible.map { (id, position) ->
             GlassCaptureQueue.Request(id, position, WidgetAppearance.blur(this, id))
