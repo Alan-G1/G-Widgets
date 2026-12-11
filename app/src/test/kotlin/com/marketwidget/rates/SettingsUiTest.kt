@@ -82,7 +82,7 @@ class SettingsUiTest {
         scroll.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
         scroll.layout(0, 0, width, height)
-        scroll.scrollTo(0, Int.MAX_VALUE)
+        scroll.scrollTo(0, root.height)
         assertTrue(scroll.scrollY > 0)
         val last = root.getChildAt(root.childCount - 1)
         assertTrue(root.top + last.bottom - scroll.scrollY <= scroll.height - scroll.paddingBottom)
