@@ -3,25 +3,25 @@
     android:id="@+id/weather_settings_root"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:fillViewport="true" android:clipToPadding="true" android:scrollbars="none"
-    android:background="@color/widget_bg"
+    android:background="@color/settings_surface"
     android:paddingStart="22dp" android:paddingEnd="22dp" android:paddingTop="24dp" android:paddingBottom="24dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:focusableInTouchMode="true" android:paddingBottom="18dp">
         <ImageButton android:id="@+id/weather_back" android:layout_width="48dp" android:layout_height="48dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_settings_back" android:tint="@color/widget_text_primary"
+            android:src="@drawable/ic_settings_back" android:tint="@color/settings_on_surface"
             android:contentDescription="@string/weather_back" />
         <TextView android:fontFamily="@font/google_sans" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="12dp" android:background="@drawable/bg_eyebrow"
             android:paddingStart="13dp" android:paddingEnd="13dp" android:paddingTop="7dp" android:paddingBottom="7dp"
             android:text="@string/weather_settings_eyebrow" android:textSize="10sp" android:textStyle="bold"
-            android:textColor="@color/widget_text_secondary" android:letterSpacing="0.08" />
+            android:textColor="@color/settings_on_surface_variant" android:letterSpacing="0.08" />
         <TextView android:fontFamily="@font/google_sans" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="18dp" android:text="@string/weather_settings_title"
-            android:textColor="@color/widget_text_primary" android:textSize="30sp" android:textStyle="bold" />
+            android:textColor="@color/settings_on_surface" android:textSize="30sp" android:textStyle="bold" />
         <TextView android:fontFamily="@font/google_sans" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="9dp" android:text="@string/weather_settings_subtitle"
-            android:textColor="@color/widget_text_secondary" android:textSize="17sp" />
+            android:textColor="@color/settings_on_surface_variant" android:textSize="17sp" />
         <LinearLayout android:id="@+id/weather_source_picker"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" android:layout_marginTop="16dp" />
@@ -30,22 +30,22 @@
             android:layout_marginTop="8dp" android:text="@string/weather_save"
             android:visibility="gone" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="26dp" android:orientation="vertical" android:background="@drawable/bg_settings_hero"
+            android:layout_marginTop="26dp" android:orientation="vertical" android:background="@drawable/bg_settings_surface_card"
             android:padding="16dp">
             <TextView android:id="@+id/weather_current_city" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp" android:textColor="@color/widget_hero_on" android:textSize="14sp"
+                android:layout_marginBottom="12dp" android:textColor="@color/settings_on_surface" android:textSize="14sp"
                 android:fontFamily="@font/google_sans" android:textFontWeight="500" android:visibility="gone" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:minHeight="58dp" android:orientation="horizontal" android:gravity="center_vertical"
                 android:background="@drawable/bg_city_search" android:paddingStart="16dp" android:paddingEnd="12dp">
                 <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_city_search"
-                    android:tint="@color/widget_text_secondary" android:importantForAccessibility="no" />
+                    android:tint="@color/settings_on_surface_variant" android:importantForAccessibility="no" />
                 <EditText android:fontFamily="@font/google_sans" android:id="@+id/weather_query" android:layout_width="0dp" android:layout_weight="1"
                     android:layout_height="wrap_content" android:layout_marginStart="12dp" android:minHeight="56dp"
                     android:background="@null" android:paddingTop="8dp" android:paddingBottom="8dp"
                     android:hint="@string/weather_search_hint" android:inputType="textCapWords"
                     android:imeOptions="actionSearch" android:singleLine="true" android:maxLength="100"
-                    android:textColor="@color/widget_text_primary" android:textColorHint="@color/widget_text_secondary"
+                    android:textColor="@color/settings_on_surface" android:textColorHint="@color/settings_on_surface_variant"
                     android:textSize="16sp" />
             </LinearLayout>
             <Button android:id="@+id/weather_search" style="@style/ExpressiveFilledButton"
@@ -54,19 +54,19 @@
         </LinearLayout>
         <TextView android:fontFamily="@font/google_sans" android:id="@+id/weather_search_status" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="18dp" android:text="@string/weather_search_initial"
-            android:textColor="@color/widget_text_secondary" android:textSize="14sp" android:accessibilityLiveRegion="polite" />
+            android:textColor="@color/settings_on_surface_variant" android:textSize="14sp" android:accessibilityLiveRegion="polite" />
         <ProgressBar android:id="@+id/weather_loading" android:layout_width="28dp" android:layout_height="28dp"
             android:layout_marginTop="14dp" android:layout_gravity="center_horizontal"
-            android:indeterminateTint="@color/widget_text_primary" android:visibility="gone" />
+            android:indeterminateTint="@color/settings_on_surface" android:visibility="gone" />
         <TextView android:fontFamily="@font/google_sans" android:id="@+id/weather_results_title" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="24dp" android:layout_marginBottom="12dp" android:text="@string/weather_search_results"
-            android:textColor="@color/widget_text_secondary" android:textSize="12sp" android:letterSpacing="0.10"
+            android:textColor="@color/settings_on_surface_variant" android:textSize="12sp" android:letterSpacing="0.10"
             android:textStyle="bold" android:visibility="gone" />
         <LinearLayout android:id="@+id/weather_results" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" />
         <TextView android:fontFamily="@font/google_sans" android:id="@+id/weather_attribution" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="24dp" android:gravity="center" android:minHeight="48dp"
-            android:text="@string/weather_attribution" android:textColor="@color/widget_text_secondary" android:textSize="12sp"
+            android:text="@string/weather_attribution" android:textColor="@color/settings_on_surface_variant" android:textSize="12sp"
             android:background="?android:attr/selectableItemBackground" android:clickable="true" android:focusable="true" />
     </LinearLayout>
 </ScrollView>

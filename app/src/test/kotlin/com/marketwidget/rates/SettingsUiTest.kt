@@ -167,7 +167,7 @@ class SettingsUiTest {
             assertTrue(button.background is android.graphics.drawable.RippleDrawable)
             assertFalse(button.isAllCaps)
             assertTrue(button.minimumHeight >= SettingsUi.dp(activity, 56))
-            assertEquals(activity.getColor(R.color.widget_button_text), button.currentTextColor)
+            assertEquals(activity.getColor(R.color.settings_on_primary), button.currentTextColor)
             button.isEnabled = false
             assertNotEquals(activity.getColor(R.color.widget_button_text), button.currentTextColor)
         }

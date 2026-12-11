@@ -76,7 +76,7 @@ internal class WidgetTapApp(private val activity: Activity, private val id: Int,
             setPadding(pad, pad, pad, pad)
             background = GradientDrawable().apply {
                 cornerRadius = SettingsUi.dp(activity, 28).toFloat()
-                setColor(activity.getColor(R.color.widget_card_surface))
+                setColor(activity.getColor(R.color.settings_card))
             }
         }
         panel.addView(SettingsUi.label(activity, activity.getString(R.string.widget_open_on_tap), 22f, true))
@@ -95,7 +95,7 @@ internal class WidgetTapApp(private val activity: Activity, private val id: Int,
                 row.setCompoundDrawablesRelative(icon, null, null, null)
                 row.background = if (item.component == selected) GradientDrawable().apply {
                     cornerRadius = pad.toFloat()
-                    setColor(activity.getColor(R.color.widget_hero_pill))
+                    setColor(activity.getColor(R.color.settings_selected))
                 } else null
                 return row
             }

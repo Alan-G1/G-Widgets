@@ -6,7 +6,7 @@
     android:clipToPadding="true"
     android:scrollbars="none"
     android:fillViewport="true"
-    android:background="@color/widget_bg"
+    android:background="@color/settings_surface"
     android:paddingStart="22dp"
     android:paddingTop="24dp"
     android:paddingEnd="22dp"
@@ -20,13 +20,13 @@
 
         <ImageButton android:id="@+id/rates_back" android:layout_width="48dp"
             android:layout_height="48dp" android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_settings_back" android:tint="@color/widget_text_primary"
+            android:src="@drawable/ic_settings_back" android:tint="@color/settings_on_surface"
             android:contentDescription="@string/weather_back" />
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:background="@drawable/bg_settings_hero"
+            android:background="@drawable/bg_settings_surface_card"
             android:orientation="vertical"
             android:padding="20dp">
 
@@ -34,7 +34,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/rates_settings_eyebrow"
-                android:textColor="@color/widget_hero_on"
+                android:textColor="@color/settings_on_surface"
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.08" />
@@ -44,27 +44,27 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:text="@string/rates_settings_title"
-                android:textColor="@color/widget_hero_on"
+                android:textColor="@color/settings_on_surface"
                 android:textSize="21sp"
                 android:textStyle="bold" />
 
             <TextView android:id="@+id/rates_scope" android:fontFamily="@font/google_sans"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" android:textSize="12sp"
-                android:textColor="@color/widget_hero_on" />
+                android:textColor="@color/settings_on_surface" />
 
             <TextView android:fontFamily="@font/google_sans"
                 android:id="@+id/selection_count"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:background="@drawable/bg_count_pill"
+                android:background="@drawable/bg_settings_selected"
                 android:paddingStart="12dp"
                 android:paddingTop="6dp"
                 android:paddingEnd="12dp"
                 android:paddingBottom="6dp"
                 android:text=""
-                android:textColor="@color/widget_hero_on"
+                android:textColor="@color/settings_on_surface"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -73,22 +73,22 @@
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="18dp" android:layout_marginBottom="8dp"
             android:text="@string/rates_source_title" android:textSize="14sp"
-            android:textStyle="bold" android:textColor="@color/widget_text_primary" />
+            android:textStyle="bold" android:textColor="@color/settings_on_surface" />
         <LinearLayout android:id="@+id/rates_source_buttons"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="horizontal" />
         <TextView android:id="@+id/rates_source_hint" android:fontFamily="@font/google_sans"
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:textColor="@color/widget_text_secondary" android:textSize="12sp" />
+            android:layout_marginTop="8dp" android:textColor="@color/settings_on_surface_variant" android:textSize="12sp" />
         <TextView android:fontFamily="@font/google_sans"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="8dp" android:text="@string/rates_refresh_interval"
-            android:textColor="@color/widget_text_secondary" android:textSize="12sp" />
+            android:textColor="@color/settings_on_surface_variant" android:textSize="12sp" />
         <TextView android:fontFamily="@font/google_sans"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="18dp" android:layout_marginBottom="8dp"
             android:text="@string/rates_period_title" android:textSize="14sp"
-            android:textStyle="bold" android:textColor="@color/widget_text_primary" />
+            android:textStyle="bold" android:textColor="@color/settings_on_surface" />
         <LinearLayout android:id="@+id/rates_period_buttons"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="horizontal" />
@@ -100,7 +100,7 @@
             android:layout_marginTop="30dp"
             android:layout_marginBottom="12dp"
             android:text="@string/rates_instruments"
-            android:textColor="@color/widget_text_secondary"
+            android:textColor="@color/settings_on_surface_variant"
             android:textSize="12sp"
             android:textStyle="bold"
             android:letterSpacing="0.10" />
@@ -108,7 +108,7 @@
         <TextView android:fontFamily="@font/google_sans"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="@string/rates_reorder_hint" android:textSize="12sp"
-            android:textColor="@color/widget_text_secondary" android:layout_marginBottom="12dp" />
+            android:textColor="@color/settings_on_surface_variant" android:layout_marginBottom="12dp" />
         <LinearLayout android:id="@+id/rates_order_list"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical">
@@ -116,7 +116,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_instrument_card"
+            android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
             android:minHeight="82dp"
             android:orientation="horizontal"
@@ -143,7 +143,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="USD / RUB"
-                    android:textColor="@color/widget_text_primary"
+                    android:textColor="@color/settings_on_surface"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -152,7 +152,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="@string/rates_instrument_usd"
-                    android:textColor="@color/widget_text_secondary"
+                    android:textColor="@color/settings_on_surface_variant"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -170,7 +170,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_instrument_card"
+            android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
             android:minHeight="82dp"
             android:orientation="horizontal"
@@ -197,7 +197,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="EUR / RUB"
-                    android:textColor="@color/widget_text_primary"
+                    android:textColor="@color/settings_on_surface"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -206,7 +206,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="@string/rates_instrument_eur"
-                    android:textColor="@color/widget_text_secondary"
+                    android:textColor="@color/settings_on_surface_variant"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -224,7 +224,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_instrument_card"
+            android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
             android:minHeight="82dp"
             android:orientation="horizontal"
@@ -251,7 +251,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="CNY / RUB"
-                    android:textColor="@color/widget_text_primary"
+                    android:textColor="@color/settings_on_surface"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -260,7 +260,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="@string/rates_instrument_cny"
-                    android:textColor="@color/widget_text_secondary"
+                    android:textColor="@color/settings_on_surface_variant"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -278,7 +278,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_instrument_card"
+            android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
             android:minHeight="82dp"
             android:orientation="horizontal"
@@ -305,7 +305,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="XAUT / USDT"
-                    android:textColor="@color/widget_text_primary"
+                    android:textColor="@color/settings_on_surface"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -314,7 +314,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="@string/rates_instrument_xaut"
-                    android:textColor="@color/widget_text_secondary"
+                    android:textColor="@color/settings_on_surface_variant"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -332,7 +332,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_instrument_card"
+            android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
             android:minHeight="82dp"
             android:orientation="horizontal"
@@ -359,7 +359,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="GRAM / USDT"
-                    android:textColor="@color/widget_text_primary"
+                    android:textColor="@color/settings_on_surface"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -368,7 +368,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="@string/rates_instrument_gram"
-                    android:textColor="@color/widget_text_secondary"
+                    android:textColor="@color/settings_on_surface_variant"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -386,7 +386,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_instrument_card"
+            android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
             android:minHeight="82dp"
             android:orientation="horizontal"
@@ -413,7 +413,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="MNT / USDT"
-                    android:textColor="@color/widget_text_primary"
+                    android:textColor="@color/settings_on_surface"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -422,7 +422,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="@string/rates_instrument_mnt"
-                    android:textColor="@color/widget_text_secondary"
+                    android:textColor="@color/settings_on_surface_variant"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -440,7 +440,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_instrument_card"
+            android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
             android:minHeight="82dp"
             android:orientation="horizontal"
@@ -467,7 +467,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="BTC / USDT"
-                    android:textColor="@color/widget_text_primary"
+                    android:textColor="@color/settings_on_surface"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -476,7 +476,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="@string/rates_instrument_btc"
-                    android:textColor="@color/widget_text_secondary"
+                    android:textColor="@color/settings_on_surface_variant"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -494,7 +494,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_instrument_card"
+            android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
             android:minHeight="82dp"
             android:orientation="horizontal"
@@ -521,7 +521,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="ETH / USDT"
-                    android:textColor="@color/widget_text_primary"
+                    android:textColor="@color/settings_on_surface"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -530,7 +530,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="@string/rates_instrument_eth"
-                    android:textColor="@color/widget_text_secondary"
+                    android:textColor="@color/settings_on_surface_variant"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -548,7 +548,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_instrument_card"
+            android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
             android:minHeight="82dp"
             android:orientation="horizontal"
@@ -575,7 +575,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="BNB / USDT"
-                    android:textColor="@color/widget_text_primary"
+                    android:textColor="@color/settings_on_surface"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -584,7 +584,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="@string/rates_instrument_bnb"
-                    android:textColor="@color/widget_text_secondary"
+                    android:textColor="@color/settings_on_surface_variant"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -602,7 +602,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_instrument_card"
+            android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
             android:minHeight="82dp"
             android:orientation="horizontal"
@@ -629,7 +629,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="SOL / USDT"
-                    android:textColor="@color/widget_text_primary"
+                    android:textColor="@color/settings_on_surface"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -638,7 +638,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="@string/rates_instrument_sol"
-                    android:textColor="@color/widget_text_secondary"
+                    android:textColor="@color/settings_on_surface_variant"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -656,7 +656,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_instrument_card"
+            android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
             android:minHeight="82dp"
             android:orientation="horizontal"
@@ -683,7 +683,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="TRX / USDT"
-                    android:textColor="@color/widget_text_primary"
+                    android:textColor="@color/settings_on_surface"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -692,7 +692,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="@string/rates_instrument_trx"
-                    android:textColor="@color/widget_text_secondary"
+                    android:textColor="@color/settings_on_surface_variant"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -710,7 +710,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_instrument_card"
+            android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
             android:minHeight="82dp"
             android:orientation="horizontal"
@@ -737,7 +737,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="XRP / USDT"
-                    android:textColor="@color/widget_text_primary"
+                    android:textColor="@color/settings_on_surface"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -746,7 +746,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="@string/rates_instrument_xrp"
-                    android:textColor="@color/widget_text_secondary"
+                    android:textColor="@color/settings_on_surface_variant"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -764,7 +764,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_instrument_card"
+            android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
             android:minHeight="82dp"
             android:orientation="horizontal"
@@ -791,7 +791,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="DOGE / USDT"
-                    android:textColor="@color/widget_text_primary"
+                    android:textColor="@color/settings_on_surface"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -800,7 +800,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="@string/rates_instrument_doge"
-                    android:textColor="@color/widget_text_secondary"
+                    android:textColor="@color/settings_on_surface_variant"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -821,7 +821,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/rates_crypto_request_hint"
-            android:textColor="@color/widget_text_secondary"
+            android:textColor="@color/settings_on_surface_variant"
             android:textSize="14sp" />
 
         <Button android:id="@+id/rates_new_defaults" style="@style/ExpressiveFilledButton"
@@ -843,7 +843,7 @@
             android:layout_marginTop="18dp"
             android:gravity="center"
             android:text="@string/rates_autosave"
-            android:textColor="@color/widget_text_secondary"
+            android:textColor="@color/settings_on_surface_variant"
             android:textSize="12sp" />
 
     </LinearLayout>

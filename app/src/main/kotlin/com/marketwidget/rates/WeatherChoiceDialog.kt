@@ -27,7 +27,7 @@ internal object WeatherChoiceDialog {
             accessibilityPaneTitle = activity.getString(title)
             background = GradientDrawable().apply {
                 cornerRadius = SettingsUi.dp(activity, 28).toFloat()
-                setColor(activity.getColor(R.color.widget_card_surface))
+                setColor(activity.getColor(R.color.settings_card))
             }
         }
         root.addView(SettingsUi.label(activity, activity.getString(title), 22f, true))
@@ -58,7 +58,7 @@ internal object WeatherChoiceDialog {
             accessibilityPaneTitle = activity.getString(title)
             background = GradientDrawable().apply {
                 cornerRadius = SettingsUi.dp(activity, 28).toFloat()
-                setColor(activity.getColor(R.color.widget_card_surface))
+                setColor(activity.getColor(R.color.settings_card))
             }
         }
         root.addView(SettingsUi.label(activity, activity.getString(title), 22f, true).apply {
@@ -71,16 +71,16 @@ internal object WeatherChoiceDialog {
                 text = option.label
                 textSize = 17f
                 typeface = activity.resources.getFont(R.font.google_sans)
-                setTextColor(activity.getColor(if (option.enabled) R.color.widget_text_primary else R.color.widget_text_secondary))
+                setTextColor(activity.getColor(if (option.enabled) R.color.settings_on_surface else R.color.settings_on_surface_variant))
                 buttonTintList = ColorStateList(
                     arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-                    intArrayOf(activity.getColor(R.color.widget_button_bg), activity.getColor(R.color.widget_text_secondary)))
+                    intArrayOf(activity.getColor(R.color.settings_primary), activity.getColor(R.color.settings_on_surface_variant)))
                 isChecked = index == selected
                 isEnabled = option.enabled
                 if (index == selected) {
                     background = GradientDrawable().apply {
                         cornerRadius = SettingsUi.dp(activity, 20).toFloat()
-                        setColor(activity.getColor(R.color.widget_hero_pill))
+                        setColor(activity.getColor(R.color.settings_selected))
                     }
                 }
                 minimumHeight = SettingsUi.dp(activity, 56)
@@ -89,7 +89,7 @@ internal object WeatherChoiceDialog {
                     val mark = requireNotNull(activity.getDrawable(res)).mutate()
                     val side = SettingsUi.dp(activity, 24)
                     mark.setBounds(0, 0, side, side)
-                    if (option.tintIcon) mark.setTint(activity.getColor(if (option.enabled) R.color.widget_text_primary else R.color.widget_text_secondary))
+                    if (option.tintIcon) mark.setTint(activity.getColor(if (option.enabled) R.color.settings_on_surface else R.color.settings_on_surface_variant))
                     setCompoundDrawablesRelative(null, null, mark, null)
                 }
                 setPaddingRelative(SettingsUi.dp(activity, 12), SettingsUi.dp(activity, 8),

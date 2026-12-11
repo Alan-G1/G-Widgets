@@ -99,8 +99,8 @@ class RatesSettingsActivity : Activity() {
             val selected = RatesPreferences.source(this, widgetId)
             for ((source, button) in buttons) {
                 button.isSelected = source == selected
-                button.setBackgroundResource(if (button.isSelected) R.drawable.bg_count_pill else R.drawable.bg_instrument_card)
-                button.setTextColor(getColor(R.color.widget_text_primary))
+                button.setBackgroundResource(if (button.isSelected) R.drawable.bg_settings_selected else R.drawable.bg_settings_card)
+                button.setTextColor(getColor(R.color.settings_on_surface))
             }
             hint.setText(if (selected == FiatSource.MOEX) R.string.rates_source_moex_hint else R.string.rates_period_hint)
         }
@@ -137,8 +137,8 @@ class RatesSettingsActivity : Activity() {
             val selected = RatesPreferences.period(this, widgetId)
             for ((period, button) in buttons) {
                 button.isSelected = period == selected
-                button.setBackgroundResource(if (button.isSelected) R.drawable.bg_count_pill else R.drawable.bg_instrument_card)
-                button.setTextColor(getColor(R.color.widget_text_primary))
+                button.setBackgroundResource(if (button.isSelected) R.drawable.bg_settings_selected else R.drawable.bg_settings_card)
+                button.setTextColor(getColor(R.color.settings_on_surface))
             }
         }
         for ((period, button) in buttons) button.setOnClickListener {
@@ -207,7 +207,7 @@ class RatesSettingsActivity : Activity() {
         for ((instrument, card) in cards) {
             val handle = ImageButton(this).apply {
                 setImageResource(R.drawable.ic_rates_drag)
-                imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.widget_text_secondary))
+                imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.settings_on_surface_variant))
                 setBackgroundResource(android.R.color.transparent)
                 contentDescription = getString(R.string.rates_reorder_item, instrument.pair)
                 layoutParams = LinearLayout.LayoutParams(SettingsUi.dp(this@RatesSettingsActivity, 48), SettingsUi.dp(this@RatesSettingsActivity, 48))

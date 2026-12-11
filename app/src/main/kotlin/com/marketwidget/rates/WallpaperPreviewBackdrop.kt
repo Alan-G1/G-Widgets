@@ -26,7 +26,7 @@ internal object WallpaperPreviewBackdrop {
         window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         window.setFormat(PixelFormat.TRANSLUCENT)
         window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = activity.getColor(R.color.widget_bg) }
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = activity.getColor(R.color.settings_surface) }
         val backdrop = object : Drawable() {
             override fun draw(canvas: Canvas) {
                 val viewport = RectF(bounds)

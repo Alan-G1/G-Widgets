@@ -75,7 +75,7 @@ class AnalogClockConfigActivity : Activity() {
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(getColor(R.color.widget_bg))
+            setBackgroundColor(getColor(R.color.settings_surface))
             setPadding(dp(16), dp(12), dp(16), dp(12))
         }
         setContentView(root)
@@ -88,7 +88,7 @@ class AnalogClockConfigActivity : Activity() {
         root.addView(TextView(this).apply {
             typeface = resources.getFont(R.font.google_sans)
             setText(R.string.analog_choose_face)
-            setTextColor(getColor(R.color.widget_text_primary))
+            setTextColor(getColor(R.color.settings_on_surface))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 25f)
             gravity = Gravity.CENTER
             isAccessibilityHeading = true
@@ -103,7 +103,7 @@ class AnalogClockConfigActivity : Activity() {
             gravity = Gravity.CENTER_HORIZONTAL
             background = GradientDrawable().apply {
                 cornerRadius = dp(24).toFloat()
-                setColor(getColor(R.color.widget_card_surface))
+                setColor(getColor(R.color.settings_card))
             }
             setPadding(dp(12), dp(16), dp(12), dp(16))
         }
@@ -146,7 +146,7 @@ class AnalogClockConfigActivity : Activity() {
                 isClickable = true
                 contentDescription = getString(label)
                 background = RippleDrawable(
-                    ColorStateList.valueOf(getColor(R.color.widget_divider)), null,
+                    ColorStateList.valueOf(getColor(R.color.settings_outline)), null,
                     GradientDrawable().apply { setColor(android.graphics.Color.WHITE); cornerRadius = dp(16).toFloat() })
             }
             val host = FrameLayout(this)
@@ -161,7 +161,7 @@ class AnalogClockConfigActivity : Activity() {
                 typeface = resources.getFont(R.font.google_sans)
                 setText(label)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
-                setTextColor(getColor(R.color.widget_text_primary))
+                setTextColor(getColor(R.color.settings_on_surface))
                 gravity = Gravity.CENTER
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 setPadding(0, dp(14), 0, 0)

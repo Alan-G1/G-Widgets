@@ -142,7 +142,7 @@ class AppearanceSettingsActivity : Activity() {
             dp(rendered.size.height.toInt().coerceAtLeast(1)), Gravity.CENTER))
         root.addView(preview, LinearLayout.LayoutParams(-1, dp((rendered.size.height * scale).toInt() + 40)))
         val showsWallpaper = WallpaperPreviewBackdrop.install(this, root, preview, dp(24).toFloat())
-        if (!showsWallpaper) (preview.background as GradientDrawable).setColor(getColor(R.color.widget_divider))
+        if (!showsWallpaper) (preview.background as GradientDrawable).setColor(getColor(R.color.settings_outline))
         val caption = SettingsUi.label(this, "", 13f)
         root.addView(caption)
         val excluded = if (previewTarget?.provider == SearchPlusProvider::class.java.name)
@@ -162,9 +162,9 @@ class AppearanceSettingsActivity : Activity() {
                 tickVisibilityMode = TickVisibilityMode.TICK_VISIBILITY_HIDDEN
                 contentDescription = getString(label)
                 stateDescription = description()
-                trackActiveTintList = ColorStateList.valueOf(getColor(R.color.widget_button_bg))
-                trackInactiveTintList = ColorStateList.valueOf(getColor(R.color.widget_divider))
-                thumbTintList = ColorStateList.valueOf(getColor(R.color.widget_button_bg))
+                trackActiveTintList = ColorStateList.valueOf(getColor(R.color.settings_primary))
+                trackInactiveTintList = ColorStateList.valueOf(getColor(R.color.settings_outline))
+                thumbTintList = ColorStateList.valueOf(getColor(R.color.settings_primary))
                 trackHeight = dp(12)
                 minimumHeight = dp(48)
             }
@@ -207,10 +207,10 @@ class AppearanceSettingsActivity : Activity() {
                     minimumHeight = dp(48)
                     val states = arrayOf(intArrayOf(android.R.attr.state_checked),intArrayOf())
                     backgroundTintList = ColorStateList(states,intArrayOf(
-                        getColor(R.color.widget_button_bg),getColor(R.color.widget_bg)))
+                        getColor(R.color.settings_primary),getColor(R.color.settings_surface)))
                     setTextColor(ColorStateList(states,intArrayOf(
-                        getColor(R.color.widget_button_text),getColor(R.color.widget_text_primary))))
-                    strokeColor = ColorStateList.valueOf(getColor(R.color.widget_text_secondary))
+                        getColor(R.color.settings_on_primary),getColor(R.color.settings_on_surface))))
+                    strokeColor = ColorStateList.valueOf(getColor(R.color.settings_on_surface_variant))
                     group.addView(this,LinearLayout.LayoutParams(0,-2,1f))
                 }
             }

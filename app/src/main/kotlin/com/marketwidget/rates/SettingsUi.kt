@@ -22,7 +22,7 @@ internal object SettingsUi {
             isFillViewport = true
             clipToPadding = true
             isVerticalScrollBarEnabled = false
-            setBackgroundColor(activity.getColor(R.color.widget_bg))
+            setBackgroundColor(activity.getColor(R.color.settings_surface))
             setOnApplyWindowInsetsListener { v, insets ->
                 val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
                 v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
@@ -47,7 +47,7 @@ internal object SettingsUi {
             textSize = sp
             includeFontPadding = false
             typeface = Typeface.create(activity.resources.getFont(R.font.google_sans), if (bold) Typeface.BOLD else Typeface.NORMAL)
-            setTextColor(activity.getColor(if (bold) R.color.widget_text_primary else R.color.widget_text_secondary))
+            setTextColor(activity.getColor(if (bold) R.color.settings_on_surface else R.color.settings_on_surface_variant))
             setPadding(0, dp(activity, 8), 0, dp(activity, 8))
         }
 
@@ -65,7 +65,7 @@ internal object SettingsUi {
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(activity, 68)
             setPaddingRelative(dp(activity, 16), dp(activity, 10), dp(activity, 16), dp(activity, 10))
-            background = activity.getDrawable(R.drawable.bg_instrument_card)
+            background = activity.getDrawable(R.drawable.bg_settings_card)
             clipToOutline = true
         }
         val labels = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
@@ -78,7 +78,7 @@ internal object SettingsUi {
         if (action != null) {
             row.addView(ImageView(activity).apply {
                 setImageResource(R.drawable.ic_city_arrow)
-                setColorFilter(activity.getColor(R.color.widget_text_secondary))
+                setColorFilter(activity.getColor(R.color.settings_on_surface_variant))
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, LinearLayout.LayoutParams(dp(activity, 24), dp(activity, 24)).apply {
                 marginStart = dp(activity, 12)
@@ -97,7 +97,7 @@ internal object SettingsUi {
 
     fun back(activity: Activity): View = android.widget.ImageButton(activity).apply {
         setImageResource(R.drawable.ic_settings_back)
-        setColorFilter(activity.getColor(R.color.widget_text_primary))
+        setColorFilter(activity.getColor(R.color.settings_on_surface))
         contentDescription = activity.getString(R.string.weather_back)
         val selectable = TypedValue()
         if (activity.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, selectable, true))
@@ -107,7 +107,7 @@ internal object SettingsUi {
     }
 
     fun divider(activity: Activity, root: LinearLayout) {
-        root.addView(View(activity).apply { setBackgroundColor(activity.getColor(R.color.widget_divider)) },
+        root.addView(View(activity).apply { setBackgroundColor(activity.getColor(R.color.settings_outline)) },
             LinearLayout.LayoutParams(-1, dp(activity, 1)).apply {
                 topMargin = dp(activity, 8)
                 bottomMargin = dp(activity, 8)
@@ -140,7 +140,7 @@ internal object SettingsUi {
         LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = activity.getDrawable(R.drawable.bg_instrument_card)
+            background = activity.getDrawable(R.drawable.bg_settings_card)
             clipToOutline = true
             val pad = dp(activity, 12)
             setPaddingRelative(pad, dp(activity, 10), pad, dp(activity, 10))
@@ -148,13 +148,13 @@ internal object SettingsUi {
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(activity, 12) }
             val iconView = ImageView(activity).apply {
                 setImageResource(icon)
-                setColorFilter(activity.getColor(R.color.widget_icon_on))
+                setColorFilter(activity.getColor(R.color.settings_on_surface))
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = dp(activity, 15).toFloat()
                     // Five distinct subdued hue seeds, harmonized lightly with Monet.
                     setColor(androidx.core.graphics.ColorUtils.blendARGB(
-                        activity.getColor(accent), activity.getColor(R.color.widget_hero_bg), .20f))
+                        activity.getColor(accent), activity.getColor(R.color.settings_card), .20f))
                 }
                 val inset = dp(activity, 11)
                 setPadding(inset, inset, inset, inset)
@@ -176,7 +176,7 @@ internal object SettingsUi {
             addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
             addView(ImageView(activity).apply {
                 setImageResource(R.drawable.ic_city_arrow)
-                setColorFilter(activity.getColor(R.color.widget_text_secondary))
+                setColorFilter(activity.getColor(R.color.settings_on_surface_variant))
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, LinearLayout.LayoutParams(dp(activity, 24), dp(activity, 24)).apply {
                 marginStart = dp(activity, 8)
