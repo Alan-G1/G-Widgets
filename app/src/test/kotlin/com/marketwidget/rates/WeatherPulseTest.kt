@@ -174,7 +174,7 @@ class WeatherPulseTest {
         for ((w, h) in listOf(72 to 48, 140 to 96, 140 to 140, 224 to 100)) {
             for (edge in listOf(false, true)) {
                 val g = WeatherPulseViews.geometry(context, w.toFloat(), h.toFloat(), WeatherTemperature.CELSIUS, edge)
-                assertEquals(g.height * .92f, g.icon, .01f)
+                assertEquals(g.height * .84f, g.icon, .01f)
                 val root = WeatherPulseViews.views(context, w.toFloat(), h.toFloat(), "-7°",
                     R.drawable.weather_cloud, edge = edge).apply(context, FrameLayout(context))
                 root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),

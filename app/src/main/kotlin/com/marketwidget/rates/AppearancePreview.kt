@@ -12,12 +12,12 @@ import android.widget.RemoteViews
 
 /** Use the same widget views and local cache, never publish or fetch data for a preview. */
 internal object AppearancePreview {
-    data class Rendered(val view: View, val background: View, val size: SizeF)
+    data class Rendered(val view: View, val background: View, val size: SizeF, val layout: Int)
 
     fun size(context: Context, target: WidgetAppearance.Target?): SizeF {
         val fallback = when (target?.provider) {
             SearchClassicProvider::class.java.name, SearchPlusProvider::class.java.name -> SearchWidgets.fallback
-            RatesWidgetProvider::class.java.name -> SizeF(250f, 320f)
+            RatesWidgetProvider::class.java.name -> SizeF(210f, 300f)
             FocusWidgetProvider::class.java.name -> FocusWidgets.fallback
             DiscsWidgetProvider::class.java.name, AnalogClockWidgetProvider::class.java.name -> SizeF(120f, 120f)
             else -> SizeF(140f, 100f)
@@ -73,7 +73,7 @@ internal object AppearancePreview {
 
     fun create(context: Context, target: WidgetAppearance.Target?, parent: FrameLayout): Rendered {
         val size = size(context, target)
-        val (views, backgroundId) = views(context, target, size)
+        val (views, backgroundId) = GlassPresentation.materialPreview { views(context, target, size) }
         val root = views.apply(context, parent)
         // The preview is read-only. Pending intents in the reused renderer must not run.
         fun makeInert(view: View) {
@@ -89,6 +89,6 @@ internal object AppearancePreview {
         }
         makeInert(root)
         root.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-        return Rendered(root, requireNotNull(root.findViewById<View>(backgroundId)), size)
+        return Rendered(root, requireNotNull(root.findViewById<View>(backgroundId)), size, views.layoutId)
     }
 }

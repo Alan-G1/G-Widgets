@@ -26,13 +26,13 @@ internal object WidgetRenderer {
 
     fun update(context: Context, manager: AppWidgetManager, ids: IntArray) {
         for (id in ids) {
-            val sizes = AdaptiveWidgetViews.sizes(manager.getAppWidgetOptions(id), SizeF(250f, 320f))
+            val sizes = AdaptiveWidgetViews.sizes(manager.getAppWidgetOptions(id), SizeF(210f, 300f))
             manager.updateAppWidget(id, build(context, sizes, id))
         }
     }
 
     internal fun build(context: Context, sizes: List<SizeF>, id: Int? = null): RemoteViews {
-        val views = RemoteViews(context.packageName, R.layout.widget_rates)
+        val views = RemoteViews(context.packageName, GlassPresentation.layout(context, R.layout.widget_rates, id))
         if (id != null) WidgetAppearance.apply(context, views, android.R.id.background, id)
         val prefs = RatesStore.prefs(context)
         val ordered = RatesPreferences.visible(context, id)
@@ -89,6 +89,13 @@ internal object WidgetRenderer {
         WidgetTypography.apply(context, views, imageCount = maxOf(20, visible.size * 4 + 3))
         fitCharts(context, views, visible, sizes)
         fitBadges(context, views, visible, sizes)
+        val frame = ClockGlass.frames[id ?: -1]
+        val density = context.resources.displayMetrics.density
+        val size = if (frame == null) sizes.first() else sizes.minByOrNull {
+            kotlin.math.abs(it.width*density-frame.position.bounds.width()) +
+                kotlin.math.abs(it.height*density-frame.position.bounds.height())
+        } ?: sizes.first()
+        GlassPresentation.finish(context,views,id,size.width,size.height)
         return views
     }
 
@@ -142,7 +149,7 @@ internal object WidgetRenderer {
         val side = horizontalPadding(visible.size)
         val vertical = dp(if (dense) 5 else if (compact) 8 else side)
         // Explicitly restore defaults on reapply when the selection or size changes.
-        views.setViewPadding(android.R.id.background, dp(side), vertical, dp(side), vertical)
+        views.setViewPadding(GlassPresentation.paddingTarget(views), dp(side), vertical, dp(side), vertical)
         views.setViewLayoutHeight(R.id.rates_header, maxOf(dp(if (compact) 36 else 48), headerTextHeight).toFloat(), TypedValue.COMPLEX_UNIT_PX)
         val root = views.apply(context, FrameLayout(context))
         for (instrument in RateInstrument.entries) {

@@ -88,7 +88,7 @@ internal object WeatherPulseViews {
         }
         p.textSize = low.coerceAtLeast(1f)
         val diameter = circleDiameter(envelope().second)
-        return Geometry(inset, gap, diameter, diameter, usable - diameter, diameter * .92f,
+        return Geometry(inset, gap, diameter, diameter, usable - diameter, diameter * .84f,
             p.textSize / density, (h - diameter) / 2f, readingHeight, inset)
     }
 
@@ -114,10 +114,10 @@ internal object WeatherPulseViews {
 
     fun views(context: Context, width: Float, height: Float, temperature: String,
               icon: Int, variants: Int = 1,
-              unit: WeatherTemperature = WeatherTemperature.displayUnit(temperature), edge: Boolean = false): RemoteViews {
+              unit: WeatherTemperature = WeatherTemperature.displayUnit(temperature), edge: Boolean = false, id: Int? = null): RemoteViews {
         val g = geometry(context, width, height, unit, edge)
         val dp = TypedValue.COMPLEX_UNIT_DIP
-        val views = RemoteViews(context.packageName, R.layout.widget_weather_pulse)
+        val views = RemoteViews(context.packageName, GlassPresentation.layout(context, R.layout.widget_weather_pulse, id))
         val face = PulseViews.face(width, height)
         val density = context.resources.displayMetrics.density
         val p = paint(context, g.textDp * density)
@@ -136,7 +136,10 @@ internal object WeatherPulseViews {
         views.setViewLayoutMargin(R.id.weather_pulse_pill, RemoteViews.MARGIN_LEFT, if (edge) 0f else rowLeft, dp)
         views.setViewLayoutMargin(R.id.weather_pulse_pill, RemoteViews.MARGIN_TOP, g.pillTop, dp)
         views.setInt(R.id.weather_pulse_pill, "setBackgroundResource",
-            if (edge) R.drawable.weather_plus_edge else R.drawable.weather_plus_icon_background)
+            if (edge) {
+                if (GlassPresentation.hasFrame(context, views, id)) R.drawable.glass_weather_plus_edge
+                else R.drawable.weather_plus_edge
+            } else R.drawable.weather_plus_icon_background)
         // Center the glyph on the semicircle at the trailing end.
         views.setFloat(R.id.weather_pulse_icon, "setTranslationX", if (edge) rowLeft * density / 2f else 0f)
         views.setViewLayoutWidth(R.id.weather_pulse_icon, g.icon, dp)

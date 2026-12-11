@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_background" android:importantForAccessibility="yes">
+        <ImageView android:id="@+id/glass_texture" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:visibility="gone" android:importantForAccessibility="no" />
+        <LinearLayout android:id="@+id/glass_content" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="6dp" android:paddingBottom="6dp">
+    <FrameLayout android:id="@+id/clock_time_box" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextClock android:fontFamily="google-sans" android:textFontWeight="500" android:id="@+id/clock_time" android:maxLines="1" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
+        android:format12Hour="h:mm" android:format24Hour="HH:mm" android:textSize="38sp" android:includeFontPadding="false" android:textColor="@color/widget_text_primary" />
+        <ImageView android:id="@+id/clock_time_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
+            android:tint="@color/widget_text_primary" android:scaleType="centerInside" />
+    </FrameLayout>
+    <FrameLayout android:id="@+id/clock_date_box" android:layout_marginTop="1dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextClock android:fontFamily="google-sans" android:textFontWeight="500" android:id="@+id/clock_date" android:includeFontPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
+        android:format12Hour="@string/clock_date_format_12" android:format24Hour="@string/clock_date_format_24" android:textSize="12sp"
+        android:maxLines="1" android:ellipsize="end" android:textColor="@color/widget_text_secondary" />
+        <ImageView android:id="@+id/clock_date_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
+            android:tint="@color/widget_text_secondary" android:scaleType="centerInside" />
+    </FrameLayout>
+</LinearLayout>
+    </FrameLayout>

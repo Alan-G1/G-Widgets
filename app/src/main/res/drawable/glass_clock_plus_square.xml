@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Draw in actual bounds, not a stretched square vector. Match the host's inner widget radius. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient android:angle="0"
+        android:startColor="@color/widget_button_bg"
+        android:centerColor="@color/glass_minutes_midpoint"
+        android:endColor="@android:color/transparent" />
+    <corners android:radius="@android:dimen/system_app_widget_inner_radius"
+        android:topLeftRadius="@android:dimen/system_app_widget_inner_radius"
+        android:bottomLeftRadius="@android:dimen/system_app_widget_inner_radius"
+        android:topRightRadius="0dp"
+        android:bottomRightRadius="0dp" />
+</shape>

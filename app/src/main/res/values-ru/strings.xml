@@ -7,7 +7,7 @@
     <string name="clock_widget_description">Цифровые часы — Classic, Discs и Plus</string>
     <string name="weather_widget_name">G•Weather</string>
     <string name="weather_widget_description">Температура и погодные условия выбранного города</string>
-    <string name="widget_collection_hint">Добавляйте виджеты через меню рабочего стола. Выбирайте инструменты, стили часов и город в настройках виджетов.</string>
+    <string name="widget_collection_hint">Добавляйте виджеты через меню рабочего стола. Настраивайте их оформление и содержимое. Для Glass включите службу специальных возможностей.</string>
     <string name="weather_choose_city">Выбрать город</string>
     <string name="weather_no_data">Нет данных о погоде</string>
     <string name="weather_preview_condition">Облачно</string>
@@ -34,11 +34,11 @@
     <string name="material_widgets">MATERIAL YOU • ВИДЖЕТЫ</string>
     <string name="rates_defaults_scope">Настройки для новых виджетов. Для изменения размещённого виджета нажмите на его заголовок.</string>
     <string name="rates_instance_scope">Настройки только этого виджета</string>
-    <string name="appearance_title">Прозрачность</string>
-    <string name="appearance_home_hint">Прозрачность фона виджетов</string>
+    <string name="appearance_title">Оформление</string>
+    <string name="appearance_home_hint">Material, Glass и настройки фона</string>
     <string name="appearance_preview_example">Пример: %1$s · %2$s</string>
-    <string name="appearance_summary">Общая прозрачность фона или индивидуальная настройка виджетов.</string>
-    <string name="appearance_global">Общая прозрачность</string>
+    <string name="appearance_summary">Общий стиль или индивидуальное оформление виджетов.</string>
+    <string name="appearance_global">Общее оформление</string>
     <string name="appearance_instances">Размещённые виджеты</string>
     <string name="appearance_no_widgets">Добавьте виджет на рабочий стол для индивидуальной настройки.</string>
     <string name="appearance_percent">%1$d%%</string>

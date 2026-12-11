@@ -53,6 +53,6 @@ internal object WidgetSizing {
         val size = min(target, maxSize).coerceAtLeast(1f)
         val icon = if (classic.tall) min(size * 1.05f, (readingH - size * 1.25f - 2f).coerceAtLeast(1f))
             else min(size * 1.05f, (availableW - 8f - size * textFactor).coerceAtLeast(1f))
-        return Weather(classic.tall, size / scale, icon, classic.dateSp)
+        return Weather(classic.tall, size / scale, icon * .92f, classic.dateSp)
     }
 }

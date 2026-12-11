@@ -149,6 +149,11 @@ class RatesChartLayoutTest {
         try {
             RatesPreferences.saveSource(context, FiatSource.MOEX)
             RatesPreferences.savePeriod(context, RatePeriod.MONTH)
+            val fiat = listOf(RateInstrument.USD, RateInstrument.EUR, RateInstrument.CNY)
+            RatesPreferences.saveOrder(context, fiat + RateInstrument.entries.filterNot { it in fiat })
+            prefs.edit().apply {
+                for (instrument in RateInstrument.entries) putBoolean(instrument.showKey, instrument in fiat)
+            }.commit()
             val root = WidgetRenderer.build(context, listOf(SizeF(250f, 480f)))
                 .apply(context, FrameLayout(context))
             assertEquals("USD / RUB", root.findViewById<android.widget.TextView>(R.id.usd_label).text.toString())
@@ -221,7 +226,7 @@ class RatesChartLayoutTest {
     }
 
     @Test fun sevenRatesFitWithoutOverlappingDividers() {
-        val legacy = RateInstrument.entries.filter { it.defaultVisible }.toSet()
+        val legacy = RateInstrument.entries.filter { it.legacyDefaultVisible }.toSet()
         verifyLayout(R.layout.widget_rates, legacy, 320, false)
         verifyLayout(R.layout.widget_rates_preview, legacy, 320, false)
     }

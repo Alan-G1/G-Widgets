@@ -192,7 +192,7 @@ internal object PulseViews {
     fun live(context: Context, width: Float, height: Float, id: Int? = null, equalDigits: Boolean = false): RemoteViews {
         val layout = if (WidgetTypography.systemHasFont) R.layout.widget_pulse
             else R.layout.widget_pulse_bundled
-        val views = RemoteViews(context.packageName, layout)
+        val views = RemoteViews(context.packageName, GlassPresentation.layout(context, layout, id))
         val font = views.apply(context, FrameLayout(context)).findViewById<TextView>(Part.HOUR.id).typeface
         val g = geometry(context, face(width, height), font, equalDigits)
         applyGeometry(views, g, equalDigits)

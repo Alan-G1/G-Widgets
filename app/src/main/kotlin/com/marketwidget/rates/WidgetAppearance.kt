@@ -10,9 +10,24 @@ import android.widget.RemoteViews
 internal object WidgetAppearance {
     private const val DEFAULT = "default_transparency"
     private const val STEP = 5
-    private fun prefs(context: Context) = context.applicationContext
+    internal fun prefs(context: Context) = context.applicationContext
         .getSharedPreferences("widget_appearance", Context.MODE_PRIVATE)
     private fun key(id: Int) = "widget_$id"
+    private fun styleKey(id: Int?) = if (id == null) "default_style" else "style_$id"
+    private fun blurKey(id: Int?) = if (id == null) "default_blur" else "blur_$id"
+    enum class Style { MATERIAL, GLASS }
+    fun glassTone(context: Context): GlassPalette.Tone =
+        GlassPalette.Tone.entries.firstOrNull { it.name == prefs(context).getString("glass_tone",null) } ?: GlassPalette.Tone.LIGHT
+    fun saveGlassTone(context: Context, tone: GlassPalette.Tone) {
+        prefs(context).edit().putString("glass_tone",tone.name).apply()
+    }
+    fun styleOverride(context: Context, id: Int): Style? = prefs(context).getString(styleKey(id), null)?.let { value -> Style.entries.firstOrNull { it.name == value } }
+    fun style(context: Context, id: Int? = null): Style = id?.let { styleOverride(context, it) } ?: Style.entries.firstOrNull { it.name == prefs(context).getString(styleKey(null), null) } ?: Style.MATERIAL
+    fun isGlass(context: Context, id: Int) = style(context, id) == Style.GLASS
+    fun blurOverride(context: Context, id: Int): Int? = prefs(context).let { if (it.contains(blurKey(id))) GlassBlurSettings.normalize(it.getInt(blurKey(id), 4)) else null }
+    fun blur(context: Context, id: Int? = null): Int = id?.let { blurOverride(context, it) } ?: GlassBlurSettings.normalize(prefs(context).getInt(blurKey(null), GlassBlurSettings.get(context)))
+    fun saveStyle(context: Context, id: Int?, style: Style, blurSteps: Int) { prefs(context).edit().putString(styleKey(id), style.name).putInt(blurKey(id), GlassBlurSettings.normalize(blurSteps)).apply() }
+    fun inheritStyle(context: Context, id: Int) { prefs(context).edit().remove(styleKey(id)).remove(blurKey(id)).apply() }
     private val colors = intArrayOf(0,
         R.color.widget_transparency_5,
         R.color.widget_transparency_10,
@@ -54,13 +69,19 @@ internal object WidgetAppearance {
     }
     fun delete(context: Context, ids: IntArray) {
         val edit = prefs(context).edit()
-        ids.forEach { edit.remove(key(it)) }
+        ids.forEach { edit.remove(key(it)).remove(styleKey(it)).remove(blurKey(it)); ClockGlass.frames.remove(it) }
+        ClockGlass.clearPreview(ids)
         edit.apply()
     }
     fun restore(context: Context, oldIds: IntArray, newIds: IntArray) {
         val values = oldIds.map { override(context, it) }
+        val styles = oldIds.map { styleOverride(context, it) }
+        val blurs = oldIds.map { blurOverride(context, it) }
         val edit = prefs(context).edit()
-        oldIds.filter { it !in newIds }.forEach { edit.remove(key(it)) }
+        oldIds.filter { it !in newIds }.forEach { edit.remove(key(it)).remove(styleKey(it)).remove(blurKey(it)); ClockGlass.frames.remove(it) }
+        ClockGlass.clearPreview(oldIds)
+        newIds.zip(styles).forEach { (id, value) -> if (value == null) edit.remove(styleKey(id)) else edit.putString(styleKey(id), value.name) }
+        newIds.zip(blurs).forEach { (id, value) -> if (value == null) edit.remove(blurKey(id)) else edit.putInt(blurKey(id), value) }
         newIds.zip(values).forEach { (id, value) ->
             if (value == null) edit.remove(key(id)) else edit.putInt(key(id), value)
         }
@@ -72,6 +93,7 @@ internal object WidgetAppearance {
         colorResource(transparency).takeIf { it != 0 }?.let { context.getColorStateList(it) }
 
     fun apply(context: Context, views: RemoteViews, backgroundId: Int, id: Int) {
+        if (GlassPresentation.apply(context, views, backgroundId, id)) return
         // Resource-based RemoteViews tint resolves Monet and night resources on the host.
         // Resource 0 clears an earlier tint when returning to an opaque background.
         views.setColorStateList(backgroundId, "setBackgroundTintList", colorResource(effective(context, id)))
@@ -114,11 +136,11 @@ internal object WidgetAppearance {
     }
 
     /** Re-render cached widgets only; an appearance change never schedules network work. */
-    fun refresh(context: Context, id: Int? = null) {
+    fun refresh(context: Context, id: Int? = null, includeOverrides: Boolean = false) {
         val manager = AppWidgetManager.getInstance(context)
         for (target in targets(context)) {
             if (id != null && id != target.id) continue
-            if (id == null && override(context, target.id) != null) continue
+            if (id == null && !includeOverrides && override(context, target.id) != null) continue
             val options = manager.getAppWidgetOptions(target.id)
             when (target.provider) {
                 RatesWidgetProvider::class.java.name -> WidgetRenderer.update(context, manager, intArrayOf(target.id))

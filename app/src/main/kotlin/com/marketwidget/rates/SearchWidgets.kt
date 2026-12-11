@@ -35,6 +35,11 @@ internal object SearchWidgets {
             ?: if (p.getBoolean("plus_$id", true)) SearchStyle.PLUS_I else SearchStyle.CLASSIC
     }
     fun isPlus(context: Context, id: Int) = style(context, id) != SearchStyle.CLASSIC
+    fun glassExcluded(style: SearchStyle): Set<Int> = when (style) {
+        SearchStyle.PLUS_II -> setOf(R.id.search_ai,R.id.search_pill_content)
+        SearchStyle.PLUS_III -> setOf(R.id.search_pill_content)
+        else -> emptySet()
+    }
     fun saveStyle(context: Context, id: Int, style: SearchStyle) =
         prefs(context).edit().putString("style_$id", style.name).remove("plus_$id").apply()
     fun selected(context: Context, id: Int?) = SearchAi.entries.firstOrNull {
@@ -60,12 +65,15 @@ internal object SearchWidgets {
     fun views(context: Context, plus: Boolean, id: Int? = null, size: SizeF = fallback,
               variant: SearchStyle = if (plus && id != null) style(context, id) else SearchStyle.PLUS_I,
               assistant: SearchAi = selected(context, id)): RemoteViews {
-        return RemoteViews(context.packageName, if (plus) R.layout.widget_search_plus else R.layout.widget_search_classic).apply {
+        return RemoteViews(context.packageName, GlassPresentation.layout(context, if (plus) R.layout.widget_search_plus else R.layout.widget_search_classic, id)).apply {
             setViewLayoutHeight(android.R.id.background, size.height.coerceIn(40f, 56f), TypedValue.COMPLEX_UNIT_DIP)
             if (plus) {
                 val tonedField = variant == SearchStyle.PLUS_II || variant == SearchStyle.PLUS_III
                 val tonedAi = variant == SearchStyle.PLUS_II
-                fun pill(toned: Boolean) = if (toned) R.drawable.search_pill_tonal else R.drawable.search_pill
+                val glass = GlassPresentation.hasFrame(context, this, id)
+                fun pill(toned: Boolean) = if (toned) {
+                    if (glass) R.drawable.glass_search_pill_tonal else R.drawable.search_pill_tonal
+                } else R.drawable.search_pill
                 fun ink(toned: Boolean) = if (toned) R.color.widget_button_bg else R.color.widget_button_text
                 setInt(R.id.search_ai, "setBackgroundResource", pill(tonedAi))
                 setInt(R.id.search_pill_content, "setBackgroundResource", pill(tonedField))
@@ -84,6 +92,8 @@ internal object SearchWidgets {
                 if (plus) setOnClickPendingIntent(R.id.search_ai, WidgetActionActivity.pending(context, id, WidgetActionActivity.SEARCH_AI))
                 else setOnClickPendingIntent(R.id.search_magnifier, search)
                 WidgetAppearance.apply(context, this, android.R.id.background, id)
+                GlassPresentation.finish(context, this, id, size.width, size.height,
+                    AdaptiveWidgetViews.sizes(AppWidgetManager.getInstance(context).getAppWidgetOptions(id), fallback).size)
             }
         }
     }

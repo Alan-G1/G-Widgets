@@ -31,11 +31,16 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Install icon generator dependency
-        run: sudo apt-get update && sudo apt-get install -y python3-pil
-
       - name: Generate launcher icons
-        run: python3 tools/generate_launcher_icons.py
+        run: |
+          set -euo pipefail
+          if python3 -c 'from PIL import Image' 2>/dev/null; then
+            python3 tools/generate_launcher_icons.py
+          else
+            python3 -m venv "$RUNNER_TEMP/icons-venv"
+            "$RUNNER_TEMP/icons-venv/bin/python" -m pip install --disable-pip-version-check --retries 5 Pillow==11.3.0
+            "$RUNNER_TEMP/icons-venv/bin/python" tools/generate_launcher_icons.py
+          fi
 
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with:
@@ -188,9 +193,10 @@ jobs:
             exit 1
           fi
           manifest=$("$tools/aapt" dump xmltree "$apk" AndroidManifest.xml)
-          for component in MainActivity RatesSettingsActivity AppearanceSettingsActivity FocusConfigActivity FocusWidgetProvider RatesWidgetProvider ClockWidgetProvider DiscsWidgetProvider AnalogClockWidgetProvider WeatherWidgetProvider AnalogClockConfigActivity WeatherConfigActivity WidgetActionActivity; do
+          for component in MainActivity RatesSettingsActivity AppearanceSettingsActivity FocusConfigActivity FocusWidgetProvider RatesWidgetProvider ClockWidgetProvider DiscsWidgetProvider AnalogClockWidgetProvider WeatherWidgetProvider AnalogClockConfigActivity WeatherConfigActivity WidgetActionActivity ClockGlassService SearchClassicProvider SearchPlusProvider; do
             grep -q "com.marketwidget.rates.$component" <<< "$manifest"
           done
+          grep -q "android.permission.BIND_ACCESSIBILITY_SERVICE" <<< "$manifest"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "apk_sha256=$(sha256sum "$apk" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
 

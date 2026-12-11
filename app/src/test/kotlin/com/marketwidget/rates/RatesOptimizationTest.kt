@@ -12,6 +12,24 @@ import org.robolectric.annotation.Config
 class RatesOptimizationTest {
     private val context get() = RuntimeEnvironment.getApplication()
 
+    @Test fun freshRatesWidgetStartsWithFourAssetsInRequestedOrder() {
+        val context = RuntimeEnvironment.getApplication()
+        val defaults = RatesStore.prefs(context)
+        defaults.edit().clear().commit()
+        val id = 9081
+        RatesPreferences.delete(context,id)
+        try {
+            assertEquals(listOf(RateInstrument.BTC,RateInstrument.ETH,RateInstrument.GRAM,RateInstrument.XAUT),
+                RatesPreferences.visible(context,id))
+            RatesPreferences.prefs(context,id).edit().putBoolean(RateInstrument.GRAM.showKey,false).commit()
+            assertFalse(RateInstrument.GRAM in RatesPreferences.visible(context,id))
+            assertTrue(RateInstrument.GRAM in RatesPreferences.visible(context))
+        } finally {
+            RatesPreferences.delete(context,id)
+            defaults.edit().clear().commit()
+        }
+    }
+
     @Test fun widgetSettingsMigrateAndRemainIndependent() {
         val first = 401
         val second = 402

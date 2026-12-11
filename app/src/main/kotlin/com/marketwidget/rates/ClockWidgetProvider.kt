@@ -49,6 +49,8 @@ class ClockWidgetProvider : AppWidgetProvider() {
             manager.updateAppWidget(id, AdaptiveWidgetViews.build(options, SizeF(140f, 100f)) { size ->
                 PulseViews.live(context, size.width, size.height, id, equalDigits = style == AnalogFace.PULSE_II).also {
                     WidgetAppearance.apply(context, it, android.R.id.background, id)
+                    GlassPresentation.finish(context, it, id, size.width, size.height,
+                        AdaptiveWidgetViews.sizes(options, SizeF(140f, 100f)).size)
                 }
             })
             return
@@ -62,7 +64,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
         val views = AdaptiveWidgetViews.build(options, fallback) { size ->
             val face = ClassicWidgetViews.face(size)
             val metrics = WidgetSizing.clock(face.width, face.height, context.resources.configuration.fontScale)
-            ClassicWidgetViews.clock(context, face, metrics).apply {
+            ClassicWidgetViews.clock(context, face, metrics, id).apply {
                 setOnClickPendingIntent(android.R.id.background, WidgetActionActivity.pending(context, id, WidgetActionActivity.CLOCK))
                 if (metrics.tall) {
                     val openClock = WidgetActionActivity.pending(context, id, WidgetActionActivity.CLOCK)
@@ -82,7 +84,9 @@ class ClockWidgetProvider : AppWidgetProvider() {
             }.let {
                 WidgetAppearance.apply(context, it, android.R.id.background, id)
                 WidgetTypography.apply(context, it, (face.width - 20f).coerceAtLeast(24f),
-                variants = variants, imageCount = 3) }
+                variants = variants, imageCount = 3).also { rendered ->
+                    GlassPresentation.finish(context, rendered, id, size.width, size.height, variants)
+                } }
         }
         manager.updateAppWidget(id, views)
     }

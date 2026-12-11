@@ -1,0 +1,23 @@
+<resources>
+    <string name="clock_glass_title">G•Widgets Glass</string>
+    <string name="clock_glass_disclosure">Для Glass служба специальных возможностей находит выбранные виджеты на рабочем столе, временно скрывает их и захватывает фон. Изображения обрабатываются на устройстве. Для предпросмотра в оперативной памяти остаётся только участок под скрытым виджетом; снимки не сохраняются на диск и не отправляются в интернет. Службу можно отключить в специальных возможностях Android.</string>
+    <string name="glass_blur_label">Степень размытия</string>
+    <string name="glass_blur_preview">Предпросмотр · пример обоев</string>
+    <string name="glass_blur_preview_wallpaper">Предпросмотр · текущие обои</string>
+    <string name="glass_blur_percent">%1$s%%</string>
+    <string name="glass_blur_reset">По умолчанию (2%)</string>
+    <string name="glass_blur_service">Специальные возможности</string>
+    <string name="glass_service_active">Служба активна</string>
+    <string name="glass_service_inactive">Служба неактивна · используется Material</string>
+    <string name="glass_style_label">Стиль виджетов</string>
+    <string name="glass_style_material">Material</string>
+    <string name="glass_style_glass">Glass</string>
+    <string name="glass_style_hint">Glass использует обои, преломление и стеклянную кромку. Для работы на рабочем столе включите службу.</string>
+    <string name="glass_service_inline">Для стекла служба захватывает фон рабочего стола, временно скрывая выбранные виджеты. Снимки не сохраняются на диск и не отправляются в интернет.</string>
+    <string name="glass_preview_waiting_wallpaper">Текущие обои · размытие и преломление после первого захвата фона</string>
+    <string name="glass_preview_waiting_neutral">Предпросмотр · обои появятся после первого захвата фона</string>
+    <string name="glass_tone_title">Цвет текста</string>
+    <string name="glass_tone_light">Светлый</string>
+    <string name="glass_tone_dark">Тёмный</string>
+    <string name="glass_tone_hint">Применяется ко всем виджетам Glass, включая индивидуальное оформление.</string>
+</resources>

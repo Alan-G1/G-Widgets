@@ -14,6 +14,10 @@ class MainActivity : Activity() {
         root.addView(SettingsUi.label(this, getString(R.string.home_settings_hint), 16f))
         val categories = SettingsUi.categoryGroup(this)
         root.addView(categories, android.widget.LinearLayout.LayoutParams(-1, -2))
+        categories.addView(SettingsUi.category(this, R.string.appearance_title, R.string.appearance_home_hint,
+            R.drawable.ic_category_transparency, R.color.home_icon_appearance) {
+            startActivity(Intent(this, AppearanceSettingsActivity::class.java))
+        })
         categories.addView(SettingsUi.category(this, R.string.home_rates, R.string.home_rates_hint,
             R.drawable.ic_home_rates_classic, R.color.home_icon_rates_classic) {
             RatesSettingsActivity.openFromHome(this)
@@ -29,10 +33,6 @@ class MainActivity : Activity() {
         categories.addView(SettingsUi.category(this, R.string.search_name, R.string.search_settings_hint,
             R.drawable.ic_search_magnifier, R.color.home_icon_search) {
             SearchSettingsActivity.openFromHome(this)
-        })
-        categories.addView(SettingsUi.category(this, R.string.appearance_title, R.string.appearance_home_hint,
-            R.drawable.ic_category_transparency, R.color.home_icon_appearance) {
-            startActivity(Intent(this, AppearanceSettingsActivity::class.java))
         })
         root.addView(SettingsUi.label(this, getString(R.string.widget_collection_hint), 14f))
 

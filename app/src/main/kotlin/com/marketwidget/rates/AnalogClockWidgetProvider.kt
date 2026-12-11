@@ -54,7 +54,7 @@ internal object AnalogClockViews {
 
     fun views(context: Context, face: AnalogFace, side: Float, id: Int? = null, frame: DiscFrame? = null,
               rasterSide: Float = side, variants: Int = 1): RemoteViews =
-        RemoteViews(context.packageName, face.layout).apply {
+        RemoteViews(context.packageName, GlassPresentation.layout(context, face.layout, id)).apply {
             val dp = TypedValue.COMPLEX_UNIT_DIP
             setViewLayoutWidth(R.id.analog_face, side, dp)
             setViewLayoutHeight(R.id.analog_face, side, dp)
@@ -83,6 +83,7 @@ internal object AnalogClockViews {
                 }
             }
         }.let { if (face == AnalogFace.DISCS) it else WidgetTypography.apply(context, it, side, preview = id == null, variants = variants, imageCount = 5) }
+            .also { GlassPresentation.finish(context, it, id, side, side, variants) }
 
     fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle,
                frame: DiscFrame? = null, forcedFace: AnalogFace? = null) {

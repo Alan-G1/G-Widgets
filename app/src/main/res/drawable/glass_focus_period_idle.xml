@@ -1,0 +1,2 @@
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/glass_instrument_card"
+    android:insetTop="9dp" android:insetBottom="9dp" android:insetLeft="1dp" android:insetRight="1dp" />

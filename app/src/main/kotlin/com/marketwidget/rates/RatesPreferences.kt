@@ -46,8 +46,11 @@ internal object RatesPreferences {
     private const val ORDER = "instrument_order_v1"
     private const val PERIOD = "chart_period_v1"
     private const val SOURCE = "fiat_source_v1"
+    private const val DEFAULTS_VERSION = "rates_defaults_v2"
+    internal val defaultSelection = listOf(RateInstrument.BTC, RateInstrument.ETH, RateInstrument.GRAM, RateInstrument.XAUT)
 
     fun decodeOrder(raw: String?): List<RateInstrument> {
+        if (raw.isNullOrBlank()) return defaultSelection + RateInstrument.entries.filterNot { it in defaultSelection }
         val known = RateInstrument.entries.associateBy { it.quoteKey }
         val saved = raw.orEmpty().split(',').mapNotNull { known[it] }.distinct()
         val order = (saved + RateInstrument.entries.filterNot { it in saved }).toMutableList()
@@ -67,9 +70,20 @@ internal object RatesPreferences {
     // Snapshot the legacy defaults once, before any individual settings are edited.
     @Synchronized fun prefs(context: Context, id: Int? = null): SharedPreferences {
         val defaults = RatesStore.prefs(context)
+        if (!defaults.getBoolean(DEFAULTS_VERSION, false)) {
+            val legacy = RateInstrument.entries.any { defaults.contains(it.showKey) } || defaults.contains(ORDER)
+            val edit = defaults.edit().putBoolean(DEFAULTS_VERSION, true)
+            if (!defaults.contains(ORDER)) edit.putString(ORDER,
+                (if (legacy) RateInstrument.entries.toList() else decodeOrder(null)).joinToString(",") { it.quoteKey })
+            for (instrument in RateInstrument.entries) if (!defaults.contains(instrument.showKey))
+                edit.putBoolean(instrument.showKey, if (legacy) instrument.legacyDefaultVisible else instrument.defaultVisible)
+            edit.apply()
+        }
         if (id == null) return defaults
         val target = local(context, id)
         if (!target.getBoolean("configured_v1", false)) copySettings(defaults, target)
+        else if (!target.contains(ORDER)) target.edit().putString(ORDER,
+            RateInstrument.entries.joinToString(",") { it.quoteKey }).apply()
         return target
     }
 

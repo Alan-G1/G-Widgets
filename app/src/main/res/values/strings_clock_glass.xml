@@ -1,0 +1,23 @@
+<resources>
+    <string name="clock_glass_title">G•Widgets Glass</string>
+    <string name="clock_glass_disclosure">Glass uses an accessibility service to locate your selected widgets on the home screen and capture their background after briefly hiding them. Images are processed locally. Only the area under a cleared widget is kept in memory for preview; no screenshots are saved to disk or sent over the internet. Turn the service off in Android Accessibility settings whenever you wish.</string>
+    <string name="glass_blur_label">Blur intensity</string>
+    <string name="glass_blur_preview">Preview · sample background</string>
+    <string name="glass_blur_preview_wallpaper">Preview · current wallpaper</string>
+    <string name="glass_blur_percent">%1$s%%</string>
+    <string name="glass_blur_reset">Default (2%)</string>
+    <string name="glass_blur_service">Accessibility</string>
+    <string name="glass_service_active">Service active</string>
+    <string name="glass_service_inactive">Service inactive · Material fallback</string>
+    <string name="glass_style_label">Widget style</string>
+    <string name="glass_style_material">Material</string>
+    <string name="glass_style_glass">Glass</string>
+    <string name="glass_style_hint">Glass uses your wallpaper, refraction and a glass rim. Enable the service to apply it on the home screen.</string>
+    <string name="glass_service_inline">Glass captures the home screen background locally while selected widgets are hidden. Screenshots are not saved to disk or sent online.</string>
+    <string name="glass_preview_waiting_wallpaper">Current wallpaper · blur and refraction after the first home screen capture</string>
+    <string name="glass_preview_waiting_neutral">Preview · wallpaper will appear after the first home screen capture</string>
+    <string name="glass_tone_title">Text color</string>
+    <string name="glass_tone_light">Light</string>
+    <string name="glass_tone_dark">Dark</string>
+    <string name="glass_tone_hint">Applies to all Glass widgets, including individual styles.</string>
+</resources>

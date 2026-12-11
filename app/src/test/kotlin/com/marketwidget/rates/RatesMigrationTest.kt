@@ -12,15 +12,17 @@ class RatesMigrationTest {
             RateInstrument.entries.map { it.showKey })
     }
 
-    @Test fun newSpotPairsAreOptInAndHaveIndependentKeys() {
+    @Test fun defaultSpotPairsAndIndependentKeys() {
         assertEquals("BNBUSDT", RateInstrument.BNB.spotSymbol)
         assertEquals("SOLUSDT", RateInstrument.SOL.spotSymbol)
         assertEquals("TRXUSDT", RateInstrument.TRX.spotSymbol)
         assertEquals("XAUTUSDT", RateInstrument.XAUT.spotSymbol)
         assertEquals("DOGEUSDT", RateInstrument.DOGE.spotSymbol)
         assertEquals("XRPUSDT", RateInstrument.XRP.spotSymbol)
-        assertEquals(listOf(RateInstrument.XAUT, RateInstrument.BNB, RateInstrument.SOL, RateInstrument.TRX, RateInstrument.XRP, RateInstrument.DOGE),
-            RateInstrument.entries.filterNot { it.defaultVisible })
+        assertEquals(setOf(RateInstrument.BTC, RateInstrument.ETH, RateInstrument.GRAM, RateInstrument.XAUT),
+            RateInstrument.entries.filter { it.defaultVisible }.toSet())
+        assertEquals(listOf(RateInstrument.BTC, RateInstrument.ETH, RateInstrument.GRAM, RateInstrument.XAUT),
+            RatesPreferences.decodeOrder(null).take(4))
         assertEquals(13, RateInstrument.entries.map { it.quoteKey }.distinct().size)
         assertEquals(13, RateInstrument.entries.map { it.chartId }.distinct().size)
     }

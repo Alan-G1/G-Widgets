@@ -1,0 +1,4 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="0" android:startColor="@android:color/transparent" android:centerColor="@color/glass_minutes_midpoint" android:endColor="@color/widget_button_bg" />
+    <corners android:topRightRadius="512dp" android:bottomRightRadius="512dp" />
+</shape>

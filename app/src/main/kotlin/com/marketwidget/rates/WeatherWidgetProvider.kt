@@ -108,7 +108,7 @@ internal object WeatherWidgets {
         val selectedStyle = style(context, id)
         AdaptiveWidgetViews.build(hostOptions, fallback) { size ->
             if (selectedStyle != WeatherStyle.CLASSIC) {
-                val pulse = WeatherPulseViews.views(context, size.width, size.height, displayed, icon, variants, unit, edge = selectedStyle == WeatherStyle.PULSE_II)
+                val pulse = WeatherPulseViews.views(context, size.width, size.height, displayed, icon, variants, unit, edge = selectedStyle == WeatherStyle.PULSE_II, id = id)
                 val configure = Intent(context, WeatherConfigActivity::class.java)
                     .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -126,11 +126,12 @@ internal object WeatherWidgets {
                     condition, reading, context.getString(R.string.widget_action_weather)))
                 applyFreshnessIndicator(context, pulse, id, stale, firstFetchFailed)
                 WidgetAppearance.apply(context, pulse, android.R.id.background, id)
+                GlassPresentation.finish(context, pulse, id, size.width, size.height, variants)
                 return@build pulse
             }
             val face = ClassicWidgetViews.face(size)
             val metrics = WidgetSizing.weather(face.width, face.height, unit, context.resources.configuration.fontScale)
-            val views = ClassicWidgetViews.weather(context, face, metrics)
+            val views = ClassicWidgetViews.weather(context, face, metrics, id)
             views.setTextViewText(R.id.weather_city, city?.name ?: context.getString(R.string.weather_choose_city))
             views.setTextViewText(R.id.weather_temp, displayed)
             views.setImageViewResource(R.id.weather_icon, icon)
@@ -152,7 +153,9 @@ internal object WeatherWidgets {
             applyFreshnessIndicator(context, views, id, stale, firstFetchFailed)
             WidgetAppearance.apply(context, views, android.R.id.background, id)
             WidgetTypography.apply(context, views, (face.width - 20f).coerceAtLeast(24f),
-                variants = variants, imageCount = 2)
+                variants = variants, imageCount = 2).also {
+                GlassPresentation.finish(context,it,id,size.width,size.height,variants)
+            }
         }
     }
     private fun applyFreshnessIndicator(context: Context, views: RemoteViews, id: Int, stale: Boolean, firstFetchFailed: Boolean) {

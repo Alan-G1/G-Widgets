@@ -106,8 +106,16 @@ internal object FocusRenderer {
         val mode = mode(size, context.resources.configuration.fontScale)
         val compact = mode == FocusMode.COMPACT
         val extended = mode == FocusMode.EXTENDED
-        val views = RemoteViews(context.packageName, mode.layout)
+        val views = RemoteViews(context.packageName, GlassPresentation.layout(context, mode.layout, id))
         if (id != null) WidgetAppearance.apply(context, views, android.R.id.background, id)
+        val glass = GlassPresentation.hasFrame(context, views, id)
+        if (glass && !compact) {
+            views.setInt(R.id.focus_extra_1, "setBackgroundResource", R.drawable.glass_focus_extra_card)
+            views.setInt(R.id.focus_extra_2, "setBackgroundResource", R.drawable.glass_focus_extra_card)
+        } else if (!compact) {
+            views.setInt(R.id.focus_extra_1, "setBackgroundResource", R.drawable.focus_extra_card)
+            views.setInt(R.id.focus_extra_2, "setBackgroundResource", R.drawable.focus_extra_card)
+        }
         val reading = reading(context, config.primary, config.period, sample)
         val scale = context.resources.configuration.fontScale.coerceAtLeast(1f)
         val density = context.resources.displayMetrics.density
@@ -122,7 +130,7 @@ internal object FocusRenderer {
         }
         val padPx = (padDp * density + .5f).toInt()
         val verticalPadPx = (verticalPadDp * density + .5f).toInt()
-        views.setViewPadding(android.R.id.background, padPx, verticalPadPx, padPx, verticalPadPx)
+        views.setViewPadding(GlassPresentation.paddingTarget(views), padPx, verticalPadPx, padPx, verticalPadPx)
         val width = (size.width - 2 * padDp).coerceAtLeast(1f)
         val singleDuo = mode == FocusMode.DUO && config.secondary.isEmpty()
         val periodRow = extended || (singleDuo && width >= 150f * scale)
@@ -193,7 +201,7 @@ internal object FocusRenderer {
                 for ((index, period) in RatePeriod.entries.withIndex()) {
                     val viewId = periods[index]
                     views.setInt(viewId, "setBackgroundResource",
-                        if (period == config.period) R.drawable.focus_period_active else R.drawable.focus_period_idle)
+                        if (period == config.period) R.drawable.focus_period_active else if (glass) R.drawable.glass_focus_period_idle else R.drawable.focus_period_idle)
                     views.setColor(viewId, "setTextColor", if (period == config.period) R.color.widget_button_text else R.color.widget_text_primary)
                     if (id != null) views.setOnClickPendingIntent(viewId,
                         FocusWidgets.action(context, id, FocusWidgetProvider.ACTION_PERIOD, period.name))
@@ -238,6 +246,8 @@ internal object FocusRenderer {
         }
         if (id != null) views.setOnClickPendingIntent(R.id.focus_header, FocusWidgets.settings(context, id))
         if (sample) views.setContentDescription(android.R.id.background, context.getString(R.string.rates_sample_data))
-        return WidgetTypography.apply(context, views, width, variants = variants, imageCount = 18)
+        return WidgetTypography.apply(context, views, width, variants = variants, imageCount = 18).also {
+            GlassPresentation.finish(context, it, id, size.width, size.height, variants)
+        }
     }
 }

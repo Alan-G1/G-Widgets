@@ -105,6 +105,11 @@ internal class DiscFrame(private val context: Context, private val time: LocalTi
         setViewLayoutWidth(R.id.disc_window, side * WINDOW_WIDTH, dp)
         setViewLayoutHeight(R.id.disc_window, side * WINDOW_HEIGHT, dp)
         setViewLayoutMargin(R.id.disc_window, RemoteViews.MARGIN_END, side * WINDOW_END_MARGIN, dp)
+        if (views.layoutId == R.layout.glass_widget_analog_digit_discs) {
+            setViewLayoutWidth(R.id.glass_disc_window, side * WINDOW_WIDTH, dp)
+            setViewLayoutHeight(R.id.glass_disc_window, side * WINDOW_HEIGHT, dp)
+            setViewLayoutMargin(R.id.glass_disc_window, RemoteViews.MARGIN_END, side * WINDOW_END_MARGIN, dp)
+        }
         setImageViewBitmap(R.id.disc_window, frame.readout)
         setContentDescription(R.id.disc_window, timeDescription.format(time))
     }

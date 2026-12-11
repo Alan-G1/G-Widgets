@@ -26,6 +26,7 @@ internal enum class RateInstrument(
 
     val pair get() = name + if (cbrId != null) " / RUB" else " / USDT"
     val showKey = "show_" + quoteKey.substringBefore('_')
-    val defaultVisible get() = this != XAUT && this != BNB && this != SOL && this != TRX && this != XRP && this != DOGE
+    val defaultVisible get() = this == BTC || this == ETH || this == GRAM || this == XAUT
+    internal val legacyDefaultVisible get() = this != XAUT && this != BNB && this != SOL && this != TRX && this != XRP && this != DOGE
     val spotSymbol get() = name + "USDT"
 }

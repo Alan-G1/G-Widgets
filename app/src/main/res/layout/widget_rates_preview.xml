@@ -67,397 +67,6 @@
         android:importantForAccessibility="no" />
 
     <LinearLayout
-        android:id="@+id/row_usd"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center_vertical"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
-        <LinearLayout
-            android:id="@+id/usd_column"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:paddingTop="1dp"
-            android:paddingBottom="3dp"
-            android:orientation="vertical">
-            <FrameLayout android:id="@+id/usd_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
-                <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
-                android:id="@+id/usd_label"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:text="USD / RUB"
-                android:textColor="@android:color/transparent"
-                android:textSize="14sp"
-                android:maxLines="1"
-                android:includeFontPadding="false" />
-                <ImageView android:id="@+id/usd_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
-                    android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_usd_label"
-                    android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
-            </FrameLayout>
-            <ImageView
-                android:id="@+id/usd_chart" android:src="@drawable/preview_sparkline"
-                android:layout_width="100dp"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:contentDescription="@string/rates_chart_usd"
-                android:scaleType="fitXY"
-                android:tint="@color/widget_chart" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:orientation="vertical" android:gravity="end|center_vertical">
-        <FrameLayout android:id="@+id/usd_value_box" android:layout_width="wrap_content" android:layout_height="24sp">
-            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
-            android:id="@+id/usd_value"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:text="@string/preview_value_usd"
-            android:textColor="@android:color/transparent"
-            android:textSize="18sp"
-            android:gravity="end|center_vertical"
-            android:maxLines="1" android:includeFontPadding="false" />
-            <ImageView android:id="@+id/usd_value_ink" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_usd_value"
-                android:tint="@color/widget_text_primary" android:scaleType="fitEnd" />
-        </FrameLayout>
-            <TextView android:id="@+id/usd_badge_preview" android:fontFamily="@font/google_sans"
-                android:layout_width="wrap_content" android:layout_height="16dp"
-                android:paddingStart="7dp" android:paddingEnd="7dp" android:gravity="center"
-                android:includeFontPadding="false" android:maxLines="1" android:textSize="10sp"
-                android:background="@drawable/bg_rates_preview_badge" android:textColor="@color/rates_badge_up"
-                android:text="+0.42%" />
-        </LinearLayout>
-    </LinearLayout>
-    <TextView android:id="@+id/divider_1" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
-    <LinearLayout
-        android:id="@+id/row_eur"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center_vertical"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
-        <LinearLayout
-            android:id="@+id/eur_column"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:paddingTop="1dp"
-            android:paddingBottom="3dp"
-            android:orientation="vertical">
-            <FrameLayout android:id="@+id/eur_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
-                <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
-                android:id="@+id/eur_label"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:text="EUR / RUB"
-                android:textColor="@android:color/transparent"
-                android:textSize="14sp"
-                android:maxLines="1"
-                android:includeFontPadding="false" />
-                <ImageView android:id="@+id/eur_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
-                    android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_eur_label"
-                    android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
-            </FrameLayout>
-            <ImageView
-                android:id="@+id/eur_chart" android:src="@drawable/preview_sparkline"
-                android:layout_width="100dp"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:contentDescription="@string/rates_chart_eur"
-                android:scaleType="fitXY"
-                android:tint="@color/widget_chart" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:orientation="vertical" android:gravity="end|center_vertical">
-        <FrameLayout android:id="@+id/eur_value_box" android:layout_width="wrap_content" android:layout_height="24sp">
-            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
-            android:id="@+id/eur_value"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:text="@string/preview_value_eur"
-            android:textColor="@android:color/transparent"
-            android:textSize="18sp"
-            android:gravity="end|center_vertical"
-            android:maxLines="1" android:includeFontPadding="false" />
-            <ImageView android:id="@+id/eur_value_ink" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_eur_value"
-                android:tint="@color/widget_text_primary" android:scaleType="fitEnd" />
-        </FrameLayout>
-            <TextView android:id="@+id/eur_badge_preview" android:fontFamily="@font/google_sans"
-                android:layout_width="wrap_content" android:layout_height="16dp"
-                android:paddingStart="7dp" android:paddingEnd="7dp" android:gravity="center"
-                android:includeFontPadding="false" android:maxLines="1" android:textSize="10sp"
-                android:background="@drawable/bg_rates_preview_badge" android:textColor="@color/rates_badge_down"
-                android:text="−0.18%" />
-        </LinearLayout>
-    </LinearLayout>
-    <TextView android:id="@+id/divider_2" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
-    <LinearLayout
-        android:id="@+id/row_cny"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center_vertical"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
-        <LinearLayout
-            android:id="@+id/cny_column"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:paddingTop="1dp"
-            android:paddingBottom="3dp"
-            android:orientation="vertical">
-            <FrameLayout android:id="@+id/cny_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
-                <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
-                android:id="@+id/cny_label"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:text="CNY / RUB"
-                android:textColor="@android:color/transparent"
-                android:textSize="14sp"
-                android:maxLines="1"
-                android:includeFontPadding="false" />
-                <ImageView android:id="@+id/cny_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
-                    android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_cny_label"
-                    android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
-            </FrameLayout>
-            <ImageView
-                android:id="@+id/cny_chart" android:src="@drawable/preview_sparkline"
-                android:layout_width="100dp"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:contentDescription="@string/rates_chart_cny"
-                android:scaleType="fitXY"
-                android:tint="@color/widget_chart" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:orientation="vertical" android:gravity="end|center_vertical">
-        <FrameLayout android:id="@+id/cny_value_box" android:layout_width="wrap_content" android:layout_height="24sp">
-            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
-            android:id="@+id/cny_value"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:text="@string/preview_value_cny"
-            android:textColor="@android:color/transparent"
-            android:textSize="18sp"
-            android:gravity="end|center_vertical"
-            android:maxLines="1" android:includeFontPadding="false" />
-            <ImageView android:id="@+id/cny_value_ink" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_cny_value"
-                android:tint="@color/widget_text_primary" android:scaleType="fitEnd" />
-        </FrameLayout>
-            <TextView android:id="@+id/cny_badge_preview" android:fontFamily="@font/google_sans"
-                android:layout_width="wrap_content" android:layout_height="16dp"
-                android:paddingStart="7dp" android:paddingEnd="7dp" android:gravity="center"
-                android:includeFontPadding="false" android:maxLines="1" android:textSize="10sp"
-                android:background="@drawable/bg_rates_preview_badge" android:textColor="@color/rates_badge_up"
-                android:text="+0.12%" />
-        </LinearLayout>
-    </LinearLayout>
-    <TextView android:id="@+id/divider_3" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
-    <LinearLayout
-        android:id="@+id/row_xaut"
-        android:visibility="gone"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center_vertical"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
-        <LinearLayout
-            android:id="@+id/xaut_column"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:paddingTop="1dp"
-            android:paddingBottom="3dp"
-            android:orientation="vertical">
-            <FrameLayout android:id="@+id/xaut_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
-                <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
-                android:id="@+id/xaut_label"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:text="XAUT / USDT"
-                android:textColor="@color/widget_text_primary"
-                android:textSize="14sp"
-                android:maxLines="1"
-                android:includeFontPadding="false" />
-                <ImageView android:id="@+id/xaut_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
-                    android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
-                    android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
-            </FrameLayout>
-            <ImageView
-                android:id="@+id/xaut_chart" android:src="@drawable/preview_sparkline"
-                android:layout_width="100dp"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:contentDescription="@string/rates_chart_xaut"
-                android:scaleType="fitXY"
-                android:tint="@color/widget_chart" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:orientation="vertical" android:gravity="end|center_vertical">
-        <FrameLayout android:id="@+id/xaut_value_box" android:layout_width="wrap_content" android:layout_height="24sp">
-            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
-            android:id="@+id/xaut_value"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:text="@string/preview_value_xaut"
-            android:textColor="@color/widget_text_primary"
-            android:textSize="18sp"
-            android:gravity="end|center_vertical"
-            android:maxLines="1" android:includeFontPadding="false" />
-            <ImageView android:id="@+id/xaut_value_ink" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
-                android:tint="@color/widget_text_primary" android:scaleType="fitEnd" />
-        </FrameLayout>
-            <TextView android:id="@+id/xaut_badge_preview" android:fontFamily="@font/google_sans"
-                android:layout_width="wrap_content" android:layout_height="16dp"
-                android:paddingStart="7dp" android:paddingEnd="7dp" android:gravity="center"
-                android:includeFontPadding="false" android:maxLines="1" android:textSize="10sp"
-                android:background="@drawable/bg_rates_preview_badge" android:textColor="@color/rates_badge_up"
-                android:text="+2.15%" />
-        </LinearLayout>
-    </LinearLayout>
-    <TextView android:id="@+id/divider_xaut" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
-    <LinearLayout
-        android:id="@+id/row_gram"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center_vertical"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
-        <LinearLayout
-            android:id="@+id/gram_column"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:paddingTop="1dp"
-            android:paddingBottom="3dp"
-            android:orientation="vertical">
-            <FrameLayout android:id="@+id/gram_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
-                <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
-                android:id="@+id/gram_label"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:text="GRAM / USDT"
-                android:textColor="@android:color/transparent"
-                android:textSize="14sp"
-                android:maxLines="1"
-                android:includeFontPadding="false" />
-                <ImageView android:id="@+id/gram_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
-                    android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_gram_label"
-                    android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
-            </FrameLayout>
-            <ImageView
-                android:id="@+id/gram_chart" android:src="@drawable/preview_sparkline"
-                android:layout_width="100dp"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:contentDescription="@string/rates_chart_gram"
-                android:scaleType="fitXY"
-                android:tint="@color/widget_chart" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:orientation="vertical" android:gravity="end|center_vertical">
-        <FrameLayout android:id="@+id/gram_value_box" android:layout_width="wrap_content" android:layout_height="24sp">
-            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
-            android:id="@+id/gram_value"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:text="@string/preview_value_gram"
-            android:textColor="@android:color/transparent"
-            android:textSize="18sp"
-            android:gravity="end|center_vertical"
-            android:maxLines="1" android:includeFontPadding="false" />
-            <ImageView android:id="@+id/gram_value_ink" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_gram_value"
-                android:tint="@color/widget_text_primary" android:scaleType="fitEnd" />
-        </FrameLayout>
-            <TextView android:id="@+id/gram_badge_preview" android:fontFamily="@font/google_sans"
-                android:layout_width="wrap_content" android:layout_height="16dp"
-                android:paddingStart="7dp" android:paddingEnd="7dp" android:gravity="center"
-                android:includeFontPadding="false" android:maxLines="1" android:textSize="10sp"
-                android:background="@drawable/bg_rates_preview_badge" android:textColor="@color/rates_badge_down"
-                android:text="−3.64%" />
-        </LinearLayout>
-    </LinearLayout>
-    <TextView android:id="@+id/divider_4" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
-    <LinearLayout
-        android:id="@+id/row_mnt"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center_vertical"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
-        <LinearLayout
-            android:id="@+id/mnt_column"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:paddingTop="1dp"
-            android:paddingBottom="3dp"
-            android:orientation="vertical">
-            <FrameLayout android:id="@+id/mnt_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
-                <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
-                android:id="@+id/mnt_label"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:text="MNT / USDT"
-                android:textColor="@android:color/transparent"
-                android:textSize="14sp"
-                android:maxLines="1"
-                android:includeFontPadding="false" />
-                <ImageView android:id="@+id/mnt_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
-                    android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_mnt_label"
-                    android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
-            </FrameLayout>
-            <ImageView
-                android:id="@+id/mnt_chart" android:src="@drawable/preview_sparkline"
-                android:layout_width="100dp"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:contentDescription="@string/rates_chart_mnt"
-                android:scaleType="fitXY"
-                android:tint="@color/widget_chart" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:orientation="vertical" android:gravity="end|center_vertical">
-        <FrameLayout android:id="@+id/mnt_value_box" android:layout_width="wrap_content" android:layout_height="24sp">
-            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
-            android:id="@+id/mnt_value"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:text="@string/preview_value_mnt"
-            android:textColor="@android:color/transparent"
-            android:textSize="18sp"
-            android:gravity="end|center_vertical"
-            android:maxLines="1" android:includeFontPadding="false" />
-            <ImageView android:id="@+id/mnt_value_ink" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_mnt_value"
-                android:tint="@color/widget_text_primary" android:scaleType="fitEnd" />
-        </FrameLayout>
-            <TextView android:id="@+id/mnt_badge_preview" android:fontFamily="@font/google_sans"
-                android:layout_width="wrap_content" android:layout_height="16dp"
-                android:paddingStart="7dp" android:paddingEnd="7dp" android:gravity="center"
-                android:includeFontPadding="false" android:maxLines="1" android:textSize="10sp"
-                android:background="@drawable/bg_rates_preview_badge" android:textColor="@color/rates_badge_down"
-                android:text="−2.18%" />
-        </LinearLayout>
-    </LinearLayout>
-    <TextView android:id="@+id/divider_5" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
-    <LinearLayout
         android:id="@+id/row_btc"
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -586,7 +195,401 @@
                 android:text="+0.87%" />
         </LinearLayout>
     </LinearLayout>
-    <TextView android:id="@+id/divider_7" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" android:visibility="gone" />
+    <TextView android:id="@+id/divider_7" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
+    <LinearLayout
+        android:id="@+id/row_gram"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/gram_column"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp"
+            android:paddingBottom="3dp"
+            android:orientation="vertical">
+            <FrameLayout android:id="@+id/gram_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
+                <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+                android:id="@+id/gram_label"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:text="GRAM / USDT"
+                android:textColor="@android:color/transparent"
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
+                <ImageView android:id="@+id/gram_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_gram_label"
+                    android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
+            </FrameLayout>
+            <ImageView
+                android:id="@+id/gram_chart" android:src="@drawable/preview_sparkline"
+                android:layout_width="100dp"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/rates_chart_gram"
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="vertical" android:gravity="end|center_vertical">
+        <FrameLayout android:id="@+id/gram_value_box" android:layout_width="wrap_content" android:layout_height="24sp">
+            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+            android:id="@+id/gram_value"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:text="@string/preview_value_gram"
+            android:textColor="@android:color/transparent"
+            android:textSize="18sp"
+            android:gravity="end|center_vertical"
+            android:maxLines="1" android:includeFontPadding="false" />
+            <ImageView android:id="@+id/gram_value_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_gram_value"
+                android:tint="@color/widget_text_primary" android:scaleType="fitEnd" />
+        </FrameLayout>
+            <TextView android:id="@+id/gram_badge_preview" android:fontFamily="@font/google_sans"
+                android:layout_width="wrap_content" android:layout_height="16dp"
+                android:paddingStart="7dp" android:paddingEnd="7dp" android:gravity="center"
+                android:includeFontPadding="false" android:maxLines="1" android:textSize="10sp"
+                android:background="@drawable/bg_rates_preview_badge" android:textColor="@color/rates_badge_down"
+                android:text="−3.64%" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/divider_4" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" />
+    <LinearLayout
+        android:id="@+id/row_xaut"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/xaut_column"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp"
+            android:paddingBottom="3dp"
+            android:orientation="vertical">
+            <FrameLayout android:id="@+id/xaut_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
+                <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+                android:id="@+id/xaut_label"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:text="XAUT / USDT"
+                android:textColor="@color/widget_text_primary"
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
+                <ImageView android:id="@+id/xaut_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
+                    android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
+            </FrameLayout>
+            <ImageView
+                android:id="@+id/xaut_chart" android:src="@drawable/preview_sparkline"
+                android:layout_width="100dp"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/rates_chart_xaut"
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="vertical" android:gravity="end|center_vertical">
+        <FrameLayout android:id="@+id/xaut_value_box" android:layout_width="wrap_content" android:layout_height="24sp">
+            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+            android:id="@+id/xaut_value"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:text="@string/preview_value_xaut"
+            android:textColor="@color/widget_text_primary"
+            android:textSize="18sp"
+            android:gravity="end|center_vertical"
+            android:maxLines="1" android:includeFontPadding="false" />
+            <ImageView android:id="@+id/xaut_value_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:tag="w500" android:importantForAccessibility="no" android:visibility="gone"
+                android:tint="@color/widget_text_primary" android:scaleType="fitEnd" />
+        </FrameLayout>
+            <TextView android:id="@+id/xaut_badge_preview" android:fontFamily="@font/google_sans"
+                android:layout_width="wrap_content" android:layout_height="16dp"
+                android:paddingStart="7dp" android:paddingEnd="7dp" android:gravity="center"
+                android:includeFontPadding="false" android:maxLines="1" android:textSize="10sp"
+                android:background="@drawable/bg_rates_preview_badge" android:textColor="@color/rates_badge_up"
+                android:text="+2.15%" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/divider_xaut" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" android:visibility="gone" />
+    <LinearLayout
+        android:id="@+id/row_usd"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/usd_column"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp"
+            android:paddingBottom="3dp"
+            android:orientation="vertical">
+            <FrameLayout android:id="@+id/usd_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
+                <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+                android:id="@+id/usd_label"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:text="USD / RUB"
+                android:textColor="@android:color/transparent"
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
+                <ImageView android:id="@+id/usd_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_usd_label"
+                    android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
+            </FrameLayout>
+            <ImageView
+                android:id="@+id/usd_chart" android:src="@drawable/preview_sparkline"
+                android:layout_width="100dp"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/rates_chart_usd"
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="vertical" android:gravity="end|center_vertical">
+        <FrameLayout android:id="@+id/usd_value_box" android:layout_width="wrap_content" android:layout_height="24sp">
+            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+            android:id="@+id/usd_value"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:text="@string/preview_value_usd"
+            android:textColor="@android:color/transparent"
+            android:textSize="18sp"
+            android:gravity="end|center_vertical"
+            android:maxLines="1" android:includeFontPadding="false" />
+            <ImageView android:id="@+id/usd_value_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_usd_value"
+                android:tint="@color/widget_text_primary" android:scaleType="fitEnd" />
+        </FrameLayout>
+            <TextView android:id="@+id/usd_badge_preview" android:fontFamily="@font/google_sans"
+                android:layout_width="wrap_content" android:layout_height="16dp"
+                android:paddingStart="7dp" android:paddingEnd="7dp" android:gravity="center"
+                android:includeFontPadding="false" android:maxLines="1" android:textSize="10sp"
+                android:background="@drawable/bg_rates_preview_badge" android:textColor="@color/rates_badge_up"
+                android:text="+0.42%" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/divider_1" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" android:visibility="gone" />
+    <LinearLayout
+        android:id="@+id/row_eur"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/eur_column"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp"
+            android:paddingBottom="3dp"
+            android:orientation="vertical">
+            <FrameLayout android:id="@+id/eur_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
+                <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+                android:id="@+id/eur_label"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:text="EUR / RUB"
+                android:textColor="@android:color/transparent"
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
+                <ImageView android:id="@+id/eur_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_eur_label"
+                    android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
+            </FrameLayout>
+            <ImageView
+                android:id="@+id/eur_chart" android:src="@drawable/preview_sparkline"
+                android:layout_width="100dp"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/rates_chart_eur"
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="vertical" android:gravity="end|center_vertical">
+        <FrameLayout android:id="@+id/eur_value_box" android:layout_width="wrap_content" android:layout_height="24sp">
+            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+            android:id="@+id/eur_value"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:text="@string/preview_value_eur"
+            android:textColor="@android:color/transparent"
+            android:textSize="18sp"
+            android:gravity="end|center_vertical"
+            android:maxLines="1" android:includeFontPadding="false" />
+            <ImageView android:id="@+id/eur_value_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_eur_value"
+                android:tint="@color/widget_text_primary" android:scaleType="fitEnd" />
+        </FrameLayout>
+            <TextView android:id="@+id/eur_badge_preview" android:fontFamily="@font/google_sans"
+                android:layout_width="wrap_content" android:layout_height="16dp"
+                android:paddingStart="7dp" android:paddingEnd="7dp" android:gravity="center"
+                android:includeFontPadding="false" android:maxLines="1" android:textSize="10sp"
+                android:background="@drawable/bg_rates_preview_badge" android:textColor="@color/rates_badge_down"
+                android:text="−0.18%" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/divider_2" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" android:visibility="gone" />
+    <LinearLayout
+        android:id="@+id/row_cny"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/cny_column"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp"
+            android:paddingBottom="3dp"
+            android:orientation="vertical">
+            <FrameLayout android:id="@+id/cny_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
+                <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+                android:id="@+id/cny_label"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:text="CNY / RUB"
+                android:textColor="@android:color/transparent"
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
+                <ImageView android:id="@+id/cny_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_cny_label"
+                    android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
+            </FrameLayout>
+            <ImageView
+                android:id="@+id/cny_chart" android:src="@drawable/preview_sparkline"
+                android:layout_width="100dp"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/rates_chart_cny"
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="vertical" android:gravity="end|center_vertical">
+        <FrameLayout android:id="@+id/cny_value_box" android:layout_width="wrap_content" android:layout_height="24sp">
+            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+            android:id="@+id/cny_value"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:text="@string/preview_value_cny"
+            android:textColor="@android:color/transparent"
+            android:textSize="18sp"
+            android:gravity="end|center_vertical"
+            android:maxLines="1" android:includeFontPadding="false" />
+            <ImageView android:id="@+id/cny_value_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_cny_value"
+                android:tint="@color/widget_text_primary" android:scaleType="fitEnd" />
+        </FrameLayout>
+            <TextView android:id="@+id/cny_badge_preview" android:fontFamily="@font/google_sans"
+                android:layout_width="wrap_content" android:layout_height="16dp"
+                android:paddingStart="7dp" android:paddingEnd="7dp" android:gravity="center"
+                android:includeFontPadding="false" android:maxLines="1" android:textSize="10sp"
+                android:background="@drawable/bg_rates_preview_badge" android:textColor="@color/rates_badge_up"
+                android:text="+0.12%" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/divider_3" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" android:visibility="gone" />
+    <LinearLayout
+        android:id="@+id/row_mnt"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/mnt_column"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:paddingTop="1dp"
+            android:paddingBottom="3dp"
+            android:orientation="vertical">
+            <FrameLayout android:id="@+id/mnt_label_box" android:layout_width="wrap_content" android:layout_height="20sp">
+                <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+                android:id="@+id/mnt_label"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:text="MNT / USDT"
+                android:textColor="@android:color/transparent"
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:includeFontPadding="false" />
+                <ImageView android:id="@+id/mnt_label_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_mnt_label"
+                    android:tint="@color/widget_text_primary" android:scaleType="fitStart" />
+            </FrameLayout>
+            <ImageView
+                android:id="@+id/mnt_chart" android:src="@drawable/preview_sparkline"
+                android:layout_width="100dp"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/rates_chart_mnt"
+                android:scaleType="fitXY"
+                android:tint="@color/widget_chart" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="vertical" android:gravity="end|center_vertical">
+        <FrameLayout android:id="@+id/mnt_value_box" android:layout_width="wrap_content" android:layout_height="24sp">
+            <TextView android:fontFamily="@font/google_sans" android:textFontWeight="500"
+            android:id="@+id/mnt_value"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:text="@string/preview_value_mnt"
+            android:textColor="@android:color/transparent"
+            android:textSize="18sp"
+            android:gravity="end|center_vertical"
+            android:maxLines="1" android:includeFontPadding="false" />
+            <ImageView android:id="@+id/mnt_value_ink" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:tag="w500" android:importantForAccessibility="no" android:src="@drawable/ink_mnt_value"
+                android:tint="@color/widget_text_primary" android:scaleType="fitEnd" />
+        </FrameLayout>
+            <TextView android:id="@+id/mnt_badge_preview" android:fontFamily="@font/google_sans"
+                android:layout_width="wrap_content" android:layout_height="16dp"
+                android:paddingStart="7dp" android:paddingEnd="7dp" android:gravity="center"
+                android:includeFontPadding="false" android:maxLines="1" android:textSize="10sp"
+                android:background="@drawable/bg_rates_preview_badge" android:textColor="@color/rates_badge_down"
+                android:text="−2.18%" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/divider_5" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/widget_divider" android:importantForAccessibility="no" android:visibility="gone" />
     <LinearLayout
         android:id="@+id/row_bnb"
         android:visibility="gone"
