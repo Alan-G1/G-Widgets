@@ -50,16 +50,33 @@ class AboutActivity : Activity() {
             }, LinearLayout.LayoutParams(-1, -2))
         }
         root.addView(header, LinearLayout.LayoutParams(-1, -2))
-        val socials = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setBaselineAligned(false)
+        val info = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val socials = object : LinearLayout(this) {
+            init {
+                orientation = HORIZONTAL
+                setBaselineAligned(false)
+            }
+
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                // Both kinds of cards use their natural height at the current
+                // width and font scale. Equalize without clipping larger text.
+                super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+                if (info.childCount == 0) return
+                info.measure(widthMeasureSpec, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                val target = maxOf(measuredHeight, (0 until info.childCount).maxOf {
+                    info.getChildAt(it).measuredHeight
+                })
+                val height = View.resolveSize(target, heightMeasureSpec)
+                if (height != measuredHeight) {
+                    super.onMeasure(widthMeasureSpec, View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
+                }
+            }
         }
         socials.addView(social(R.string.about_telegram, R.drawable.ic_about_telegram, AboutLinks.TELEGRAM),
             LinearLayout.LayoutParams(0, -1, 1f).apply { marginEnd = dp(8) })
         socials.addView(social(R.string.about_x, R.drawable.ic_about_x, AboutLinks.X),
             LinearLayout.LayoutParams(0, -1, 1f))
         root.addView(socials, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
-        val info = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(info, LinearLayout.LayoutParams(-1, -2))
         SettingsUi.preference(this, info, R.string.about_github, getString(R.string.about_source),
             icon = R.drawable.ic_about_code) { open(AboutLinks.GITHUB) }
