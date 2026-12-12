@@ -33,7 +33,7 @@
     <string name="widget_action_unavailable">No suitable app found</string>
     <string name="material_widgets">MATERIAL YOU • WIDGETS</string>
     <string name="clock_face_classic" translatable="false">Classic</string>
-    <string name="rates_defaults_scope">Defaults for new widgets. Tap the title of a placed widget to edit it individually.</string>
+    <string name="rates_defaults_scope">Defaults for new widgets</string>
     <string name="rates_instance_scope">Settings for this widget only</string>
     <string name="appearance_title">Appearance</string>
     <string name="appearance_home_hint">Material, Glass and background settings</string>

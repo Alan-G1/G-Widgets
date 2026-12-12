@@ -3,8 +3,8 @@
     <string name="app_content_language">ru</string>
     <string name="rates_settings_eyebrow">G•RATES CLASSIC</string>
     <string name="rates_settings_title">Выбери, что важно именно тебе</string>
-    <string name="rates_selection_count">%1$d из %2$d выбрано</string>
-    <string name="rates_instruments">ИНСТРУМЕНТЫ</string>
+    <string name="rates_selection_count">%1$d из %2$d</string>
+    <string name="rates_instruments">Активы</string>
     <string name="rates_instrument_usd">Доллар США</string>
     <string name="rates_instrument_eur">Евро</string>
     <string name="rates_instrument_cny">Китайский юань</string>
@@ -73,7 +73,7 @@
     <string name="rates_period_month">30д</string>
     <string name="rates_period_quarter">90д</string>
     <string name="rates_period_year">1г</string>
-    <string name="rates_period_title">Период графиков и изменения</string>
+    <string name="rates_period_title">Период графиков</string>
     <string name="rates_period_hint">Курсы ЦБ РФ — официальные дневные. За 24 часа изменение считается к предыдущему официальному курсу.</string>
     <string name="rates_reorder_hint">Удерживайте и перетаскивайте значок сортировки. Нажмите на него для выбора позиции.</string>
     <string name="rates_reorder_item">Переместить %1$s</string>

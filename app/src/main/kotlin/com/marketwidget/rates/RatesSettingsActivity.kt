@@ -36,20 +36,8 @@ class RatesSettingsActivity : Activity() {
         }
         // Preserve old selections before the defaults screen can change them.
         RatesPreferences.ids(this).forEach { RatesPreferences.prefs(this, it) }
-        setContentView(R.layout.activity_main)
-        val root = requireViewById<View>(R.id.main_root)
-        val left = root.paddingLeft
-        val top = root.paddingTop
-        val right = root.paddingRight
-        val bottom = root.paddingBottom
-        root.setOnApplyWindowInsetsListener { view, insets ->
-            val bars = insets.getInsets(WindowInsets.Type.statusBars() or
-                WindowInsets.Type.navigationBars() or WindowInsets.Type.displayCutout())
-            view.setPadding(left + bars.left, top + bars.top, right + bars.right, bottom + bars.bottom)
-            insets
-        }
-        root.requestApplyInsets()
-        requireViewById<View>(R.id.rates_back).setOnClickListener { finish() }
+        val scroll = layoutInflater.inflate(R.layout.activity_main, null) as ScrollView
+        SettingsUi.installScreen(this, scroll, getString(R.string.home_rates))
         requireViewById<TextView>(R.id.rates_scope).setText(
             if (widgetId == null) R.string.rates_defaults_scope else R.string.rates_instance_scope)
         requireViewById<View>(R.id.rates_new_defaults).apply {
@@ -77,11 +65,11 @@ class RatesSettingsActivity : Activity() {
 
     private fun bindSource() {
         val group = requireViewById<LinearLayout>(R.id.rates_source_buttons)
-        val hint = requireViewById<TextView>(R.id.rates_source_hint)
         val font = resources.getFont(R.font.google_sans)
         val buttons = FiatSource.entries.associateWith { source ->
             Button(this).apply {
                 text = getString(source.label)
+                tooltipText = getString(if (source == FiatSource.MOEX) R.string.rates_source_moex_hint else R.string.rates_period_hint)
                 textSize = 14f
                 typeface = Typeface.create(font, 500, false)
                 isAllCaps = false
@@ -102,7 +90,6 @@ class RatesSettingsActivity : Activity() {
                 button.setBackgroundResource(if (button.isSelected) R.drawable.bg_settings_selected else R.drawable.bg_settings_card)
                 button.setTextColor(getColor(R.color.settings_on_surface))
             }
-            hint.setText(if (selected == FiatSource.MOEX) R.string.rates_source_moex_hint else R.string.rates_period_hint)
         }
         for ((source, button) in buttons) button.setOnClickListener {
             if (source != RatesPreferences.source(this, widgetId)) {
@@ -162,6 +149,7 @@ class RatesSettingsActivity : Activity() {
         fun arrange() {
             list.removeAllViews()
             order.forEach { list.addView(cards.getValue(it)) }
+            SettingsUi.groupRows(this, list)
         }
         fun move(from: RateInstrument, target: Int) {
             val index = order.indexOf(from)

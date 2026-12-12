@@ -8,9 +8,9 @@
     android:fillViewport="true"
     android:background="@color/settings_surface"
     android:paddingStart="22dp"
-    android:paddingTop="24dp"
+    android:paddingTop="8dp"
     android:paddingEnd="22dp"
-    android:paddingBottom="24dp">
+    android:paddingBottom="8dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -18,57 +18,9 @@
         android:orientation="vertical"
         android:paddingBottom="18dp">
 
-        <ImageButton android:id="@+id/rates_back" android:layout_width="48dp"
-            android:layout_height="48dp" android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_settings_back" android:tint="@color/settings_on_surface"
-            android:contentDescription="@string/weather_back" />
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_settings_surface_card"
-            android:orientation="vertical"
-            android:padding="20dp">
-
-            <TextView android:fontFamily="@font/google_sans"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/rates_settings_eyebrow"
-                android:textColor="@color/settings_on_surface"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.08" />
-
-            <TextView android:fontFamily="@font/google_sans"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="@string/rates_settings_title"
-                android:textColor="@color/settings_on_surface"
-                android:textSize="21sp"
-                android:textStyle="bold" />
-
-            <TextView android:id="@+id/rates_scope" android:fontFamily="@font/google_sans"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" android:textSize="12sp"
-                android:textColor="@color/settings_on_surface" />
-
-            <TextView android:fontFamily="@font/google_sans"
-                android:id="@+id/selection_count"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_settings_selected"
-                android:paddingStart="12dp"
-                android:paddingTop="6dp"
-                android:paddingEnd="12dp"
-                android:paddingBottom="6dp"
-                android:text=""
-                android:textColor="@color/settings_on_surface"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
+        <TextView android:id="@+id/rates_scope" android:fontFamily="@font/google_sans"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="14sp" android:textColor="@color/settings_on_surface_variant" />
         <TextView android:fontFamily="@font/google_sans"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="18dp" android:layout_marginBottom="8dp"
@@ -77,13 +29,6 @@
         <LinearLayout android:id="@+id/rates_source_buttons"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="horizontal" />
-        <TextView android:id="@+id/rates_source_hint" android:fontFamily="@font/google_sans"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:textColor="@color/settings_on_surface_variant" android:textSize="12sp" />
-        <TextView android:fontFamily="@font/google_sans"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:text="@string/rates_refresh_interval"
-            android:textColor="@color/settings_on_surface_variant" android:textSize="12sp" />
         <TextView android:fontFamily="@font/google_sans"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="18dp" android:layout_marginBottom="8dp"
@@ -94,38 +39,36 @@
             android:orientation="horizontal" />
 
 
-        <TextView android:fontFamily="@font/google_sans"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="30dp"
-            android:layout_marginBottom="12dp"
-            android:text="@string/rates_instruments"
-            android:textColor="@color/settings_on_surface_variant"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.10" />
-
-        <TextView android:fontFamily="@font/google_sans"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="@string/rates_reorder_hint" android:textSize="12sp"
-            android:textColor="@color/settings_on_surface_variant" android:layout_marginBottom="12dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="20dp" android:layout_marginBottom="8dp"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:fontFamily="@font/google_sans"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="@string/rates_instruments" android:textColor="@color/settings_on_surface"
+                android:textSize="18sp" android:textStyle="bold" />
+            <TextView android:id="@+id/selection_count" android:fontFamily="@font/google_sans"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/settings_on_surface_variant" android:textSize="13sp"
+                android:accessibilityLiveRegion="polite" />
+        </LinearLayout>
         <LinearLayout android:id="@+id/rates_order_list"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="3dp"
             android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
-            android:minHeight="82dp"
+            android:minHeight="72dp"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="12dp">
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"
+            android:paddingTop="6dp" android:paddingBottom="6dp">
 
             <ImageView
-                android:layout_width="46dp"
-                android:layout_height="46dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:scaleType="centerCrop"
                 android:background="@drawable/bg_instrument_icon_circle"
                 android:clipToOutline="true"
@@ -135,7 +78,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -156,7 +99,7 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <com.marketwidget.rates.CompactRatesSwitch
                 android:theme="@style/Theme.GWidgets.RatesSwitch"
                 style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_usd"
@@ -169,17 +112,18 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="3dp"
             android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
-            android:minHeight="82dp"
+            android:minHeight="72dp"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="12dp">
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"
+            android:paddingTop="6dp" android:paddingBottom="6dp">
 
             <ImageView
-                android:layout_width="46dp"
-                android:layout_height="46dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:scaleType="centerCrop"
                 android:background="@drawable/bg_instrument_icon_circle"
                 android:clipToOutline="true"
@@ -189,7 +133,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -210,7 +154,7 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <com.marketwidget.rates.CompactRatesSwitch
                 android:theme="@style/Theme.GWidgets.RatesSwitch"
                 style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_eur"
@@ -223,17 +167,18 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="3dp"
             android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
-            android:minHeight="82dp"
+            android:minHeight="72dp"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="12dp">
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"
+            android:paddingTop="6dp" android:paddingBottom="6dp">
 
             <ImageView
-                android:layout_width="46dp"
-                android:layout_height="46dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:scaleType="fitCenter"
                 android:background="@drawable/bg_flag_cn_circle"
                 android:clipToOutline="true"
@@ -243,7 +188,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -264,7 +209,7 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <com.marketwidget.rates.CompactRatesSwitch
                 android:theme="@style/Theme.GWidgets.RatesSwitch"
                 style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_cny"
@@ -277,17 +222,18 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="3dp"
             android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
-            android:minHeight="82dp"
+            android:minHeight="72dp"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="12dp">
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"
+            android:paddingTop="6dp" android:paddingBottom="6dp">
 
             <ImageView
-                android:layout_width="46dp"
-                android:layout_height="46dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:scaleType="fitCenter"
                 android:background="@drawable/bg_instrument_icon_circle"
                 android:clipToOutline="true"
@@ -297,7 +243,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -318,7 +264,7 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <com.marketwidget.rates.CompactRatesSwitch
                 android:theme="@style/Theme.GWidgets.RatesSwitch"
                 style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_xaut"
@@ -331,17 +277,18 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="3dp"
             android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
-            android:minHeight="82dp"
+            android:minHeight="72dp"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="12dp">
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"
+            android:paddingTop="6dp" android:paddingBottom="6dp">
 
             <ImageView
-                android:layout_width="46dp"
-                android:layout_height="46dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:scaleType="fitCenter"
                 android:background="@drawable/bg_instrument_icon_circle"
                 android:clipToOutline="true"
@@ -351,7 +298,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -372,7 +319,7 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <com.marketwidget.rates.CompactRatesSwitch
                 android:theme="@style/Theme.GWidgets.RatesSwitch"
                 style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_gram"
@@ -385,17 +332,18 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="3dp"
             android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
-            android:minHeight="82dp"
+            android:minHeight="72dp"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="12dp">
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"
+            android:paddingTop="6dp" android:paddingBottom="6dp">
 
             <ImageView
-                android:layout_width="46dp"
-                android:layout_height="46dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:scaleType="fitCenter"
                 android:background="@drawable/bg_instrument_icon_circle"
                 android:clipToOutline="true"
@@ -405,7 +353,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -426,7 +374,7 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <com.marketwidget.rates.CompactRatesSwitch
                 android:theme="@style/Theme.GWidgets.RatesSwitch"
                 style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_mnt"
@@ -439,17 +387,18 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="3dp"
             android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
-            android:minHeight="82dp"
+            android:minHeight="72dp"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="12dp">
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"
+            android:paddingTop="6dp" android:paddingBottom="6dp">
 
             <ImageView
-                android:layout_width="46dp"
-                android:layout_height="46dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:scaleType="fitCenter"
                 android:background="@drawable/bg_instrument_icon_circle"
                 android:clipToOutline="true"
@@ -459,7 +408,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -480,7 +429,7 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <com.marketwidget.rates.CompactRatesSwitch
                 android:theme="@style/Theme.GWidgets.RatesSwitch"
                 style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_btc"
@@ -493,17 +442,18 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="3dp"
             android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
-            android:minHeight="82dp"
+            android:minHeight="72dp"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="12dp">
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"
+            android:paddingTop="6dp" android:paddingBottom="6dp">
 
             <ImageView
-                android:layout_width="46dp"
-                android:layout_height="46dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:scaleType="fitCenter"
                 android:background="@drawable/bg_instrument_icon_circle"
                 android:clipToOutline="true"
@@ -513,7 +463,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -534,7 +484,7 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <com.marketwidget.rates.CompactRatesSwitch
                 android:theme="@style/Theme.GWidgets.RatesSwitch"
                 style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_eth"
@@ -547,17 +497,18 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="3dp"
             android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
-            android:minHeight="82dp"
+            android:minHeight="72dp"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="12dp">
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"
+            android:paddingTop="6dp" android:paddingBottom="6dp">
 
             <ImageView
-                android:layout_width="46dp"
-                android:layout_height="46dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:scaleType="fitCenter"
                 android:background="@drawable/bg_instrument_icon_circle"
                 android:clipToOutline="true"
@@ -567,7 +518,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -588,7 +539,7 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <com.marketwidget.rates.CompactRatesSwitch
                 android:theme="@style/Theme.GWidgets.RatesSwitch"
                 style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_bnb"
@@ -601,17 +552,18 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="3dp"
             android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
-            android:minHeight="82dp"
+            android:minHeight="72dp"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="12dp">
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"
+            android:paddingTop="6dp" android:paddingBottom="6dp">
 
             <ImageView
-                android:layout_width="46dp"
-                android:layout_height="46dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:scaleType="fitCenter"
                 android:background="@drawable/bg_instrument_icon_circle"
                 android:clipToOutline="true"
@@ -621,7 +573,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -642,7 +594,7 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <com.marketwidget.rates.CompactRatesSwitch
                 android:theme="@style/Theme.GWidgets.RatesSwitch"
                 style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_sol"
@@ -655,17 +607,18 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="3dp"
             android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
-            android:minHeight="82dp"
+            android:minHeight="72dp"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="12dp">
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"
+            android:paddingTop="6dp" android:paddingBottom="6dp">
 
             <ImageView
-                android:layout_width="46dp"
-                android:layout_height="46dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:scaleType="fitCenter"
                 android:background="@drawable/bg_instrument_icon_circle"
                 android:clipToOutline="true"
@@ -675,7 +628,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -696,7 +649,7 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <com.marketwidget.rates.CompactRatesSwitch
                 android:theme="@style/Theme.GWidgets.RatesSwitch"
                 style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_trx"
@@ -709,17 +662,18 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="3dp"
             android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
-            android:minHeight="82dp"
+            android:minHeight="72dp"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="12dp">
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"
+            android:paddingTop="6dp" android:paddingBottom="6dp">
 
             <ImageView
-                android:layout_width="46dp"
-                android:layout_height="46dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:scaleType="fitCenter"
                 android:background="@drawable/bg_instrument_icon_circle"
                 android:clipToOutline="true"
@@ -729,7 +683,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -750,7 +704,7 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <com.marketwidget.rates.CompactRatesSwitch
                 android:theme="@style/Theme.GWidgets.RatesSwitch"
                 style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_xrp"
@@ -763,17 +717,18 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="3dp"
             android:background="@drawable/bg_settings_card"
             android:gravity="center_vertical"
-            android:minHeight="82dp"
+            android:minHeight="72dp"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="12dp">
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"
+            android:paddingTop="6dp" android:paddingBottom="6dp">
 
             <ImageView
-                android:layout_width="46dp"
-                android:layout_height="46dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:scaleType="fitCenter"
                 android:background="@drawable/bg_instrument_icon_circle"
                 android:clipToOutline="true"
@@ -783,7 +738,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -804,7 +759,7 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <com.marketwidget.rates.CompactRatesSwitch
                 android:theme="@style/Theme.GWidgets.RatesSwitch"
                 style="@style/Widget.GWidgets.RatesSwitch"
                 android:id="@+id/show_doge"
@@ -816,35 +771,28 @@
 
         </LinearLayout>
 
-        <TextView android:fontFamily="@font/google_sans"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/rates_crypto_request_hint"
-            android:textColor="@color/settings_on_surface_variant"
-            android:textSize="14sp" />
+
 
         <Button android:id="@+id/rates_new_defaults" style="@style/ExpressiveFilledButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
+            android:layout_marginTop="12dp"
             android:visibility="gone"
             android:text="@string/rates_new_defaults" />
 
         <Button android:id="@+id/refresh_now" style="@style/ExpressiveFilledButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
+            android:layout_marginTop="12dp"
             android:text="@string/rates_refresh" />
 
         <TextView android:fontFamily="@font/google_sans"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:gravity="center"
-            android:text="@string/rates_autosave"
+            android:text="@string/rates_crypto_request_hint"
             android:textColor="@color/settings_on_surface_variant"
-            android:textSize="12sp" />
+            android:textSize="14sp" />
 
     </LinearLayout>
 </ScrollView>

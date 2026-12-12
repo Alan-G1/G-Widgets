@@ -3,8 +3,8 @@
     <string name="app_content_language">en</string>
     <string name="rates_settings_eyebrow">G•RATES CLASSIC</string>
     <string name="rates_settings_title">Choose the rates you follow</string>
-    <string name="rates_selection_count">%1$d of %2$d selected</string>
-    <string name="rates_instruments">INSTRUMENTS</string>
+    <string name="rates_selection_count">%1$d of %2$d</string>
+    <string name="rates_instruments">Assets</string>
     <string name="rates_instrument_usd">US dollar</string>
     <string name="rates_instrument_eur">Euro</string>
     <string name="rates_instrument_cny">Chinese yuan</string>
@@ -74,7 +74,7 @@
     <string name="rates_period_month">30d</string>
     <string name="rates_period_quarter">90d</string>
     <string name="rates_period_year">1y</string>
-    <string name="rates_period_title">Chart and change period</string>
+    <string name="rates_period_title">Chart period</string>
     <string name="rates_period_hint">Bank of Russia rates are official daily rates. For 24h, change is relative to the preceding official rate.</string>
     <string name="rates_reorder_hint">Hold and drag the handle to reorder. Tap it to move directly to a position.</string>
     <string name="rates_reorder_item">Reorder %1$s</string>

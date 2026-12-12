@@ -73,21 +73,25 @@ class AnalogClockConfigActivity : Activity() {
             return
         }
 
-        val root = LinearLayout(this).apply {
+        val shell = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(getColor(R.color.settings_surface))
-            setPadding(dp(16), dp(12), dp(16), dp(12))
         }
-        setContentView(root)
-        root.setOnApplyWindowInsetsListener { view, insets ->
+        setContentView(shell)
+        shell.setOnApplyWindowInsetsListener { view, insets ->
             val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-            view.setPadding(dp(16) + bars.left, dp(12) + bars.top, dp(16) + bars.right, dp(12) + bars.bottom)
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
-        root.requestApplyInsets()
-        root.addView(SettingsUi.toolbar(this, getString(if (discs) R.string.discs_widget_name
+        shell.requestApplyInsets()
+        shell.addView(SettingsUi.toolbar(this, getString(if (discs) R.string.discs_widget_name
             else if (digital) R.string.clock_widget_name else R.string.analog_clock_name)),
             LinearLayout.LayoutParams(-1, -2))
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(22), dp(8), dp(22), dp(8))
+        }
+        shell.addView(root, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(SettingsUi.label(this, getString(R.string.analog_choose_face), 15f))
 
         tapApp = WidgetTapApp(this, id, root, state)

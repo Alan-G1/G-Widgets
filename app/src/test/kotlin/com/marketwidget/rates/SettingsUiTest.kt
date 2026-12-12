@@ -94,13 +94,29 @@ class SettingsUiTest {
         val scroll = activity.layoutInflater.inflate(R.layout.activity_main, null) as ScrollView
         assertFalse(scroll.isVerticalScrollBarEnabled)
         assertTrue(scroll.clipToPadding)
-        assertNotNull(scroll.findViewById<View>(R.id.rates_back))
         assertNotNull(scroll.findViewById<View>(R.id.selection_count))
         assertNotNull(scroll.findViewById<View>(R.id.refresh_now))
         for (instrument in RateInstrument.entries) assertNotNull(scroll.findViewById<View>(instrument.switchId))
         val root = scroll.getChildAt(0) as LinearLayout
-        assertEquals(R.id.rates_back, root.getChildAt(0).id)
-        assertNotNull(root.getChildAt(1).findViewById<View>(R.id.selection_count))
+        assertEquals(R.id.rates_scope, root.getChildAt(0).id)
+        for (instrument in RateInstrument.entries) {
+            val control = scroll.findViewById<CompactRatesSwitch>(instrument.switchId)
+            val card = control.parent as LinearLayout
+            assertEquals(SettingsUi.dp(activity, 72), card.minimumHeight)
+            assertTrue(control.minimumHeight >= SettingsUi.dp(activity, 48))
+        }
+    }
+
+    @Test fun sharedToolbarStaysOutsideScrollingContent() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val content = SettingsUi.screen(activity, "Appearance")
+        val scroll = content.parent as ScrollView
+        val shell = scroll.parent as LinearLayout
+        assertEquals(2, shell.childCount)
+        val header = shell.getChildAt(0) as LinearLayout
+        assertEquals("Appearance", (header.getChildAt(1) as android.widget.TextView).text.toString())
+        assertEquals(SettingsUi.dp(activity, 48), header.getChildAt(0).layoutParams.width)
+        assertSame(scroll, shell.getChildAt(1))
     }
 
     @Test fun ratesSwitchesHaveMaterialTrackOutlineAndPlainThumbs() {
