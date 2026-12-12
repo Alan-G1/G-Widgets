@@ -104,9 +104,7 @@ internal object WidgetAppearance {
     }
 
     data class Target(val id: Int, val provider: String, val title: Int, val detail: String)
-    fun targets(context: Context): List<Target> {
-        val manager = AppWidgetManager.getInstance(context)
-        val providers = listOf(
+    private val providers = listOf(
             RatesWidgetProvider::class.java to R.string.widget_name,
             FocusWidgetProvider::class.java to R.string.focus_name,
             ClockWidgetProvider::class.java to R.string.clock_widget_name,
@@ -116,6 +114,8 @@ internal object WidgetAppearance {
             SearchClassicProvider::class.java to R.string.search_classic_name,
             SearchPlusProvider::class.java to R.string.search_name
         )
+    fun targets(context: Context): List<Target> {
+        val manager = AppWidgetManager.getInstance(context)
         return providers.flatMap { (provider, title) ->
             manager.getAppWidgetIds(ComponentName(context, provider)).sorted().map { id ->
                 val detail = when (provider) {
@@ -139,23 +139,39 @@ internal object WidgetAppearance {
         }
     }
 
+    private fun installed(context: Context, manager: AppWidgetManager): List<Pair<Int, String>> =
+        providers.flatMap { (provider, _) ->
+            manager.getAppWidgetIds(ComponentName(context, provider)).sorted().map { it to provider.name }
+        }
+
+    fun installedIds(context: Context): List<Int> =
+        installed(context, AppWidgetManager.getInstance(context)).map { it.first }
+
+    fun glassIds(context: Context): List<Int> = installedIds(context).filter { isGlass(context, it) }
+
     /** Re-render cached widgets only; an appearance change never schedules network work. */
     fun refresh(context: Context, id: Int? = null, includeOverrides: Boolean = false) {
         val manager = AppWidgetManager.getInstance(context)
-        for (target in targets(context)) {
-            if (id != null && id != target.id) continue
-            if (id == null && !includeOverrides && override(context, target.id) != null) continue
-            val options = manager.getAppWidgetOptions(target.id)
-            when (target.provider) {
-                RatesWidgetProvider::class.java.name -> WidgetRenderer.update(context, manager, intArrayOf(target.id))
-                FocusWidgetProvider::class.java.name -> FocusWidgets.render(context, target.id, options)
-                ClockWidgetProvider::class.java.name -> ClockWidgetProvider().render(context, manager, target.id, options)
-                DiscsWidgetProvider::class.java.name -> AnalogClockViews.render(context, manager, target.id, options,
+        // A single-widget redraw needs only its own provider. Do not construct
+        // settings-screen labels (or read unrelated asset/city preferences).
+        val selected = if (id == null) installed(context, manager) else {
+            val provider = manager.getAppWidgetInfo(id)?.provider
+            if (provider?.packageName == context.packageName) listOf(id to provider.className)
+            else emptyList()
+        }
+        for ((widgetId, provider) in selected) {
+            if (id == null && !includeOverrides && override(context, widgetId) != null) continue
+            val options = manager.getAppWidgetOptions(widgetId)
+            when (provider) {
+                RatesWidgetProvider::class.java.name -> WidgetRenderer.update(context, manager, intArrayOf(widgetId))
+                FocusWidgetProvider::class.java.name -> FocusWidgets.render(context, widgetId, options)
+                ClockWidgetProvider::class.java.name -> ClockWidgetProvider().render(context, manager, widgetId, options)
+                DiscsWidgetProvider::class.java.name -> AnalogClockViews.render(context, manager, widgetId, options,
                     forcedFace = AnalogFace.DISCS)
-                AnalogClockWidgetProvider::class.java.name -> AnalogClockViews.render(context, manager, target.id, options)
-                WeatherWidgetProvider::class.java.name -> WeatherWidgets.render(context, target.id, options)
-                SearchClassicProvider::class.java.name -> SearchWidgets.render(context, manager, target.id, false, options)
-                SearchPlusProvider::class.java.name -> SearchWidgets.render(context, manager, target.id, true, options)
+                AnalogClockWidgetProvider::class.java.name -> AnalogClockViews.render(context, manager, widgetId, options)
+                WeatherWidgetProvider::class.java.name -> WeatherWidgets.render(context, widgetId, options)
+                SearchClassicProvider::class.java.name -> SearchWidgets.render(context, manager, widgetId, false, options)
+                SearchPlusProvider::class.java.name -> SearchWidgets.render(context, manager, widgetId, true, options)
             }
         }
     }

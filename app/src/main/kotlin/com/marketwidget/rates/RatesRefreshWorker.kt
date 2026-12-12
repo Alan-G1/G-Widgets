@@ -72,15 +72,19 @@ class RatesRefreshWorker(context: Context, params: WorkerParameters) : Worker(co
         RatesStore.writeStatus(editor, status, updated, failures.joinToString(", ")).apply()
         WidgetRenderer.updateAll(context)
 
+        var historyAttempted = false
         for ((instrument, source, period) in requests) {
             if (isStopped) break
-            refreshHistory(context, instrument, cbrDate, forceHistory, period, source)
+            if (refreshHistory(context, instrument, cbrDate, forceHistory, period, source))
+                historyAttempted = true
         }
-        WidgetRenderer.updateAll(context)
+        // The first redraw already showed cached charts. Only a history
+        // attempt can change the graph or its failure state.
+        if (historyAttempted) WidgetRenderer.updateAll(context)
         return if (updated == 0) Result.retry() else Result.success()
     }
 
-    private fun refreshHistory(context: Context, instrument: RateInstrument, date: String, force: Boolean, period: RatePeriod, source: FiatSource) {
+    private fun refreshHistory(context: Context, instrument: RateInstrument, date: String, force: Boolean, period: RatePeriod, source: FiatSource): Boolean {
         val key = period.cacheKey(instrument, source)
         val id = instrument.cbrId
         val interval = when {
@@ -88,7 +92,7 @@ class RatesRefreshWorker(context: Context, params: WorkerParameters) : Worker(co
                 minOf(period.candleMs, 60 * 60_000L))
             else -> 6 * 60 * 60_000L
         }
-        if (!force && !RatesHistory.shouldRefresh(context, key, interval)) return
+        if (!force && !RatesHistory.shouldRefresh(context, key, interval)) return false
         RatesHistory.markAttempt(context, key)
         try {
             val points = when {
@@ -102,6 +106,7 @@ class RatesRefreshWorker(context: Context, params: WorkerParameters) : Worker(co
             if (id != null && source == FiatSource.MOEX) MoexDiagnostics.record(context, instrument, period, e)
             RatesHistory.markFailure(context, key, shortError(e))
         }
+        return true
     }
 
     private fun isOnline(context: Context): Boolean {

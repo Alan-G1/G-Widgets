@@ -37,13 +37,22 @@ class MainActivity : Activity() {
         root.addView(SettingsUi.label(this, getString(R.string.widget_collection_hint), 14f))
 
         WidgetPreviews.publish(this)
+        // Keep cold-process recovery, but opening settings repeatedly must
+        // not redraw every widget or enqueue the same background work.
+        if (reconciled) return
         WidgetRenderer.updateAll(this)
         val manager = AppWidgetManager.getInstance(this)
         for (provider in listOf(ClockWidgetProvider(), AnalogClockWidgetProvider(), DiscsWidgetProvider(), WeatherWidgetProvider(), SearchClassicProvider(), SearchPlusProvider())) {
-            provider.onUpdate(this, manager, manager.getAppWidgetIds(ComponentName(this, provider.javaClass)))
+            val ids = manager.getAppWidgetIds(ComponentName(this, provider.javaClass))
+            if (ids.isNotEmpty()) provider.onUpdate(this, manager, ids)
         }
         if (FocusWidgets.hasAnyRates(this)) {
             RefreshScheduler.schedulePeriodic(this)
         }
+        reconciled = true
+    }
+
+    companion object {
+        private var reconciled = false
     }
 }

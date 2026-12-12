@@ -197,11 +197,19 @@ internal object WeatherWidgets {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
     }
 
-    fun refreshIfDue(context: Context, id: Int) {
-        if (id !in ids(context) || city(context, id) == null) return
+    private fun due(context: Context, id: Int): Boolean {
+        if (city(context, id) == null) return false
         val p = prefs(context, id)
-        if (WeatherRefreshPolicy.due(p.getLong("updated", 0), p.getBoolean("failed", false),
-                p.getLong("retry_after", 0), System.currentTimeMillis())) refresh(context)
+        return WeatherRefreshPolicy.due(p.getLong("updated", 0), p.getBoolean("failed", false),
+            p.getLong("retry_after", 0), System.currentTimeMillis())
+    }
+
+    fun refreshIfDue(context: Context, id: Int) {
+        if (id in ids(context) && due(context, id)) refresh(context)
+    }
+
+    fun refreshIfAnyDue(context: Context, ids: IntArray) {
+        if (ids.any { due(context, it) }) refresh(context)
     }
 
     private fun constraints() = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
@@ -248,7 +256,7 @@ class WeatherWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { WeatherWidgets.render(context, it) }
         WeatherWidgets.schedule(context)
-        if (ids.any { WeatherWidgets.city(context, it) != null }) WeatherWidgets.refresh(context)
+        WeatherWidgets.refreshIfAnyDue(context, ids)
     }
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, newOptions: Bundle?) {
         super.onAppWidgetOptionsChanged(context, manager, id, newOptions)

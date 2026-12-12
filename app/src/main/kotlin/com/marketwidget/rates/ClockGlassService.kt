@@ -77,7 +77,7 @@ internal object ClockGlass {
 
     fun redraw(context: Context, id: Int) { WidgetAppearance.refresh(context, id) }
     fun redrawSelected(context: Context) {
-        WidgetAppearance.targets(context).filter { WidgetAppearance.isGlass(context, it.id) }.forEach { redraw(context, it.id) }
+        WidgetAppearance.glassIds(context).forEach { redraw(context, it) }
     }
 }
 
@@ -160,7 +160,7 @@ class ClockGlassService : AccessibilityService() {
         ClockGlass.frames.clear()
         GlassBitmapCache.shared.clear()
         finishCapture()
-        (oldIds + WidgetAppearance.targets(this).filter { WidgetAppearance.isGlass(this, it.id) }.map { it.id }).distinct().forEach { ClockGlass.redraw(this, it) }
+        (oldIds + WidgetAppearance.glassIds(this)).distinct().forEach { ClockGlass.redraw(this, it) }
         return super.onUnbind(intent)
     }
 
@@ -187,7 +187,8 @@ class ClockGlassService : AccessibilityService() {
     }
 
     /** Null means home is not active; an empty map means home has no visible Glass markers. */
-    private fun visibleWidgets(clearedOnly: Boolean = false): Map<Int, ClockGlass.Position>? {
+    private fun visibleWidgets(clearedOnly: Boolean = false,
+                               cleared: MutableMap<Int, ClockGlass.Position>? = null): Map<Int, ClockGlass.Position>? {
         if (!getSystemService(PowerManager::class.java).isInteractive ||
             getSystemService(KeyguardManager::class.java).isKeyguardLocked) return null
         val launcher = homePackage ?: resolveHomePackage()?.also { homePackage = it } ?: return null
@@ -208,7 +209,9 @@ class ClockGlassService : AccessibilityService() {
                 (!clearedOnly || marker.cleared)) {
                 val bounds = Rect().also(node::getBoundsInScreen)
                 if (bounds.width() >= 24 && bounds.height() >= 24 && viewport.contains(bounds)) {
-                    result[marker.id] = ClockGlass.Position(launcher, bounds, marker.shape)
+                    val position = ClockGlass.Position(launcher, bounds, marker.shape)
+                    result[marker.id] = position
+                    if (marker.cleared) cleared?.put(marker.id, position)
                 }
                 continue
             }
@@ -239,7 +242,7 @@ class ClockGlassService : AccessibilityService() {
         if (request == null || now < nextAllowedAt) {
             // Recheck moving widgets as soon as their stability window expires,
             // rather than waiting for the idle scan. Failed captures retain backoff.
-            if (visible.isNotEmpty() || WidgetAppearance.targets(this).any { WidgetAppearance.isGlass(this, it.id) }) {
+            if (visible.isNotEmpty() || WidgetAppearance.glassIds(this).isNotEmpty()) {
                 val readyAt = queue.nextReadyAt(requests, needsFrame)
                 val delay = if (readyAt == null) 1500L
                     else (maxOf(readyAt, nextAllowedAt) - now).coerceIn(50L, 1500L)
@@ -261,12 +264,13 @@ class ClockGlassService : AccessibilityService() {
 
     private fun capture(request: GlassCaptureQueue.Request, clearDeadline: Long) {
         if (pending !== request) return
+        val cleared = mutableMapOf<Int, ClockGlass.Position>()
         if (WidgetAppearance.blur(this, request.id) != request.steps ||
-            visibleWidgets()?.get(request.id) != request.position) {
+            visibleWidgets(cleared = cleared)?.get(request.id) != request.position) {
             finishCapture()
             return
         }
-        if (visibleWidgets(clearedOnly = true)?.get(request.id) != request.position) {
+        if (cleared[request.id] != request.position) {
             // RemoteViews may need more than one frame to apply on a busy launcher.
             if (SystemClock.uptimeMillis() < clearDeadline)
                 handler.postDelayed({ capture(request, clearDeadline) }, 100L)

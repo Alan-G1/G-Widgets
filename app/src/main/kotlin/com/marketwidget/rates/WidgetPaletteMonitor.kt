@@ -83,16 +83,16 @@ internal object WidgetPaletteMonitor {
     private fun refreshIfChanged(context: Context) {
         val current = signature(context)
         if (current == lastSignature) return
-        val targets = WidgetAppearance.targets(context)
+        val targets = WidgetAppearance.installedIds(context)
         var success = true
         // Independent instances and both styles must update. Refresh only
         // cached data; Glass textures are retained and recolored, not captured.
         for (target in targets) {
             try {
-                WidgetAppearance.refresh(context, target.id)
+                WidgetAppearance.refresh(context, target)
             } catch (failure: RuntimeException) {
                 success = false
-                Log.w("WidgetPalette", "Could not recolor widget " + target.id, failure)
+                Log.w("WidgetPalette", "Could not recolor widget " + target, failure)
             }
         }
         if (success) {
