@@ -67,6 +67,32 @@ internal object WeatherWidgets {
         edit.apply()
         needsFetch
     }
+    /** Snapshot before writing to support overlapping old/new IDs. Old workers
+     * must not publish into a restored instance: each destination gets a new revision. */
+    fun restore(context: Context, oldIds: IntArray, newIds: IntArray) = synchronized(lock) {
+        val mappings = oldIds.zip(newIds)
+        val snapshots = mappings.map { (old, _) -> prefs(context, old).all.toMap() }
+        val destinationIds = mappings.map { it.second }.toSet()
+        mappings.map { it.first }.filterNot { it in destinationIds }.distinct().forEach {
+            prefs(context, it).edit().clear().apply()
+        }
+        mappings.zip(snapshots).forEach { (mapping, snapshot) ->
+            val editor = prefs(context, mapping.second).edit().clear()
+            for ((key, value) in snapshot) {
+                when (value) {
+                    is String -> editor.putString(key, value)
+                    is Int -> editor.putInt(key, value)
+                    is Long -> editor.putLong(key, value)
+                    is Float -> editor.putFloat(key, value)
+                    is Boolean -> editor.putBoolean(key, value)
+                    is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+                }
+            }
+            if (snapshot.isNotEmpty()) editor.putString("revision", java.util.UUID.randomUUID().toString())
+            editor.apply()
+        }
+    }
+
     fun render(context: Context, id: Int, options: Bundle? = null) = synchronized(lock) {
         AppWidgetManager.getInstance(context).updateAppWidget(id, buildViews(context, id, options))
     }
@@ -242,6 +268,13 @@ class WeatherWidgetProvider : AppWidgetProvider() {
     override fun onRestored(context: Context, oldIds: IntArray, newIds: IntArray) {
         WidgetTapApp.restore(context, oldIds, newIds)
         WidgetAppearance.restore(context, oldIds, newIds)
+        WeatherWidgets.restore(context, oldIds, newIds)
+        val manager = AppWidgetManager.getInstance(context)
+        for (id in newIds) {
+            manager.updateAppWidgetOptions(id, Bundle().apply {
+                putBoolean(AppWidgetManager.OPTION_APPWIDGET_RESTORE_COMPLETED, true)
+            })
+        }
         super.onRestored(context, oldIds, newIds)
     }
 

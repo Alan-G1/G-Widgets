@@ -15,7 +15,7 @@ internal object GlassTint {
     fun normalize(percent: Int): Int = ((percent.coerceIn(0, MAX_PERCENT) + STEP / 2) / STEP) * STEP
 
     private data class Key(val rim: ClockGlassImage.Rim, val tone: GlassPalette.Tone, val percent: Int)
-    private val cache = java.util.WeakHashMap<Bitmap, Pair<Key, Bitmap>>()
+    private val cache = GlassBitmapCache.shared
 
     internal fun color(tone: GlassPalette.Tone, percent: Int): Int =
         (normalize(percent) * 255f / 100f).roundToInt().shl(24) or
@@ -24,7 +24,7 @@ internal object GlassTint {
     @Synchronized fun apply(base: Bitmap, rim: ClockGlassImage.Rim, tone: GlassPalette.Tone, percent: Int): Bitmap {
         val amount = normalize(percent)
         val key = Key(rim, if (amount == 0) GlassPalette.Tone.LIGHT else tone, amount)
-        cache[base]?.let { if (it.first == key && !it.second.isRecycled) return it.second }
+        cache.get(base, key)?.let { return it }
         val result = base.copy(Bitmap.Config.ARGB_8888, true)
         if (amount != 0) {
             // SRC_ATOP covers the entire existing surface, preserving the
@@ -36,7 +36,7 @@ internal object GlassTint {
             })
         }
         ClockGlassImage.drawRim(result, rim)
-        cache[base] = key to result
+        cache.put(base, key, result)
         return result
     }
 }

@@ -23,7 +23,7 @@ internal object GlassPanels {
     internal const val TINT_ALPHA = 64
     internal data class Panel(val id: Int, val rect: RectF, val radius: Float, val tint: Int, val fade: Int)
     private data class Key(val width: Int, val height: Int, val panels: List<Panel>, val soften: Boolean)
-    private val cache = java.util.WeakHashMap<Bitmap, LinkedHashMap<Key, Bitmap>>()
+    private val cache = GlassBitmapCache.shared
 
     fun collect(context: Context, face: View, width: Int, height: Int, excluded: Set<Int> = emptySet()): List<Panel> {
         if (face.width <= 0 || face.height <= 0) return emptyList()
@@ -154,8 +154,7 @@ internal object GlassPanels {
 
     @Synchronized fun compose(base: Bitmap, width: Int, height: Int, panels: List<Panel>, soften: Boolean = true): Bitmap {
         val key = Key(width,height,panels,soften)
-        val entries = cache.getOrPut(base) { LinkedHashMap() }
-        entries[key]?.let { return it }
+        cache.get(base, key)?.let { return it }
         val parent = Bitmap.createScaledBitmap(base,width,height,true)
         if (panels.isEmpty()) return parent
         val soft = if (soften) softened(parent) else null
@@ -202,8 +201,7 @@ internal object GlassPanels {
         }
         soft?.recycle()
         if (parent !== base) parent.recycle()
-        if (entries.size >= 4) entries.remove(entries.keys.first())
-        entries[key] = result
+        cache.put(base, key, result)
         return result
     }
 

@@ -92,6 +92,7 @@ class ClockGlassService : AccessibilityService() {
             finishCapture()
             val oldIds = ClockGlass.frames.keys.toList()
             ClockGlass.frames.clear()
+            GlassBitmapCache.shared.clear()
             queue.reset()
             oldIds.forEach { ClockGlass.redraw(this, it) }
             scheduleRefresh()
@@ -142,6 +143,7 @@ class ClockGlassService : AccessibilityService() {
         wallpapers.removeOnColorsChangedListener(wallpaperListener)
         val oldIds = ClockGlass.frames.keys.toList()
         ClockGlass.frames.clear()
+        GlassBitmapCache.shared.clear()
         finishCapture()
         (oldIds + WidgetAppearance.targets(this).filter { WidgetAppearance.isGlass(this, it.id) }.map { it.id }).distinct().forEach { ClockGlass.redraw(this, it) }
         return super.onUnbind(intent)
