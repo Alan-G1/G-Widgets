@@ -18,7 +18,7 @@ internal object AboutLinks {
     const val TELEGRAM = "https://t.me/g_design_official"
     const val X = "https://x.com/GDesignOff"
     const val GITHUB = "https://github.com/Alan-G1/G-Widgets"
-    const val RELEASES = "$"+"GITHUB/releases"
+    const val RELEASES = GITHUB + "/releases"
     // Add the author's verified personal payment URL before showing the button.
     const val DONATE = ""
 }
