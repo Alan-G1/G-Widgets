@@ -34,11 +34,11 @@ class MainActivity : Activity() {
             R.drawable.ic_search_magnifier, R.color.home_icon_search) {
             SearchSettingsActivity.openFromHome(this)
         })
-        root.addView(SettingsUi.label(this, getString(R.string.widget_collection_hint), 14f))
-        SettingsUi.preference(this, root, R.string.about_title, getString(R.string.about_home_summary),
-            icon = R.drawable.ic_about_info) {
+        categories.addView(SettingsUi.category(this, R.string.about_title, R.string.about_home_summary,
+            R.drawable.ic_about_info, R.color.settings_selected) {
             startActivity(Intent(this, AboutActivity::class.java))
-        }
+        })
+        root.addView(SettingsUi.label(this, getString(R.string.widget_collection_hint), 14f))
 
         WidgetPreviews.publish(this)
         // Keep cold-process recovery, but opening settings repeatedly must
