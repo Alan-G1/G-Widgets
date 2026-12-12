@@ -35,12 +35,21 @@ internal object ClockGlass {
         private set
 
     fun rememberPreview(id: Int, crop: Bitmap, bounds: Rect) {
+        makePreview(crop, bounds)?.let { publishPreview(id, it) }
+    }
+
+    /** Pure bitmap operation; may be called on the rendering executor. */
+    fun makePreview(crop: Bitmap, bounds: Rect): Bitmap? {
         val slice = Bitmap.createBitmap(crop, bounds.left, bounds.top, bounds.width(), bounds.height())
-        val sample = try {
+        return try {
             slice.copy(Bitmap.Config.ARGB_8888, false)
         } finally {
             if (slice !== crop) slice.recycle()
-        } ?: return
+        }
+    }
+
+    /** Main thread only: replace the preview atomically with the accepted frame. */
+    fun publishPreview(id: Int, sample: Bitmap) {
         val old = previewWallpaper
         previewWallpaper = sample
         previewOwner = id
@@ -81,6 +90,12 @@ class ClockGlassService : AccessibilityService() {
         refreshVisibleWidgets()
     }
     private var pending: GlassCaptureQueue.Request? = null
+    // At most one render is in flight, even if its capture timed out. The
+    // executor releases its idle thread; no new service or persistent worker.
+    private val renderer = java.util.concurrent.ThreadPoolExecutor(0, 1, 15L,
+        java.util.concurrent.TimeUnit.SECONDS, java.util.concurrent.LinkedBlockingQueue<Runnable>(1))
+    private var rendering = false
+    private data class RenderedCapture(val surface: ClockGlassImage.Surface, val preview: Bitmap?)
     private var connected = false
     private var homePackage: String? = null
     private val queue = GlassCaptureQueue()
@@ -149,6 +164,12 @@ class ClockGlassService : AccessibilityService() {
         return super.onUnbind(intent)
     }
 
+    override fun onDestroy() {
+        connected = false
+        renderer.shutdown()
+        super.onDestroy()
+    }
+
     private fun scheduleRefresh(delay: Long = 100L) {
         if (!connected) return
         val at = SystemClock.uptimeMillis() + delay.coerceAtLeast(0L)
@@ -197,7 +218,7 @@ class ClockGlassService : AccessibilityService() {
     }
 
     private fun refreshVisibleWidgets() {
-        if (!connected || pending != null) return
+        if (!connected || pending != null || rendering) return
         val visible = visibleWidgets()
         if (visible == null) {
             queue.leaveHome()
@@ -259,36 +280,58 @@ class ClockGlassService : AccessibilityService() {
             takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
             override fun onSuccess(result: ScreenshotResult) {
                 val buffer = result.hardwareBuffer
+                var submitted = false
                 try {
-                    if (pending !== request || WidgetAppearance.blur(this@ClockGlassService, request.id) != request.steps || visibleWidgets(clearedOnly = true)?.get(request.id) != request.position) return
-                    val screen = Bitmap.wrapHardwareBuffer(buffer, result.colorSpace) ?: return
-                    try {
-                        val bounds = request.position.bounds
-                        val screenBounds = Rect(0, 0, screen.width, screen.height)
-                        if (!screenBounds.contains(bounds)) return
-                        val radius = GlassPresentation.radius(this@ClockGlassService, request.position.shape, bounds.width().toFloat(), bounds.height().toFloat())
-                        val lensSize = ClockGlassImage.LENS_SIZE_DP * resources.displayMetrics.density
-                        val area = ClockGlassImage.captureBounds(bounds, screenBounds, lensSize)
-                        val crop = Bitmap.createBitmap(screen, area.left, area.top, area.width(), area.height())
+                    // All access to the launcher tree and widget preferences stays
+                    // on the main thread. Never process a rejected screenshot.
+                    if (!isCurrent(request) || rendering) return
+                    val bounds = Rect(request.position.bounds)
+                    val radius = GlassPresentation.radius(this@ClockGlassService, request.position.shape,
+                        bounds.width().toFloat(), bounds.height().toFloat())
+                    val lensSize = ClockGlassImage.LENS_SIZE_DP * resources.displayMetrics.density
+                    val budget = WidgetRaster.budgetPixels(this@ClockGlassService) / 4
+                    val rimInset = GlassPresentation.rimInset(this@ClockGlassService, request.position.shape)
+                    rendering = true
+                    renderer.execute {
+                        var rendered: RenderedCapture? = null
                         try {
-                            val widget = Rect(bounds).apply { offset(-area.left, -area.top) }
-                            val surface = ClockGlassImage.renderSurface(crop, widget, radius, lensSize, request.steps,
-                                WidgetRaster.budgetPixels(this@ClockGlassService) / 4,
-                                GlassPresentation.rimInset(this@ClockGlassService, request.position.shape))
-                            ClockGlass.frames[request.id] = ClockGlass.Frame(request.position, surface.bitmap, request.steps, surface.rim)
-                            // A preview failure must not invalidate a successfully rendered widget.
-                            runCatching { ClockGlass.rememberPreview(request.id, crop, widget) }
+                            val screen = Bitmap.wrapHardwareBuffer(buffer, result.colorSpace)
+                            if (screen != null) {
+                                try {
+                                    val screenBounds = Rect(0, 0, screen.width, screen.height)
+                                    if (screenBounds.contains(bounds)) {
+                                        val area = ClockGlassImage.captureBounds(bounds, screenBounds, lensSize)
+                                        val crop = Bitmap.createBitmap(screen, area.left, area.top, area.width(), area.height())
+                                        try {
+                                            val widget = Rect(bounds).apply { offset(-area.left, -area.top) }
+                                            val surface = ClockGlassImage.renderSurface(crop, widget, radius, lensSize,
+                                                request.steps, budget, rimInset)
+                                            val preview = runCatching { ClockGlass.makePreview(crop, widget) }.getOrNull()
+                                            rendered = RenderedCapture(surface, preview)
+                                        } finally {
+                                            if (crop !== screen) crop.recycle()
+                                        }
+                                    }
+                                } finally { screen.recycle() }
+                            }
+                        } catch (_: RuntimeException) {
+                            // Keep fallback usable after a failed render.
                         } finally {
-                            if (crop !== screen) crop.recycle()
+                            buffer.close()
+                            val completed = rendered
+                            // Use the main executor, not the service's cancellable
+                            // handler queue: unbind must not lose completion cleanup.
+                            mainExecutor.execute { completeRender(request, completed) }
                         }
-                    } finally {
-                        screen.recycle()
                     }
+                    submitted = true
                 } catch (_: RuntimeException) {
-                    // A rejected or invalid capture must leave the Material fallback usable.
+                    rendering = false
                 } finally {
-                    buffer.close()
-                    if (pending === request) finishCapture()
+                    if (!submitted) {
+                        buffer.close()
+                        if (pending === request) finishCapture()
+                    }
                 }
             }
 
@@ -298,6 +341,31 @@ class ClockGlassService : AccessibilityService() {
             })
         } catch (_: RuntimeException) {
             if (pending === request) finishCapture()
+        }
+    }
+
+    private fun isCurrent(request: GlassCaptureQueue.Request): Boolean =
+        connected && pending === request &&
+            WidgetAppearance.blur(this, request.id) == request.steps &&
+            visibleWidgets(clearedOnly = true)?.get(request.id) == request.position
+
+    private fun completeRender(request: GlassCaptureQueue.Request, rendered: RenderedCapture?) {
+        rendering = false
+        try {
+            if (rendered != null && isCurrent(request)) {
+                val surface = rendered.surface
+                ClockGlass.frames[request.id] = ClockGlass.Frame(request.position,
+                    surface.bitmap, request.steps, surface.rim)
+                rendered.preview?.let { ClockGlass.publishPreview(request.id, it) }
+            } else {
+                // A moved/deleted widget, wallpaper change, timeout or disconnected
+                // service invalidates the result. These bitmaps were never published.
+                rendered?.surface?.bitmap?.recycle()
+                rendered?.preview?.recycle()
+            }
+        } finally {
+            if (pending === request) finishCapture()
+            else scheduleRefresh()
         }
     }
 
