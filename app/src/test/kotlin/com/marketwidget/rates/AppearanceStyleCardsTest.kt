@@ -32,6 +32,6 @@ class AppearanceStyleCardsTest {
         assertTrue(glass.isSelected)
         assertFalse(material.isSelected)
         assertEquals(1, changes.size)
-        assertTrue(material.minimumHeight >= SettingsUi.dp(activity, 48))
+        assertEquals(SettingsUi.dp(activity, 80), material.minimumHeight)
     }
 }

@@ -119,6 +119,19 @@ class SettingsUiTest {
         assertSame(scroll, shell.getChildAt(1))
     }
 
+    @Test fun pinnedActionIsOutsideScrollAndBelowIt() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val content = SettingsUi.screen(activity, "Appearance")
+        val scroll = content.parent as ScrollView
+        val shell = scroll.parent as LinearLayout
+        val action = SettingsUi.button(activity, android.R.string.ok) {}
+        SettingsUi.pinAction(activity, content, action)
+        assertEquals(3, shell.childCount)
+        assertSame(scroll, shell.getChildAt(1))
+        assertSame(action, (shell.getChildAt(2) as LinearLayout).getChildAt(0))
+        assertEquals(1f, (scroll.layoutParams as LinearLayout.LayoutParams).weight, 0f)
+    }
+
     @Test fun ratesSwitchesHaveMaterialTrackOutlineAndPlainThumbs() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         for (night in listOf(android.content.res.Configuration.UI_MODE_NIGHT_NO,

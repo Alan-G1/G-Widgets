@@ -137,7 +137,7 @@ class AppearanceSettingsActivity : Activity() {
             draftStyle = style
             update()
         }
-        root.addView(styleCards, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        root.addView(styleCards, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(4) })
 
         val preview = FrameLayout(this).apply {
             background = GradientDrawable().apply { setColor(Color.TRANSPARENT); cornerRadius = dp(24).toFloat() }
@@ -150,12 +150,12 @@ class AppearanceSettingsActivity : Activity() {
             getString(R.string.appearance_preview_example, getString(previewTarget.title), previewTarget.detail), 13f))
         val rendered = AppearancePreview.create(this, previewTarget, preview)
         val maxWidth = (resources.configuration.screenWidthDp - 44 - 48).coerceAtLeast(72)
-        val scale = minOf(1f, maxWidth / rendered.size.width, 320f / rendered.size.height)
+        val scale = minOf(1f, maxWidth / rendered.size.width, 280f / rendered.size.height)
         rendered.view.scaleX = scale
         rendered.view.scaleY = scale
         preview.addView(rendered.view, FrameLayout.LayoutParams(dp(rendered.size.width.toInt().coerceAtLeast(1)),
             dp(rendered.size.height.toInt().coerceAtLeast(1)), Gravity.CENTER))
-        root.addView(preview, LinearLayout.LayoutParams(-1, dp((rendered.size.height * scale).toInt() + 40)))
+        root.addView(preview, LinearLayout.LayoutParams(-1, dp((rendered.size.height * scale).toInt() + 24)))
         val showsWallpaper = WallpaperPreviewBackdrop.install(this, root, preview, dp(24).toFloat())
         if (!showsWallpaper) (preview.background as GradientDrawable).setColor(getColor(R.color.settings_outline))
         val caption = SettingsUi.label(this, "", 13f)
@@ -189,7 +189,12 @@ class AppearanceSettingsActivity : Activity() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
             }
-            row.addView(value, LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(SettingsUi.label(this, getString(label), 17f, true).apply {
+                setPadding(0, 0, 0, 0)
+                isAccessibilityHeading = true
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            value.setPadding(dp(6), 0, dp(4), 0)
+            row.addView(value, LinearLayout.LayoutParams(-2, -2))
             val reset = android.widget.ImageButton(this).apply {
                 setImageResource(R.drawable.ic_slider_reset)
                 imageTintList = ColorStateList.valueOf(getColor(R.color.settings_on_surface))
@@ -210,22 +215,20 @@ class AppearanceSettingsActivity : Activity() {
             row.addView(reset, LinearLayout.LayoutParams(dp(48), dp(48)))
             parent.addView(row, LinearLayout.LayoutParams(-1, -2))
         }
-        materialControls.addView(SettingsUi.label(this, getString(R.string.appearance_transparency), 19f, true))
-        val materialValue = SettingsUi.label(this, percent(draft), 20f, true)
+        val materialValue = SettingsUi.label(this, percent(draft), 17f, true)
         val materialSlider = slider(0f, 100f, 5f, draft.toFloat(), R.string.appearance_transparency) { percent(draft) }
         valueWithReset(materialControls, materialValue, materialSlider, 0f, R.string.appearance_transparency, percent(0))
-        materialControls.addView(materialSlider, LinearLayout.LayoutParams(-1, dp(64)))
+        materialControls.addView(materialSlider, LinearLayout.LayoutParams(-1, dp(52)))
         materialSlider.addOnChangeListener { bar, selected, _ ->
             draft = selected.toInt(); materialValue.text = percent(draft); bar.stateDescription = percent(draft)
             livePreview?.update(draftStyle, draft, draftBlur, draftTone, draftTint)
         }
         materialControls.addView(SettingsUi.label(this, getString(if (showsWallpaper) R.string.appearance_contrast_hint else R.string.appearance_contrast_fallback), 13f))
-        glassControls.addView(SettingsUi.label(this, getString(R.string.glass_blur_label), 19f, true))
-        val blurValue = SettingsUi.label(this, blurPercent(draftBlur), 20f, true)
+        val blurValue = SettingsUi.label(this, blurPercent(draftBlur), 17f, true)
         val blurSlider = slider(0f, 10f, .5f, draftBlur / 2f, R.string.glass_blur_label) { blurPercent(draftBlur) }
         valueWithReset(glassControls, blurValue, blurSlider, GlassBlurSettings.DEFAULT_STEPS / 2f,
             R.string.glass_blur_label, blurPercent(GlassBlurSettings.DEFAULT_STEPS))
-        glassControls.addView(blurSlider, LinearLayout.LayoutParams(-1, dp(64)))
+        glassControls.addView(blurSlider, LinearLayout.LayoutParams(-1, dp(52)))
         blurSlider.addOnChangeListener { bar, selected, _ ->
             draftBlur = GlassBlurSettings.normalize((selected * 2).roundToInt())
             blurValue.text = blurPercent(draftBlur); bar.stateDescription = blurPercent(draftBlur)
@@ -268,12 +271,11 @@ class AppearanceSettingsActivity : Activity() {
             }
             toneControls.addView(group,LinearLayout.LayoutParams(-1,-2))
             toneControls.addView(SettingsUi.label(this,getString(R.string.glass_tone_hint),13f))
-            toneControls.addView(SettingsUi.label(this,getString(R.string.glass_tint_label),19f,true))
-            val tintValue = SettingsUi.label(this, percent(draftTint), 20f, true)
+            val tintValue = SettingsUi.label(this, percent(draftTint), 17f, true)
             val tintSlider = slider(0f, GlassTint.MAX_PERCENT.toFloat(), GlassTint.STEP.toFloat(),
                 draftTint.toFloat(), R.string.glass_tint_label) { percent(draftTint) }
             valueWithReset(toneControls, tintValue, tintSlider, 0f, R.string.glass_tint_label, percent(0))
-            toneControls.addView(tintSlider, LinearLayout.LayoutParams(-1, dp(64)))
+            toneControls.addView(tintSlider, LinearLayout.LayoutParams(-1, dp(52)))
             tintSlider.addOnChangeListener { bar, selected, _ ->
                 draftTint = GlassTint.normalize(selected.toInt())
                 tintValue.text = percent(draftTint)
@@ -287,7 +289,7 @@ class AppearanceSettingsActivity : Activity() {
         glassHelp.addView(SettingsUi.label(this, getString(R.string.glass_style_hint), 13f))
         serviceStatus = serviceRow(glassHelp)
         glassHelp.addView(SettingsUi.label(this, getString(R.string.glass_service_inline), 13f))
-        root.addView(SettingsUi.button(this, R.string.appearance_apply) {
+        SettingsUi.pinAction(this, root, SettingsUi.button(this, R.string.appearance_apply) {
             if (target == null) {
                 WidgetAppearance.saveDefault(this, draft)
                 WidgetAppearance.saveGlassTone(this,draftTone)
@@ -296,7 +298,7 @@ class AppearanceSettingsActivity : Activity() {
             WidgetAppearance.saveStyle(this, target?.id, draftStyle, draftBlur)
             WidgetAppearance.refresh(this, target?.id, includeOverrides = true)
             finish()
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        })
         if (target != null) {
             root.addView(SettingsUi.button(this, R.string.appearance_use_global) {
                 WidgetAppearance.saveOverride(this, target.id, null)

@@ -62,6 +62,19 @@ internal object SettingsUi {
         applyInsets(shell, includeIme)
     }
 
+    /** Bottom action outside the scrolling content and inside the system insets. */
+    fun pinAction(activity: Activity, content: LinearLayout, action: View) {
+        val scroll = content.parent as ScrollView
+        val shell = scroll.parent as LinearLayout
+        val footer = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(activity.getColor(R.color.settings_surface))
+            setPadding(dp(activity, 22), dp(activity, 4), dp(activity, 22), dp(activity, 8))
+            addView(action, LinearLayout.LayoutParams(-1, -2))
+        }
+        shell.addView(footer, LinearLayout.LayoutParams(-1, -2))
+    }
+
     fun toolbar(activity: Activity, title: String): LinearLayout = LinearLayout(activity).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL

@@ -32,8 +32,8 @@ internal class AppearanceStyleCards(
             val card = LinearLayout(activity).apply {
                 orientation = VERTICAL
                 gravity = Gravity.CENTER
-                minimumHeight = dp(92)
-                setPadding(dp(8), dp(12), dp(8), dp(12))
+                minimumHeight = dp(80)
+                setPadding(dp(8), dp(8), dp(8), dp(8))
                 contentDescription = title
                 isFocusable = true
                 isClickable = true
@@ -57,7 +57,7 @@ internal class AppearanceStyleCards(
                     R.drawable.ic_appearance_material else R.drawable.ic_appearance_glass)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
-            card.addView(icon, LayoutParams(dp(28), dp(28)))
+            card.addView(icon, LayoutParams(dp(24), dp(24)))
             val labels = LinearLayout(activity).apply {
                 orientation = HORIZONTAL
                 gravity = Gravity.CENTER
@@ -75,7 +75,7 @@ internal class AppearanceStyleCards(
                 setImageResource(R.drawable.ic_appearance_selected)
             }
             labels.addView(check, LayoutParams(dp(16), dp(16)))
-            card.addView(labels, LayoutParams(-1, -2).apply { topMargin = dp(8) })
+            card.addView(labels, LayoutParams(-1, -2).apply { topMargin = dp(4) })
             addView(card, LayoutParams(0, -1, 1f).apply {
                 if (style == WidgetAppearance.Style.MATERIAL) marginEnd = dp(8)
             })
