@@ -184,7 +184,7 @@ class AppearanceSettingsActivity : Activity() {
                 minimumHeight = dp(48)
             }
         fun valueWithReset(parent: LinearLayout, value: TextView, slider: Slider, defaultValue: Float,
-                           label: Int, defaultText: String) {
+                           label: Int, defaultText: String, onCard: Boolean = false) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -201,7 +201,7 @@ class AppearanceSettingsActivity : Activity() {
                 scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
                 val circle = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
-                    setColor(getColor(R.color.settings_card))
+                    setColor(getColor(if (onCard) R.color.settings_selected else R.color.settings_card))
                 }
                 background = android.graphics.drawable.InsetDrawable(
                     android.graphics.drawable.RippleDrawable(
@@ -224,11 +224,14 @@ class AppearanceSettingsActivity : Activity() {
             livePreview?.update(draftStyle, draft, draftBlur, draftTone, draftTint)
         }
         materialControls.addView(SettingsUi.label(this, getString(if (showsWallpaper) R.string.appearance_contrast_hint else R.string.appearance_contrast_fallback), 13f))
+        val sliderCards = AppearanceSliderCards(this, includeTint = target == null)
+        glassControls.addView(sliderCards, LinearLayout.LayoutParams(-1, -2))
+        val blurParent = sliderCards.blurCard
         val blurValue = SettingsUi.label(this, blurPercent(draftBlur), 17f, true)
         val blurSlider = slider(0f, 10f, .5f, draftBlur / 2f, R.string.glass_blur_label) { blurPercent(draftBlur) }
-        valueWithReset(glassControls, blurValue, blurSlider, GlassBlurSettings.DEFAULT_STEPS / 2f,
-            R.string.glass_blur_label, blurPercent(GlassBlurSettings.DEFAULT_STEPS))
-        glassControls.addView(blurSlider, LinearLayout.LayoutParams(-1, dp(52)))
+        valueWithReset(blurParent, blurValue, blurSlider, GlassBlurSettings.DEFAULT_STEPS / 2f,
+            R.string.glass_blur_label, blurPercent(GlassBlurSettings.DEFAULT_STEPS), onCard = true)
+        blurParent.addView(blurSlider, LinearLayout.LayoutParams(-1, dp(52)))
         blurSlider.addOnChangeListener { bar, selected, _ ->
             draftBlur = GlassBlurSettings.normalize((selected * 2).roundToInt())
             blurValue.text = blurPercent(draftBlur); bar.stateDescription = blurPercent(draftBlur)
@@ -274,8 +277,9 @@ class AppearanceSettingsActivity : Activity() {
             val tintValue = SettingsUi.label(this, percent(draftTint), 17f, true)
             val tintSlider = slider(0f, GlassTint.MAX_PERCENT.toFloat(), GlassTint.STEP.toFloat(),
                 draftTint.toFloat(), R.string.glass_tint_label) { percent(draftTint) }
-            valueWithReset(toneControls, tintValue, tintSlider, 0f, R.string.glass_tint_label, percent(0))
-            toneControls.addView(tintSlider, LinearLayout.LayoutParams(-1, dp(52)))
+            val tintParent = requireNotNull(sliderCards.tintCard)
+            valueWithReset(tintParent, tintValue, tintSlider, 0f, R.string.glass_tint_label, percent(0), onCard = true)
+            tintParent.addView(tintSlider, LinearLayout.LayoutParams(-1, dp(52)))
             tintSlider.addOnChangeListener { bar, selected, _ ->
                 draftTint = GlassTint.normalize(selected.toInt())
                 tintValue.text = percent(draftTint)
