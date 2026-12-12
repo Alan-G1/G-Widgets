@@ -6,9 +6,7 @@ import android.os.Bundle
 class WeatherSettingsActivity : Activity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        val root = SettingsUi.screen(this)
-        root.addView(SettingsUi.back(this))
-        root.addView(SettingsUi.label(this, getString(R.string.home_weather), 30f, true))
+        val root = SettingsUi.screen(this, getString(R.string.home_weather))
         WeatherSourcePicker(this, root, WeatherSourceSettings.default(this), false) { source ->
             WeatherSourceSettings.saveDefault(this, source ?: WeatherSource.BEST_MATCH)
         }

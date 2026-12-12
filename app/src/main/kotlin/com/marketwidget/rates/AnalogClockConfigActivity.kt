@@ -85,15 +85,10 @@ class AnalogClockConfigActivity : Activity() {
             insets
         }
         root.requestApplyInsets()
-        root.addView(TextView(this).apply {
-            typeface = resources.getFont(R.font.google_sans)
-            setText(R.string.analog_choose_face)
-            setTextColor(getColor(R.color.settings_on_surface))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 25f)
-            gravity = Gravity.CENTER
-            isAccessibilityHeading = true
-            setPadding(0, dp(12), 0, dp(22))
-        }, LinearLayout.LayoutParams(-1, -2))
+        root.addView(SettingsUi.toolbar(this, getString(if (discs) R.string.discs_widget_name
+            else if (digital) R.string.clock_widget_name else R.string.analog_clock_name)),
+            LinearLayout.LayoutParams(-1, -2))
+        root.addView(SettingsUi.label(this, getString(R.string.analog_choose_face), 15f))
 
         tapApp = WidgetTapApp(this, id, root, state)
         val scroll = ScrollView(this).apply { isFillViewport = true; isVerticalScrollBarEnabled = false }

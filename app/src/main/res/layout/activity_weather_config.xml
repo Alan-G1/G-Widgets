@@ -4,21 +4,10 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:fillViewport="true" android:clipToPadding="true" android:scrollbars="none"
     android:background="@color/settings_surface"
-    android:paddingStart="22dp" android:paddingEnd="22dp" android:paddingTop="24dp" android:paddingBottom="24dp">
+    android:paddingStart="22dp" android:paddingEnd="22dp" android:paddingTop="8dp" android:paddingBottom="8dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:focusableInTouchMode="true" android:paddingBottom="18dp">
-        <ImageButton android:id="@+id/weather_back" android:layout_width="48dp" android:layout_height="48dp"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_settings_back" android:tint="@color/settings_on_surface"
-            android:contentDescription="@string/weather_back" />
-        <TextView android:fontFamily="@font/google_sans" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" android:background="@drawable/bg_eyebrow"
-            android:paddingStart="13dp" android:paddingEnd="13dp" android:paddingTop="7dp" android:paddingBottom="7dp"
-            android:text="@string/weather_settings_eyebrow" android:textSize="10sp" android:textStyle="bold"
-            android:textColor="@color/settings_on_surface_variant" android:letterSpacing="0.08" />
-        <TextView android:fontFamily="@font/google_sans" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="18dp" android:text="@string/weather_settings_title"
-            android:textColor="@color/settings_on_surface" android:textSize="30sp" android:textStyle="bold" />
+        
         <TextView android:fontFamily="@font/google_sans" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="9dp" android:text="@string/weather_settings_subtitle"
             android:textColor="@color/settings_on_surface_variant" android:textSize="17sp" />

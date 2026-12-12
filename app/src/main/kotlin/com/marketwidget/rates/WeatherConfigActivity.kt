@@ -32,19 +32,8 @@ class WeatherConfigActivity : Activity() {
             info?.provider?.className != WeatherWidgetProvider::class.java.name) {
             finish(); return
         }
-        setContentView(R.layout.activity_weather_config)
-        val root = findViewById<View>(R.id.weather_settings_root)
-        val left = root.paddingLeft
-        val top = root.paddingTop
-        val right = root.paddingRight
-        val bottom = root.paddingBottom
-        root.setOnApplyWindowInsetsListener { view, insets ->
-            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
-            view.setPadding(left + bars.left, top + bars.top, right + bars.right, bottom + bars.bottom)
-            insets
-        }
-        root.requestApplyInsets()
-        findViewById<View>(R.id.weather_back).setOnClickListener { finish() }
+        val scroll = layoutInflater.inflate(R.layout.activity_weather_config, null) as android.widget.ScrollView
+        SettingsUi.installScreen(this, scroll, getString(R.string.weather_settings_title), includeIme = true)
         val query = findViewById<EditText>(R.id.weather_query)
         val search = findViewById<Button>(R.id.weather_search)
         val status = findViewById<TextView>(R.id.weather_search_status)

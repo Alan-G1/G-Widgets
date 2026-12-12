@@ -17,28 +17,83 @@ import android.widget.TextView
 internal object SettingsUi {
     fun dp(activity: Activity, n: Int): Int = (n * activity.resources.displayMetrics.density + .5f).toInt()
 
-    fun screen(activity: Activity): LinearLayout {
+    fun screen(activity: Activity, title: String? = null): LinearLayout {
         val scroll = ScrollView(activity).apply {
             isFillViewport = true
             clipToPadding = true
             isVerticalScrollBarEnabled = false
             setBackgroundColor(activity.getColor(R.color.settings_surface))
-            setOnApplyWindowInsetsListener { v, insets ->
-                val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-                v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-                insets
-            }
+
         }
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             // Design spacing belongs to the scrolling content, not the fixed viewport.
-            setPadding(dp(activity, 22), dp(activity, 24), dp(activity, 22), dp(activity, 8))
+            setPadding(dp(activity, 22), dp(activity, if (title == null) 24 else 8), dp(activity, 22), dp(activity, 8))
             isFocusableInTouchMode = true
         }
         scroll.addView(root, FrameLayout.LayoutParams(-1, -2))
-        activity.setContentView(scroll)
-        scroll.requestApplyInsets()
+        if (title == null) {
+            activity.setContentView(scroll)
+            applyInsets(scroll)
+        } else installScreen(activity, scroll, title)
         return root
+    }
+
+    private fun applyInsets(view: View, includeIme: Boolean = false) {
+        view.setOnApplyWindowInsetsListener { v, insets ->
+            val types = WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or
+                (if (includeIme) WindowInsets.Type.ime() else 0)
+            val bars = insets.getInsets(types)
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+        view.requestApplyInsets()
+    }
+
+    /** Fixed toolbar outside the scroll viewport; shared by XML and programmatic settings. */
+    fun installScreen(activity: Activity, scroll: ScrollView, title: String, includeIme: Boolean = false) {
+        val shell = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(activity.getColor(R.color.settings_surface))
+        }
+        shell.addView(toolbar(activity, title), LinearLayout.LayoutParams(-1, -2))
+        shell.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        activity.setContentView(shell)
+        applyInsets(shell, includeIme)
+    }
+
+    fun toolbar(activity: Activity, title: String): LinearLayout = LinearLayout(activity).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        minimumHeight = dp(activity, 64)
+        setPaddingRelative(dp(activity, 16), dp(activity, 8), dp(activity, 16), dp(activity, 8))
+        addView(back(activity), LinearLayout.LayoutParams(dp(activity, 48), dp(activity, 48)))
+        addView(label(activity, title, 23f).apply {
+            setTextColor(activity.getColor(R.color.settings_on_surface))
+            isAccessibilityHeading = true
+            setPadding(0, 0, 0, 0)
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(activity, 12) })
+    }
+
+    /** Connected Material cards: rounded outer corners, small inner corners. */
+    fun groupedBackground(activity: Activity, index: Int, count: Int): GradientDrawable {
+        val top = dp(activity, if (index == 0) 22 else 5).toFloat()
+        val bottom = dp(activity, if (index == count - 1) 22 else 5).toFloat()
+        return GradientDrawable().apply {
+            setColor(activity.getColor(R.color.settings_card))
+            cornerRadii = floatArrayOf(top, top, top, top, bottom, bottom, bottom, bottom)
+        }
+    }
+
+    fun groupRows(activity: Activity, group: LinearLayout) {
+        for (i in 0 until group.childCount) {
+            val child = group.getChildAt(i)
+            child.background = groupedBackground(activity, i, group.childCount)
+            (child.layoutParams as LinearLayout.LayoutParams).apply {
+                bottomMargin = if (i == group.childCount - 1) 0 else dp(activity, 3)
+                child.layoutParams = this
+            }
+        }
     }
 
     fun label(activity: Activity, value: String, sp: Float, bold: Boolean = false): TextView =
@@ -59,7 +114,7 @@ internal object SettingsUi {
 
     /** Compact settings row, with the current value below its title. */
     fun preference(activity: Activity, root: LinearLayout, title: Int, value: String,
-                   summarySp: Float = 15f, action: (() -> Unit)? = null): TextView {
+                   summarySp: Float = 15f, icon: Int? = null, action: (() -> Unit)? = null): TextView {
         val row = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -67,6 +122,19 @@ internal object SettingsUi {
             setPaddingRelative(dp(activity, 16), dp(activity, 10), dp(activity, 16), dp(activity, 10))
             background = activity.getDrawable(R.drawable.bg_settings_card)
             clipToOutline = true
+        }
+        if (icon != null) {
+            row.addView(ImageView(activity).apply {
+                setImageResource(icon)
+                setColorFilter(activity.getColor(R.color.settings_on_surface))
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(activity, 12).toFloat()
+                    setColor(activity.getColor(R.color.settings_selected))
+                }
+                val pad = dp(activity, 10)
+                setPadding(pad, pad, pad, pad)
+            }, LinearLayout.LayoutParams(dp(activity, 44), dp(activity, 44)).apply { marginEnd = dp(activity, 12) })
         }
         val labels = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
         labels.addView(label(activity, activity.getString(title), 17f, true).apply {
@@ -99,9 +167,15 @@ internal object SettingsUi {
         setImageResource(R.drawable.ic_settings_back)
         setColorFilter(activity.getColor(R.color.settings_on_surface))
         contentDescription = activity.getString(R.string.weather_back)
-        val selectable = TypedValue()
-        if (activity.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, selectable, true))
-            background = activity.getDrawable(selectable.resourceId)
+        val circle = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(activity.getColor(R.color.settings_card))
+        }
+        background = android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(activity.getColor(R.color.settings_outline)), circle, null)
+        scaleType = ImageView.ScaleType.CENTER_INSIDE
+        val inset = dp(activity, 12)
+        setPadding(inset, inset, inset, inset)
         layoutParams = LinearLayout.LayoutParams(dp(activity, 48), dp(activity, 48))
         setOnClickListener { activity.finish() }
     }

@@ -67,7 +67,8 @@ class AppearanceSettingsActivity : Activity() {
     private fun blurPercent(value: Int) = getString(R.string.glass_blur_percent, NumberFormat.getNumberInstance().format(value / 2.0))
     private fun styleName(style: WidgetAppearance.Style) = getString(if (style == WidgetAppearance.Style.GLASS) R.string.glass_style_glass else R.string.glass_style_material)
     private fun serviceText() = getString(if (ClockGlass.active) R.string.glass_service_active else R.string.glass_service_inactive)
-    private fun serviceRow(root: LinearLayout): TextView = SettingsUi.preference(this, root, R.string.glass_blur_service, serviceText()) {
+    private fun serviceRow(root: LinearLayout): TextView = SettingsUi.preference(this, root, R.string.glass_blur_service, serviceText(),
+        icon = R.drawable.ic_appearance_accessibility) {
         startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))
     }
     private fun summary(id: Int? = null): String {
@@ -77,32 +78,44 @@ class AppearanceSettingsActivity : Activity() {
     }
 
     private fun overview() {
-        val root = SettingsUi.screen(this)
-        root.addView(SettingsUi.back(this))
-        root.addView(SettingsUi.label(this, getString(R.string.appearance_title), 28f, true))
-        root.addView(SettingsUi.label(this, getString(R.string.appearance_summary), 15f))
-        SettingsUi.preference(this, root, R.string.appearance_global, summary(), summarySp = 13f) { open(GLOBAL) }
-        serviceRow(root)
-        root.addView(SettingsUi.label(this, getString(R.string.glass_service_inline), 13f))
+        val root = SettingsUi.screen(this, getString(R.string.appearance_title))
+        SettingsUi.preference(this, root, R.string.appearance_global, summary(), summarySp = 13f,
+            icon = R.drawable.ic_category_transparency) { open(GLOBAL) }
         root.addView(SettingsUi.label(this, getString(R.string.appearance_instances), 19f, true))
         val targets = WidgetAppearance.targets(this)
         if (targets.isEmpty()) root.addView(SettingsUi.label(this, getString(R.string.appearance_no_widgets), 15f))
+        val group = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(group, LinearLayout.LayoutParams(-1, -2))
         for (target in targets) {
             val inherits = WidgetAppearance.override(this, target.id) == null && WidgetAppearance.styleOverride(this, target.id) == null &&
                 WidgetAppearance.blurOverride(this, target.id) == null
-            val state = if (inherits) getString(R.string.appearance_inherits, summary(target.id)) else summary(target.id)
-            val detail = "${target.detail} · #${target.id}\n$state"
-            SettingsUi.preference(this, root, target.title, detail, summarySp = 13f) { open(target.id) }
+            val icon = when (target.provider) {
+                RatesWidgetProvider::class.java.name -> R.drawable.ic_category_rates
+                FocusWidgetProvider::class.java.name -> R.drawable.ic_category_rates_plus
+                ClockWidgetProvider::class.java.name, DiscsWidgetProvider::class.java.name,
+                AnalogClockWidgetProvider::class.java.name -> R.drawable.ic_category_clock
+                WeatherWidgetProvider::class.java.name -> R.drawable.weather_partly
+                else -> R.drawable.ic_search_magnifier
+            }
+            // Disambiguate otherwise identical instances without displaying technical IDs.
+            val duplicates = targets.filter { it.title == target.title && it.detail == target.detail }
+            val detail = if (duplicates.size > 1)
+                listOf(target.detail, getString(R.string.appearance_instance_number, duplicates.indexOf(target) + 1)).filter { it.isNotBlank() }.joinToString(" · ")
+                else target.detail
+            val subtitle = if (inherits) detail else listOf(detail, summary(target.id)).filter { it.isNotBlank() }.joinToString("\n")
+            SettingsUi.preference(this, group, target.title, subtitle, summarySp = 13f, icon = icon) { open(target.id) }
         }
+        SettingsUi.groupRows(this, group)
+        root.addView(View(this), LinearLayout.LayoutParams(-1, SettingsUi.dp(this, 16)))
+        serviceRow(root)
+        // The capture/privacy explanation remains in the Glass editor.
+        if (!ClockGlass.active) root.addView(SettingsUi.label(this, getString(R.string.glass_service_inline), 13f))
     }
 
     private fun editor(target: WidgetAppearance.Target?) {
-        val root = SettingsUi.screen(this)
-        root.addView(SettingsUi.back(this))
-        root.addView(SettingsUi.label(this, getString(R.string.appearance_title), 28f, true))
-        val title = if (target == null) getString(R.string.appearance_global)
-            else getString(target.title) + " · " + target.detail + " · #" + target.id
-        root.addView(SettingsUi.label(this, title, 17f, true))
+        val title = if (target == null) getString(R.string.appearance_global) else getString(target.title)
+        val root = SettingsUi.screen(this, title)
+        if (target != null && target.detail.isNotBlank()) root.addView(SettingsUi.label(this, target.detail, 15f))
         val dp = { value: Int -> SettingsUi.dp(this, value) }
 
         lateinit var styleCards: AppearanceStyleCards

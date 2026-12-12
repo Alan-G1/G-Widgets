@@ -29,9 +29,7 @@ class FocusConfigActivity : Activity() {
         super.onSaveInstanceState(outState)
     }
     private fun screen() {
-        val root = SettingsUi.screen(this)
-        root.addView(SettingsUi.back(this))
-        root.addView(SettingsUi.label(this, getString(R.string.focus_name), 28f, true))
+        val root = SettingsUi.screen(this, getString(R.string.focus_name))
         root.addView(SettingsUi.label(this, getString(R.string.focus_config_hint), 15f))
         fun gap(dp: Int = 8) = root.addView(android.view.View(this),
             LinearLayout.LayoutParams(-1, SettingsUi.dp(this, dp)))

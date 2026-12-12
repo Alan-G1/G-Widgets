@@ -132,11 +132,9 @@ class SearchSettingsActivity : Activity() {
         var style = SearchWidgets.style(this, id)
         var selected = SearchWidgets.selected(this, id)
         fun screen() {
-            val root = SettingsUi.screen(this)
-            root.addView(SettingsUi.back(this))
+            val root = SettingsUi.screen(this, getString(R.string.search_name))
             fun gap(height: Int) = root.addView(android.view.View(this),
                 android.widget.LinearLayout.LayoutParams(-1, SettingsUi.dp(this, height)))
-            root.addView(SettingsUi.label(this, getString(R.string.search_name), 28f, true))
             gap(20)
             val host = android.widget.FrameLayout(this)
             host.addView(SearchWidgets.views(this, style != SearchStyle.CLASSIC, variant = style, assistant = selected).apply(this, host),
