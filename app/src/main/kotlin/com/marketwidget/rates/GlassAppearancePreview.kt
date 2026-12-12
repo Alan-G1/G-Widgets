@@ -70,6 +70,10 @@ internal class GlassAppearancePreview(
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         visibility = View.GONE
     }
+    // Both styles share one wallpaper sample, independently of the widget's
+    // transparency, blur and tint. Reuse it across slider changes.
+    private var sampleSource: Bitmap? = null
+    private var wallpaperSample: Bitmap? = null
     private var style = WidgetAppearance.Style.MATERIAL
     private var transparency = 0
     private var steps = GlassBlurSettings.DEFAULT_STEPS
@@ -100,16 +104,7 @@ internal class GlassAppearancePreview(
         rendered.background.setPadding(padding[0], padding[1], padding[2], padding[3])
     }
     private fun draw() {
-        if (style == WidgetAppearance.Style.MATERIAL) {
-            backdrop.visibility = View.GONE
-            backdrop.setImageDrawable(null)
-            label.visibility = View.GONE
-            applyBackground(material)
-            rendered.background.backgroundTintList = WidgetAppearance.tint(activity, transparency)
-            restorePanels()
-            return
-        }
-        if (host.width <= 0 || host.height <= 0 || rendered.background.width <= 0 || rendered.background.height <= 0) return
+        if (host.width <= 0 || host.height <= 0) return
         val ratio = minOf(1f, 720f / maxOf(host.width, host.height))
         val width = (host.width * ratio).roundToInt().coerceAtLeast(1)
         val height = (host.height * ratio).roundToInt().coerceAtLeast(1)
@@ -117,7 +112,10 @@ internal class GlassAppearancePreview(
         // The system can show the wallpaper before we have its pixels, but cannot
         // supply those pixels to our blur renderer. Use an explicitly labelled demo
         // in that case, so every slider value can still be previewed.
-        val sample = if (source == null) demoWallpaper(width, height) else {
+        val cached = wallpaperSample
+        val sample = if (cached != null && !cached.isRecycled &&
+            cached.width == width && cached.height == height && sampleSource === source) cached
+        else (if (source == null) demoWallpaper(width, height) else {
             Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { bitmap ->
                 val canvas = Canvas(bitmap)
                 val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -126,7 +124,23 @@ internal class GlassAppearancePreview(
                 val y = (height-source.height*zoom)/2f
                 canvas.drawBitmap(source, null, RectF(x,y,x+source.width*zoom,y+source.height*zoom), paint)
             }
+        }).also {
+            sampleSource = source
+            wallpaperSample = it
         }
+        backdrop.setImageBitmap(sample)
+        backdrop.visibility = View.VISIBLE
+        label.text = activity.getString(if (source == null) R.string.glass_preview_demo_until_capture
+            else R.string.glass_blur_preview_wallpaper)
+        label.visibility = View.VISIBLE
+
+        if (style == WidgetAppearance.Style.MATERIAL) {
+            applyBackground(material)
+            rendered.background.backgroundTintList = WidgetAppearance.tint(activity, transparency)
+            restorePanels()
+            return
+        }
+        if (rendered.background.width <= 0 || rendered.background.height <= 0) return
         val hostPos = IntArray(2); val widgetPos = IntArray(2)
         host.getLocationOnScreen(hostPos); rendered.background.getLocationOnScreen(widgetPos)
         val left = ((widgetPos[0]-hostPos[0])*ratio).roundToInt().coerceIn(0,width-1)
@@ -139,16 +153,17 @@ internal class GlassAppearancePreview(
         val lens = ClockGlassImage.LENS_SIZE_DP * activity.resources.displayMetrics.density * widgetScale * ratio
         val glass = ClockGlassImage.renderSurface(sample, region, radius, lens, steps,
             rimInsetPx = GlassPresentation.rimInset(activity, GlassPresentation.shape(rendered.layout)) * widgetScale * ratio)
-        backdrop.setImageBitmap(sample)
-        backdrop.visibility = View.VISIBLE
-        label.text = activity.getString(if (source == null) R.string.glass_preview_demo_until_capture
-            else R.string.glass_blur_preview_wallpaper)
-        label.visibility = View.VISIBLE
         rendered.background.backgroundTintList = null
         val tinted = GlassTint.apply(glass.bitmap, glass.rim, tone, tint)
         applyBackground(BitmapDrawable(activity.resources, nestedGlass(tinted)).apply { gravity = android.view.Gravity.FILL; setFilterBitmap(true) })
     }
-    fun close() { host.removeCallbacks(redraw); restorePanels(); backdrop.setImageDrawable(null) }
+    fun close() {
+        host.removeCallbacks(redraw)
+        restorePanels()
+        backdrop.setImageDrawable(null)
+        wallpaperSample = null
+        sampleSource = null
+    }
 
     companion object {
         /** A deterministic, local sample with visible edges at all preview sizes. */

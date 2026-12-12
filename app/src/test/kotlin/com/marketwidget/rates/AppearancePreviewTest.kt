@@ -63,6 +63,48 @@ class AppearancePreviewTest {
         assertEquals(android.graphics.Color.TRANSPARENT, bitmap.getPixel(50, 50))
     }
 
+    @Test fun bothStylesKeepTheSameWallpaperBehindThePreview() {
+        val activity = org.robolectric.Robolectric.buildActivity(android.app.Activity::class.java).setup().get()
+        val host = FrameLayout(activity)
+        val label = TextView(activity)
+        val rendered = AppearancePreview.create(activity, null, host)
+        val material = rendered.background.background
+        host.addView(rendered.view, FrameLayout.LayoutParams(140, 100, android.view.Gravity.CENTER))
+        activity.setContentView(host)
+        host.measure(View.MeasureSpec.makeMeasureSpec(240, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY))
+        host.layout(0, 0, 240, 200)
+        val source = android.graphics.Bitmap.createBitmap(240, 200, android.graphics.Bitmap.Config.ARGB_8888)
+            .apply { eraseColor(android.graphics.Color.CYAN) }
+        ClockGlass.rememberPreview(9873, source, android.graphics.Rect(0, 0, 240, 200))
+        val preview = GlassAppearancePreview(activity, host, rendered, 1f, label, true)
+        val backdrop = host.getChildAt(0) as android.widget.ImageView
+        fun update(style: WidgetAppearance.Style, transparency: Int) {
+            preview.update(style, transparency, 4, GlassPalette.Tone.LIGHT, 0)
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+                .idleFor(100, java.util.concurrent.TimeUnit.MILLISECONDS)
+            assertEquals(View.VISIBLE, backdrop.visibility)
+            assertEquals(View.VISIBLE, label.visibility)
+        }
+        fun bitmap() = (backdrop.drawable as android.graphics.drawable.BitmapDrawable).bitmap
+        try {
+            update(WidgetAppearance.Style.MATERIAL, 0)
+            val wallpaper = bitmap()
+            assertEquals(android.graphics.Color.CYAN, wallpaper.getPixel(120, 100))
+            assertSame(material, rendered.background.background)
+            update(WidgetAppearance.Style.GLASS, 0)
+            assertSame(wallpaper, bitmap())
+            update(WidgetAppearance.Style.MATERIAL, 100)
+            assertSame(wallpaper, bitmap())
+            assertSame(material, rendered.background.background)
+            assertEquals(WidgetAppearance.tint(activity, 100), rendered.background.backgroundTintList)
+        } finally {
+            preview.close()
+            ClockGlass.clearPreview(intArrayOf(9873))
+            source.recycle()
+        }
+    }
+
     @Test fun demoWallpaperRespondsToBlurBeforeFirstCapture() {
         val sample = GlassAppearancePreview.demoWallpaper(240, 240)
         val region = android.graphics.Rect(20, 20, 220, 220)
