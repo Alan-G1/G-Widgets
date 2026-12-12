@@ -30,4 +30,17 @@ class GlassBitmapCacheTest {
         assertFalse(b.isRecycled)
         assertFalse(base.isRecycled)
     }
+
+    @Test fun evictionAccountingSurvivesRecycledInput() {
+        val base = Bitmap.createBitmap(20, 20, Bitmap.Config.ARGB_8888)
+        val image = base.copy(Bitmap.Config.ARGB_8888, true)
+        val cache = GlassBitmapCache(64 * 1024)
+        cache.put(base, "a", image)
+        assertTrue(cache.bytes() > 0)
+        base.recycle()
+        assertNull(cache.get(base, "a"))
+        cache.clear()
+        assertEquals(0, cache.bytes())
+        assertFalse(image.isRecycled)
+    }
 }

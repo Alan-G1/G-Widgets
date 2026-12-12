@@ -73,7 +73,12 @@ internal object WidgetAppearance {
     }
     fun delete(context: Context, ids: IntArray) {
         val edit = prefs(context).edit()
-        ids.forEach { edit.remove(key(it)).remove(styleKey(it)).remove(blurKey(it)); ClockGlass.frames.remove(it) }
+        var removedFrame = false
+        ids.forEach {
+            edit.remove(key(it)).remove(styleKey(it)).remove(blurKey(it))
+            if (ClockGlass.frames.remove(it) != null) removedFrame = true
+        }
+        if (removedFrame) GlassBitmapCache.shared.clear()
         ClockGlass.clearPreview(ids)
         edit.apply()
     }
@@ -82,8 +87,12 @@ internal object WidgetAppearance {
         val styles = oldIds.map { styleOverride(context, it) }
         val blurs = oldIds.map { blurOverride(context, it) }
         val edit = prefs(context).edit()
-        oldIds.filter { it !in newIds }.forEach { edit.remove(key(it)).remove(styleKey(it)).remove(blurKey(it)); ClockGlass.frames.remove(it) }
-        ClockGlass.clearPreview(oldIds)
+        oldIds.filter { it !in newIds }.forEach { edit.remove(key(it)).remove(styleKey(it)).remove(blurKey(it)) }
+        // Capture geometry belongs to the old instance, never to a remapped ID.
+        var removedFrame = false
+        (oldIds + newIds).distinct().forEach { if (ClockGlass.frames.remove(it) != null) removedFrame = true }
+        if (removedFrame) GlassBitmapCache.shared.clear()
+        ClockGlass.clearPreview(oldIds + newIds)
         newIds.zip(styles).forEach { (id, value) -> if (value == null) edit.remove(styleKey(id)) else edit.putString(styleKey(id), value.name) }
         newIds.zip(blurs).forEach { (id, value) -> if (value == null) edit.remove(blurKey(id)) else edit.putInt(blurKey(id), value) }
         newIds.zip(values).forEach { (id, value) ->
@@ -156,7 +165,7 @@ internal object WidgetAppearance {
         // settings-screen labels (or read unrelated asset/city preferences).
         val selected = if (id == null) installed(context, manager) else {
             val provider = manager.getAppWidgetInfo(id)?.provider
-            if (provider?.packageName == context.packageName) listOf(id to provider.className)
+            if (provider != null && provider.packageName == context.packageName) listOf(id to provider.className)
             else emptyList()
         }
         for ((widgetId, provider) in selected) {

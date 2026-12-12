@@ -118,6 +118,7 @@ class ClockGlassService : AccessibilityService() {
         queue.reset()
         val materialIds = ClockGlass.frames.keys.filter { !WidgetAppearance.isGlass(this, it) }.toIntArray()
         materialIds.forEach { ClockGlass.frames.remove(it) }
+        if (materialIds.isNotEmpty()) GlassBitmapCache.shared.clear()
         ClockGlass.clearPreview(materialIds)
         scheduleRefresh()
     }

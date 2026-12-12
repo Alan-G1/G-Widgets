@@ -39,7 +39,8 @@ class MainActivity : Activity() {
         WidgetPreviews.publish(this)
         // Keep cold-process recovery, but opening settings repeatedly must
         // not redraw every widget or enqueue the same background work.
-        if (reconciled) return
+        val configuration = android.content.res.Configuration(resources.configuration)
+        if (reconciledConfiguration == configuration) return
         WidgetRenderer.updateAll(this)
         val manager = AppWidgetManager.getInstance(this)
         for (provider in listOf(ClockWidgetProvider(), AnalogClockWidgetProvider(), DiscsWidgetProvider(), WeatherWidgetProvider(), SearchClassicProvider(), SearchPlusProvider())) {
@@ -49,10 +50,10 @@ class MainActivity : Activity() {
         if (FocusWidgets.hasAnyRates(this)) {
             RefreshScheduler.schedulePeriodic(this)
         }
-        reconciled = true
+        reconciledConfiguration = configuration
     }
 
     companion object {
-        private var reconciled = false
+        private var reconciledConfiguration: android.content.res.Configuration? = null
     }
 }
