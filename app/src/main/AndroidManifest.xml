@@ -62,6 +62,7 @@
         </receiver>
         <activity android:name=".WeatherSettingsActivity" android:exported="false" />
         <activity android:name=".AppearanceSettingsActivity" android:exported="false" />
+        <activity android:name=".AboutActivity" android:exported="false" />
 
         <receiver
             android:name=".RatesWidgetProvider"

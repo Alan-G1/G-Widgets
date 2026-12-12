@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">About</string>
+    <string name="about_home_summary">Version, links and support</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_author">by G•Design</string>
+    <string name="about_telegram">Telegram</string>
+    <string name="about_x">X</string>
+    <string name="about_donate">Support development</string>
+    <string name="about_github">GitHub</string>
+    <string name="about_source">Source code</string>
+    <string name="about_releases">What’s new</string>
+    <string name="about_releases_summary">Release history</string>
+    <string name="about_no_browser">No app available to open this link</string>
+</resources>

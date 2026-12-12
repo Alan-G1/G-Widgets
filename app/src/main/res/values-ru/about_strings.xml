@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">О приложении</string>
+    <string name="about_home_summary">Версия, ссылки и поддержка</string>
+    <string name="about_version">Версия %1$s</string>
+    <string name="about_author">by G•Design</string>
+    <string name="about_telegram">Telegram</string>
+    <string name="about_x">X</string>
+    <string name="about_donate">Поддержать разработку</string>
+    <string name="about_github">GitHub</string>
+    <string name="about_source">Исходный код</string>
+    <string name="about_releases">Что нового</string>
+    <string name="about_releases_summary">История версий</string>
+    <string name="about_no_browser">Нет приложения для открытия ссылки</string>
+</resources>
